@@ -486,24 +486,39 @@ func (s *Server) dispatchGuild(ctx context.Context, guildID int64, event eventEn
 	})
 }
 
+// forEachNode delivers one record to every candidate Session node with a
+// bounded parallel fan-out. The first failure cancels sibling calls so a dead
+// node fails the record quickly instead of after the sum of all node
+// timeouts; the caller retries the whole record as before.
 func (s *Server) forEachNode(
 	ctx context.Context,
 	nodes []discovery.Node,
 	call func(context.Context, sessionv1.SessionServiceClient) error,
 ) error {
-	for _, node := range nodes {
-		client, err := s.client(node.RPCAddress)
-		if err != nil {
-			return err
-		}
-		callCtx, cancel := context.WithTimeout(ctx, s.dispatchTimeout())
-		err = call(callCtx, client)
-		cancel()
-		if err != nil {
-			return err
-		}
+	if len(nodes) == 0 {
+		return nil
 	}
-	return nil
+	group, groupCtx := errgroup.WithContext(ctx)
+	group.SetLimit(s.dispatchConcurrency())
+	for _, node := range nodes {
+		group.Go(func() error {
+			client, err := s.client(node.RPCAddress)
+			if err != nil {
+				return err
+			}
+			callCtx, cancel := context.WithTimeout(groupCtx, s.dispatchTimeout())
+			defer cancel()
+			return call(callCtx, client)
+		})
+	}
+	return group.Wait()
+}
+
+func (s *Server) dispatchConcurrency() int {
+	if s.cfg.Dispatcher.DispatchConcurrency <= 0 {
+		return config.DefaultDispatchConcurrency
+	}
+	return s.cfg.Dispatcher.DispatchConcurrency
 }
 
 func (s *Server) client(address string) (sessionv1.SessionServiceClient, error) {

@@ -130,7 +130,9 @@ read-time generation validation remove stale processes.
 Domain services publish `{t,d}` envelopes to Kafka. Dispatcher uses an
 independent consumer group and loop for each domain topic, plus one long-lived
 serial worker for each currently assigned partition. It resolves routes and
-invokes Session through a shared connection pool. A retry blocks only its own
+invokes Session through a shared connection pool, calling the candidate nodes of
+one record in parallel with bounded concurrency (`dispatchConcurrency`, default
+16). A retry blocks only its own
 partition; other partitions and topics continue consuming. Session filters Guild
 messages with visibility snapshots, assigns sequence, stores replay, and writes
 a response to Gateway. Delivery is at least once under retry; profile fan-out

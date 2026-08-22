@@ -20,9 +20,10 @@ have no transactional outbox, leaving a loss window between persistence and
 publish. User, Message, and Guild events use a transactional outbox with a
 separate relay, so committed events are not lost while Kafka is unavailable.
 Dispatcher has retry and manual offset commits but no dead-letter queue, global
-event ID, or generic deduplication. Calls to target Session nodes are
-sequential, so one node failure retries the Kafka record; that retry blocks
-only its partition, while other partitions and topics continue consuming.
+event ID, or generic deduplication. Calls to the candidate Session nodes of one
+record run in parallel with bounded concurrency; the first failure cancels that
+record's remaining calls and retries the Kafka record. That retry blocks only
+its partition, while other partitions and topics continue consuming.
 
 Known feature gaps include invites, stronger limits and rate limiting, automatic
 role/channel reorder behavior, threads, pinned messages, voice media behavior,

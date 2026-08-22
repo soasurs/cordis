@@ -24,6 +24,7 @@ func TestLoadConfig(t *testing.T) {
 	require.Equal(t, "cordis.dispatcher.user.v1", cfg.Kafka.UserConsumerGroup)
 	require.Equal(t, "cordis.dispatcher.presence.v1", cfg.Kafka.PresenceConsumerGroup)
 	require.Equal(t, 5, cfg.Dispatcher.DispatchTimeoutSeconds)
+	require.Equal(t, 16, cfg.Dispatcher.DispatchConcurrency)
 	require.Equal(t, 10, cfg.Dispatcher.RevokeTimeoutSeconds)
 	require.Equal(t, 32, cfg.Dispatcher.MaxPollRecords)
 	require.Equal(t, 16, cfg.Dispatcher.PartitionQueueSize)

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 
 	guildv1 "github.com/soasurs/cordis/gen/guild/v1"
 	messagev1 "github.com/soasurs/cordis/gen/message/v1"
+	sessionv1 "github.com/soasurs/cordis/gen/session/v1"
 	userv1 "github.com/soasurs/cordis/gen/user/v1"
 	"github.com/soasurs/cordis/pkg/realtime"
 	"github.com/soasurs/cordis/services/dispatcher/v1/config"
@@ -184,6 +186,106 @@ func TestDispatchPresenceSchedulesUserAlongsideGuilds(t *testing.T) {
 		t.Fatal("user dispatch was delayed behind the Guild concurrency limit")
 	}
 	require.Error(t, <-done)
+}
+
+func newFanoutTestServer(concurrency int) *Server {
+	server := &Server{
+		clients: make(map[string]sessionv1.SessionServiceClient),
+		conns:   make(map[string]*grpc.ClientConn),
+	}
+	server.cfg.Dispatcher.DispatchConcurrency = concurrency
+	return server
+}
+
+func fanoutNodes(count int) []discovery.Node {
+	nodes := make([]discovery.Node, count)
+	for i := range nodes {
+		nodes[i] = discovery.Node{
+			ID:         fmt.Sprintf("node-%d", i),
+			RPCAddress: fmt.Sprintf("127.0.0.1:%d", 40000+i),
+		}
+	}
+	return nodes
+}
+
+func TestForEachNodeDeliversToEveryNode(t *testing.T) {
+	server := newFanoutTestServer(8)
+	nodes := fanoutNodes(3)
+
+	err := server.forEachNode(t.Context(), nodes, func(context.Context, sessionv1.SessionServiceClient) error {
+		return nil
+	})
+
+	require.NoError(t, err)
+	require.Len(t, server.clients, len(nodes))
+	require.Len(t, server.conns, len(nodes))
+}
+
+func TestForEachNodeSkipsEmptyRoute(t *testing.T) {
+	server := newFanoutTestServer(8)
+
+	err := server.forEachNode(t.Context(), nil, func(context.Context, sessionv1.SessionServiceClient) error {
+		return nil
+	})
+
+	require.NoError(t, err)
+	require.Empty(t, server.clients)
+}
+
+func TestForEachNodeFailsWhenAnyNodeFails(t *testing.T) {
+	server := newFanoutTestServer(8)
+
+	err := server.forEachNode(t.Context(), fanoutNodes(3), func(context.Context, sessionv1.SessionServiceClient) error {
+		return errors.New("dispatch rejected")
+	})
+
+	require.EqualError(t, err, "dispatch rejected")
+}
+
+func TestForEachNodeCancelsSiblingCallsAfterFailure(t *testing.T) {
+	server := newFanoutTestServer(2)
+	var sequence atomic.Int64
+	siblingCanceled := make(chan struct{})
+
+	err := server.forEachNode(t.Context(), fanoutNodes(2), func(ctx context.Context, _ sessionv1.SessionServiceClient) error {
+		if sequence.Add(1) == 1 {
+			return errors.New("node failed")
+		}
+		<-ctx.Done()
+		close(siblingCanceled)
+		return ctx.Err()
+	})
+
+	require.ErrorContains(t, err, "node failed")
+	select {
+	case <-siblingCanceled:
+	case <-time.After(time.Second):
+		t.Fatal("sibling call was not canceled after the first failure")
+	}
+}
+
+func TestForEachNodeBoundsConcurrency(t *testing.T) {
+	const limit = 4
+	server := newFanoutTestServer(limit)
+	nodes := fanoutNodes(32)
+	var active, maxActive atomic.Int64
+
+	err := server.forEachNode(t.Context(), nodes, func(context.Context, sessionv1.SessionServiceClient) error {
+		current := active.Add(1)
+		for {
+			observed := maxActive.Load()
+			if current <= observed || maxActive.CompareAndSwap(observed, current) {
+				break
+			}
+		}
+		time.Sleep(5 * time.Millisecond)
+		active.Add(-1)
+		return nil
+	})
+
+	require.NoError(t, err)
+	require.LessOrEqual(t, maxActive.Load(), int64(limit))
+	require.Equal(t, int64(0), active.Load())
 }
 
 type fakeResolver struct {

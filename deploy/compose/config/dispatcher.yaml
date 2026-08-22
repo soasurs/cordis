@@ -33,6 +33,7 @@ sessionRegistry:
 
 dispatcher:
   dispatchTimeoutSeconds: 5
+  dispatchConcurrency: 16
   revokeTimeoutSeconds: 10
   retryMinMilliseconds: 100
   retryMaxSeconds: 5

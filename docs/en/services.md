@@ -431,7 +431,10 @@ manual offset coordination.
 Each currently assigned partition has one long-lived serial worker. Polls enqueue
 records into a bounded per-partition queue, pausing only that partition when its
 queue is full. Dispatcher resolves aggregate user/Guild routes in Redis and calls
-the Session node's dispatch RPC. Profile updates load the subject's Guild,
+the Session node's dispatch RPC. Within one record, candidate Session nodes are
+called in parallel with bounded concurrency (`dispatchConcurrency`, default 16);
+the first failure cancels the record's remaining node calls and retries the whole
+record. Profile updates load the subject's Guild,
 relationship, and DM audiences before fan-out. Completed records are coalesced
 and committed by a background offset coordinator; a rebalance or shutdown
 synchronously flushes completed records. Invalid events are dropped and

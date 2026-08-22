@@ -59,6 +59,7 @@ const (
 	// Kafka commits. Keep the default aligned with the shared commit timeout,
 	// while retaining an independent constant for future changes.
 	DefaultDispatchTimeoutSeconds     = 5
+	DefaultDispatchConcurrency        = 16
 	DefaultRetryMinMilliseconds       = int(partitionconsumer.DefaultRetryMin / time.Millisecond)
 	DefaultRetryMaxSeconds            = int(partitionconsumer.DefaultRetryMax / time.Second)
 	DefaultMaxPollRecords             = partitionconsumer.DefaultMaxPollRecords
@@ -70,6 +71,7 @@ const (
 
 type DispatcherConfig struct {
 	DispatchTimeoutSeconds     int `json:",default=5"`
+	DispatchConcurrency        int `json:",default=16"`
 	RevokeTimeoutSeconds       int `json:",default=10"`
 	RetryMinMilliseconds       int `json:",default=100"`
 	RetryMaxSeconds            int `json:",default=5"`
@@ -82,6 +84,9 @@ type DispatcherConfig struct {
 func (c DispatcherConfig) WithDefaults() DispatcherConfig {
 	if c.DispatchTimeoutSeconds <= 0 {
 		c.DispatchTimeoutSeconds = DefaultDispatchTimeoutSeconds
+	}
+	if c.DispatchConcurrency <= 0 {
+		c.DispatchConcurrency = DefaultDispatchConcurrency
 	}
 	if c.RevokeTimeoutSeconds <= 0 {
 		c.RevokeTimeoutSeconds = DefaultRevokeTimeoutSeconds

@@ -3,6 +3,7 @@ package interceptors
 import (
 	"context"
 	"errors"
+	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -420,8 +421,8 @@ func TestBreakerFailure(t *testing.T) {
 }
 
 func wrapUnary(interceptors []connect.Interceptor, handler connect.UnaryFunc) connect.UnaryFunc {
-	for index := len(interceptors) - 1; index >= 0; index-- {
-		handler = interceptors[index].WrapUnary(handler)
+	for _, interceptor := range slices.Backward(interceptors) {
+		handler = interceptor.WrapUnary(handler)
 	}
 	return handler
 }

@@ -2,6 +2,7 @@ package kafka
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"github.com/twmb/franz-go/pkg/kgo"
@@ -26,7 +27,7 @@ func (c *RecordHeaderCarrier) Get(key string) string {
 	if c == nil || c.headers == nil {
 		return ""
 	}
-	for i := len(*c.headers) - 1; i >= 0; i-- {
+	for i := range slices.Backward(*c.headers) {
 		header := (*c.headers)[i]
 		if strings.EqualFold(header.Key, key) {
 			return string(header.Value)

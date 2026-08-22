@@ -427,8 +427,7 @@ func (c *client) sendDetach(resumable bool) error {
 }
 
 func (c *client) writeConnectError(ctx context.Context, opcode int, err error) {
-	var gatewayErr *gatewayError
-	if errors.As(err, &gatewayErr) {
+	if gatewayErr, ok := errors.AsType[*gatewayError](err); ok {
 		_ = c.write(ctx, makeEnvelope(opError, eventError, errorData{
 			Code: gatewayErr.code, Message: gatewayErr.message,
 		}))
@@ -454,8 +453,7 @@ func (c *client) writeConnectError(ctx context.Context, opcode int, err error) {
 }
 
 func operationErrorData(err error) errorData {
-	var gatewayErr *gatewayError
-	if errors.As(err, &gatewayErr) {
+	if gatewayErr, ok := errors.AsType[*gatewayError](err); ok {
 		return errorData{Code: gatewayErr.code, Message: gatewayErr.message}
 	}
 	return errorData{Code: "operation_failed", Message: err.Error()}

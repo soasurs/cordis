@@ -127,12 +127,18 @@ func (e *mentionExpander) handleRecord(ctx context.Context, record *kgo.Record) 
 		return nil
 	}
 	roleIDs := parseIDStrings(payload.MentionRoleIDs)
-	return e.expand(ctx, messageID, channelID, guildID, payload.Revision, roleIDs, payload.MentionEveryone)
+	parentChannelID := int64(0)
+	if payload.ParentChannelID != "" {
+		if parsed, parseErr := strconv.ParseInt(payload.ParentChannelID, 10, 64); parseErr == nil && parsed > 0 {
+			parentChannelID = parsed
+		}
+	}
+	return e.expand(ctx, messageID, channelID, parentChannelID, guildID, payload.Revision, roleIDs, payload.MentionEveryone)
 }
 
 func (e *mentionExpander) expand(
 	ctx context.Context,
-	messageID, channelID, guildID, revision int64,
+	messageID, channelID, parentChannelID, guildID, revision int64,
 	roleIDs []int64,
 	everyone bool,
 ) error {
@@ -149,10 +155,14 @@ func (e *mentionExpander) expand(
 		return nil
 	}
 
+	targetChannelID := channelID
+	if parentChannelID > 0 {
+		targetChannelID = parentChannelID
+	}
 	req := new(guildv1.ListGuildMentionTargetsRequest)
 	req.SetGuildId(guildID)
 	req.SetActorUserId(message.AuthorID)
-	req.SetChannelId(channelID)
+	req.SetChannelId(targetChannelID)
 	req.SetRoleIds(roleIDs)
 	req.SetEveryone(everyone)
 

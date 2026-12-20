@@ -66,6 +66,26 @@ message UpdateCurrentGuildMemberResponse {
   GuildMember member = 1;
 }
 
+// UpdateGuildMemberRequest updates another member's nickname or timeout state.
+message UpdateGuildMemberRequest {
+  // Guild of the membership.
+  int64 guild_id = 1;
+  // Member to update.
+  int64 user_id = 2;
+  // Optional replacement guild nickname. An empty value clears it.
+  string nickname = 3;
+  // Optional Unix timestamp in milliseconds until which the member is timed
+  // out. Zero clears any active timeout.
+  int64 communication_disabled_until = 4;
+  // Optional moderator reason recorded in the audit log.
+  string reason = 5;
+}
+
+// UpdateGuildMemberResponse returns the updated membership.
+message UpdateGuildMemberResponse {
+  GuildMember member = 1;
+}
+
 // KickGuildMemberRequest removes one member from one Guild.
 message KickGuildMemberRequest {
   // Guild of the member.

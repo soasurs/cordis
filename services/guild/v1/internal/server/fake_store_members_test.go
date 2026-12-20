@@ -6,6 +6,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/soasurs/cordis/services/guild/v1/internal/model"
 	"github.com/soasurs/cordis/services/guild/v1/internal/store"
@@ -142,6 +143,9 @@ func (s *fakeStore) SearchGuildMentionUsers(_ context.Context, params store.Sear
 			rank = 0
 		} else if strings.HasPrefix(nickname, query) || strings.HasPrefix(name, query) {
 			rank = 1
+		} else if utf8.RuneCountInString(query) >= 2 &&
+			(strings.Contains(username, query) || strings.Contains(nickname, query) || strings.Contains(name, query)) {
+			rank = 2
 		}
 		if rank < 0 {
 			continue
@@ -333,6 +337,22 @@ func (s *fakeStore) UpdateGuildMemberNickname(_ context.Context, guildID, userID
 	member.Nickname = nickname
 	member.Revision++
 	member.UpdatedAt = 2
+	return cloneMember(member), nil
+}
+
+func (s *fakeStore) UpdateGuildMember(_ context.Context, params store.UpdateGuildMemberParams) (*model.GuildMember, error) {
+	member := s.members[params.GuildID][params.UserID]
+	if member == nil || member.DeletedAt != 0 {
+		return nil, sql.ErrNoRows
+	}
+	if params.Nickname != nil {
+		member.Nickname = *params.Nickname
+	}
+	if params.CommunicationDisabledUntil != nil {
+		member.CommunicationDisabledUntil = *params.CommunicationDisabledUntil
+	}
+	member.Revision++
+	member.UpdatedAt = params.UpdatedAt
 	return cloneMember(member), nil
 }
 

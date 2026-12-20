@@ -10,21 +10,28 @@ import (
 )
 
 func (s *fakeStore) CreateGuildRole(
-	_ context.Context,
+	ctx context.Context,
 	roleID, guildID int64,
 	name string,
 	permissions uint64,
 	position int32,
 	createdAt int64,
 ) (*model.Role, error) {
-	if s.roles[guildID] == nil {
-		s.roles[guildID] = make(map[int64]*model.Role)
+	return s.CreateGuildRoleWithMetadata(ctx, store.CreateGuildRoleParams{
+		RoleID: roleID, GuildID: guildID, Name: name, Permissions: permissions, Position: position, CreatedAt: createdAt,
+	})
+}
+
+func (s *fakeStore) CreateGuildRoleWithMetadata(_ context.Context, params store.CreateGuildRoleParams) (*model.Role, error) {
+	if s.roles[params.GuildID] == nil {
+		s.roles[params.GuildID] = make(map[int64]*model.Role)
 	}
 	role := &model.Role{
-		ID: roleID, GuildID: guildID, Name: name, Permissions: permissions,
-		Position: position, Revision: 1, CreatedAt: createdAt,
+		ID: params.RoleID, GuildID: params.GuildID, Name: params.Name, Permissions: params.Permissions,
+		Position: params.Position, Color: params.Color, Hoist: params.Hoist, Mentionable: params.Mentionable,
+		Revision: 1, CreatedAt: params.CreatedAt,
 	}
-	s.roles[guildID][roleID] = role
+	s.roles[params.GuildID][params.RoleID] = role
 	return cloneRole(role), nil
 }
 
@@ -74,6 +81,15 @@ func (s *fakeStore) UpdateGuildRole(_ context.Context, params store.UpdateGuildR
 	}
 	if params.Permissions != nil {
 		role.Permissions = *params.Permissions
+	}
+	if params.Color != nil {
+		role.Color = *params.Color
+	}
+	if params.Hoist != nil {
+		role.Hoist = *params.Hoist
+	}
+	if params.Mentionable != nil {
+		role.Mentionable = *params.Mentionable
 	}
 	role.Revision++
 	role.UpdatedAt = params.UpdatedAt

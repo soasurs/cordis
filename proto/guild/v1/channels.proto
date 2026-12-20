@@ -24,6 +24,10 @@ message CreateGuildChannelRequest {
   int64 expected_channel_layout_revision = 7;
   // Optional opaque key identifying one client-side channel creation intent.
   string idempotency_key = 8;
+  // Slowmode delay in seconds per user (0 to 21600). Zero disables slowmode.
+  int32 rate_limit_per_user = 9;
+  // Whether the channel is marked as age-restricted / NSFW.
+  bool nsfw = 10;
 }
 
 // CreateGuildChannelResponse returns the created channel and the new layout
@@ -83,6 +87,10 @@ message UpdateGuildChannelRequest {
   int64 parent_id = 5;
   // Required when parent_id is present.
   int64 expected_channel_layout_revision = 6;
+  // Optional slowmode delay in seconds per user (0 to 21600).
+  int32 rate_limit_per_user = 7;
+  // Optional NSFW flag.
+  bool nsfw = 8;
 }
 
 // UpdateGuildChannelResponse returns the updated channel and the new layout
@@ -230,6 +238,8 @@ message AuthorizeGuildChannelResponse {
   uint64 permissions = 3;
   // Type of the evaluated channel.
   GuildChannelType channel_type = 4;
+  // Slowmode delay in seconds per user for text channels.
+  int32 rate_limit_per_user = 5;
 }
 
 // ListGuildMentionTargetsRequest pages the members a message mention set

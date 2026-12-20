@@ -222,12 +222,14 @@ func (s *guildServer) UpdateGuild(ctx context.Context, req *guildv1.UpdateGuildR
 	}
 
 	params := store.UpdateGuildParams{GuildID: req.GetGuildId()}
+	changes := make(map[string]any)
 	if req.HasName() {
 		name, err := normalizeGuildName(req.GetName())
 		if err != nil {
 			return nil, err
 		}
 		params.Name = &name
+		changes["name"] = name
 	}
 	if req.HasDescription() {
 		description, err := normalizeGuildDescription(req.GetDescription())
@@ -235,6 +237,7 @@ func (s *guildServer) UpdateGuild(ctx context.Context, req *guildv1.UpdateGuildR
 			return nil, err
 		}
 		params.Description = &description
+		changes["description"] = description
 	}
 	var updated *model.Guild
 	err := s.svcCtx.Store.Transact(ctx, func(txStore store.Store) error {
@@ -247,6 +250,14 @@ func (s *guildServer) UpdateGuild(ctx context.Context, req *guildv1.UpdateGuildR
 		}
 		updated, err = txStore.UpdateGuild(ctx, params)
 		if err != nil {
+			return err
+		}
+		if err := recordAuditLog(
+			ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_GUILD_UPDATE,
+			"guild", req.GetGuildId(), "", changes, updated.UpdatedAt,
+			s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
 			return err
 		}
 		event, err := newGuildUpdatedEvent(updated, s.svcCtx.Snowflake.Generate().Int64())

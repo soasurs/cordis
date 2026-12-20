@@ -24,7 +24,7 @@ var File_guild_v1_guild_proto protoreflect.FileDescriptor
 
 const file_guild_v1_guild_proto_rawDesc = "" +
 	"\n" +
-	"\x14guild/v1/guild.proto\x12\bguild.v1\x1a\x17guild/v1/channels.proto\x1a\x15guild/v1/common.proto\x1a\x16guild/v1/invites.proto\x1a\x18guild/v1/lifecycle.proto\x1a\x16guild/v1/members.proto\x1a\x14guild/v1/roles.proto2\x9a)\n" +
+	"\x14guild/v1/guild.proto\x12\bguild.v1\x1a\x19guild/v1/audit_logs.proto\x1a\x17guild/v1/channels.proto\x1a\x15guild/v1/common.proto\x1a\x16guild/v1/invites.proto\x1a\x18guild/v1/lifecycle.proto\x1a\x16guild/v1/members.proto\x1a\x14guild/v1/roles.proto2\xfb)\n" +
 	"\fGuildService\x12J\n" +
 	"\vCreateGuild\x12\x1c.guild.v1.CreateGuildRequest\x1a\x1d.guild.v1.CreateGuildResponse\x12A\n" +
 	"\bGetGuild\x12\x19.guild.v1.GetGuildRequest\x1a\x1a.guild.v1.GetGuildResponse\x12S\n" +
@@ -40,7 +40,8 @@ const file_guild_v1_guild_proto_rawDesc = "" +
 	"\x0eAddGuildMember\x12\x1f.guild.v1.AddGuildMemberRequest\x1a .guild.v1.AddGuildMemberResponse\x12S\n" +
 	"\x0eGetGuildMember\x12\x1f.guild.v1.GetGuildMemberRequest\x1a .guild.v1.GetGuildMemberResponse\x12Y\n" +
 	"\x10ListGuildMembers\x12!.guild.v1.ListGuildMembersRequest\x1a\".guild.v1.ListGuildMembersResponse\x12\\\n" +
-	"\x11UpdateGuildMember\x12\".guild.v1.UpdateGuildMemberRequest\x1a#.guild.v1.UpdateGuildMemberResponse\x12V\n" +
+	"\x11UpdateGuildMember\x12\".guild.v1.UpdateGuildMemberRequest\x1a#.guild.v1.UpdateGuildMemberResponse\x12_\n" +
+	"\x12ListGuildAuditLogs\x12#.guild.v1.ListGuildAuditLogsRequest\x1a$.guild.v1.ListGuildAuditLogsResponse\x12V\n" +
 	"\x0fKickGuildMember\x12 .guild.v1.KickGuildMemberRequest\x1a!.guild.v1.KickGuildMemberResponse\x12S\n" +
 	"\x0eBanGuildMember\x12\x1f.guild.v1.BanGuildMemberRequest\x1a .guild.v1.BanGuildMemberResponse\x12Y\n" +
 	"\x10UnbanGuildMember\x12!.guild.v1.UnbanGuildMemberRequest\x1a\".guild.v1.UnbanGuildMemberResponse\x12P\n" +
@@ -99,97 +100,99 @@ var file_guild_v1_guild_proto_goTypes = []any{
 	(*GetGuildMemberRequest)(nil),                         // 12: guild.v1.GetGuildMemberRequest
 	(*ListGuildMembersRequest)(nil),                       // 13: guild.v1.ListGuildMembersRequest
 	(*UpdateGuildMemberRequest)(nil),                      // 14: guild.v1.UpdateGuildMemberRequest
-	(*KickGuildMemberRequest)(nil),                        // 15: guild.v1.KickGuildMemberRequest
-	(*BanGuildMemberRequest)(nil),                         // 16: guild.v1.BanGuildMemberRequest
-	(*UnbanGuildMemberRequest)(nil),                       // 17: guild.v1.UnbanGuildMemberRequest
-	(*ListGuildBansRequest)(nil),                          // 18: guild.v1.ListGuildBansRequest
-	(*LeaveGuildRequest)(nil),                             // 19: guild.v1.LeaveGuildRequest
-	(*TransferGuildOwnershipRequest)(nil),                 // 20: guild.v1.TransferGuildOwnershipRequest
-	(*CreateGuildInviteRequest)(nil),                      // 21: guild.v1.CreateGuildInviteRequest
-	(*GetGuildInviteRequest)(nil),                         // 22: guild.v1.GetGuildInviteRequest
-	(*ListGuildInvitesRequest)(nil),                       // 23: guild.v1.ListGuildInvitesRequest
-	(*DeleteGuildInviteRequest)(nil),                      // 24: guild.v1.DeleteGuildInviteRequest
-	(*JoinGuildByInviteRequest)(nil),                      // 25: guild.v1.JoinGuildByInviteRequest
-	(*CreateGuildRoleRequest)(nil),                        // 26: guild.v1.CreateGuildRoleRequest
-	(*GetGuildRoleRequest)(nil),                           // 27: guild.v1.GetGuildRoleRequest
-	(*ListGuildRolesRequest)(nil),                         // 28: guild.v1.ListGuildRolesRequest
-	(*UpdateGuildRoleRequest)(nil),                        // 29: guild.v1.UpdateGuildRoleRequest
-	(*DeleteGuildRoleRequest)(nil),                        // 30: guild.v1.DeleteGuildRoleRequest
-	(*ReorderGuildRolesRequest)(nil),                      // 31: guild.v1.ReorderGuildRolesRequest
-	(*AddGuildMemberRoleRequest)(nil),                     // 32: guild.v1.AddGuildMemberRoleRequest
-	(*RemoveGuildMemberRoleRequest)(nil),                  // 33: guild.v1.RemoveGuildMemberRoleRequest
-	(*AddGuildRoleMembersRequest)(nil),                    // 34: guild.v1.AddGuildRoleMembersRequest
-	(*RemoveGuildRoleMembersRequest)(nil),                 // 35: guild.v1.RemoveGuildRoleMembersRequest
-	(*ListGuildMemberRolesRequest)(nil),                   // 36: guild.v1.ListGuildMemberRolesRequest
-	(*ListGuildRoleMembersRequest)(nil),                   // 37: guild.v1.ListGuildRoleMembersRequest
-	(*GetGuildMemberPermissionsRequest)(nil),              // 38: guild.v1.GetGuildMemberPermissionsRequest
-	(*CreateGuildChannelRequest)(nil),                     // 39: guild.v1.CreateGuildChannelRequest
-	(*GetGuildChannelRequest)(nil),                        // 40: guild.v1.GetGuildChannelRequest
-	(*ListGuildChannelsRequest)(nil),                      // 41: guild.v1.ListGuildChannelsRequest
-	(*UpdateGuildChannelRequest)(nil),                     // 42: guild.v1.UpdateGuildChannelRequest
-	(*DeleteGuildChannelRequest)(nil),                     // 43: guild.v1.DeleteGuildChannelRequest
-	(*ReorderGuildChannelsRequest)(nil),                   // 44: guild.v1.ReorderGuildChannelsRequest
-	(*UpsertGuildChannelPermissionOverwriteRequest)(nil),  // 45: guild.v1.UpsertGuildChannelPermissionOverwriteRequest
-	(*DeleteGuildChannelPermissionOverwriteRequest)(nil),  // 46: guild.v1.DeleteGuildChannelPermissionOverwriteRequest
-	(*ListGuildChannelPermissionOverwritesRequest)(nil),   // 47: guild.v1.ListGuildChannelPermissionOverwritesRequest
-	(*AuthorizeGuildChannelRequest)(nil),                  // 48: guild.v1.AuthorizeGuildChannelRequest
-	(*ListGuildMentionTargetsRequest)(nil),                // 49: guild.v1.ListGuildMentionTargetsRequest
-	(*SearchGuildMentionUsersRequest)(nil),                // 50: guild.v1.SearchGuildMentionUsersRequest
-	(*SearchGuildMentionRolesRequest)(nil),                // 51: guild.v1.SearchGuildMentionRolesRequest
-	(*FilterGuildChannelVisibleUsersRequest)(nil),         // 52: guild.v1.FilterGuildChannelVisibleUsersRequest
-	(*CreateGuildResponse)(nil),                           // 53: guild.v1.CreateGuildResponse
-	(*GetGuildResponse)(nil),                              // 54: guild.v1.GetGuildResponse
-	(*ListUserGuildsResponse)(nil),                        // 55: guild.v1.ListUserGuildsResponse
-	(*FilterUsersWithCommonGuildResponse)(nil),            // 56: guild.v1.FilterUsersWithCommonGuildResponse
-	(*GetUserReadyStateResponse)(nil),                     // 57: guild.v1.GetUserReadyStateResponse
-	(*GetUserGuildChannelVisibilityResponse)(nil),         // 58: guild.v1.GetUserGuildChannelVisibilityResponse
-	(*UpdateGuildResponse)(nil),                           // 59: guild.v1.UpdateGuildResponse
-	(*CreateGuildIconUploadResponse)(nil),                 // 60: guild.v1.CreateGuildIconUploadResponse
-	(*CompleteGuildIconUploadResponse)(nil),               // 61: guild.v1.CompleteGuildIconUploadResponse
-	(*AbortGuildIconUploadResponse)(nil),                  // 62: guild.v1.AbortGuildIconUploadResponse
-	(*DeleteGuildResponse)(nil),                           // 63: guild.v1.DeleteGuildResponse
-	(*AddGuildMemberResponse)(nil),                        // 64: guild.v1.AddGuildMemberResponse
-	(*GetGuildMemberResponse)(nil),                        // 65: guild.v1.GetGuildMemberResponse
-	(*ListGuildMembersResponse)(nil),                      // 66: guild.v1.ListGuildMembersResponse
-	(*UpdateGuildMemberResponse)(nil),                     // 67: guild.v1.UpdateGuildMemberResponse
-	(*KickGuildMemberResponse)(nil),                       // 68: guild.v1.KickGuildMemberResponse
-	(*BanGuildMemberResponse)(nil),                        // 69: guild.v1.BanGuildMemberResponse
-	(*UnbanGuildMemberResponse)(nil),                      // 70: guild.v1.UnbanGuildMemberResponse
-	(*ListGuildBansResponse)(nil),                         // 71: guild.v1.ListGuildBansResponse
-	(*LeaveGuildResponse)(nil),                            // 72: guild.v1.LeaveGuildResponse
-	(*TransferGuildOwnershipResponse)(nil),                // 73: guild.v1.TransferGuildOwnershipResponse
-	(*CreateGuildInviteResponse)(nil),                     // 74: guild.v1.CreateGuildInviteResponse
-	(*GetGuildInviteResponse)(nil),                        // 75: guild.v1.GetGuildInviteResponse
-	(*ListGuildInvitesResponse)(nil),                      // 76: guild.v1.ListGuildInvitesResponse
-	(*DeleteGuildInviteResponse)(nil),                     // 77: guild.v1.DeleteGuildInviteResponse
-	(*JoinGuildByInviteResponse)(nil),                     // 78: guild.v1.JoinGuildByInviteResponse
-	(*CreateGuildRoleResponse)(nil),                       // 79: guild.v1.CreateGuildRoleResponse
-	(*GetGuildRoleResponse)(nil),                          // 80: guild.v1.GetGuildRoleResponse
-	(*ListGuildRolesResponse)(nil),                        // 81: guild.v1.ListGuildRolesResponse
-	(*UpdateGuildRoleResponse)(nil),                       // 82: guild.v1.UpdateGuildRoleResponse
-	(*DeleteGuildRoleResponse)(nil),                       // 83: guild.v1.DeleteGuildRoleResponse
-	(*ReorderGuildRolesResponse)(nil),                     // 84: guild.v1.ReorderGuildRolesResponse
-	(*AddGuildMemberRoleResponse)(nil),                    // 85: guild.v1.AddGuildMemberRoleResponse
-	(*RemoveGuildMemberRoleResponse)(nil),                 // 86: guild.v1.RemoveGuildMemberRoleResponse
-	(*AddGuildRoleMembersResponse)(nil),                   // 87: guild.v1.AddGuildRoleMembersResponse
-	(*RemoveGuildRoleMembersResponse)(nil),                // 88: guild.v1.RemoveGuildRoleMembersResponse
-	(*ListGuildMemberRolesResponse)(nil),                  // 89: guild.v1.ListGuildMemberRolesResponse
-	(*ListGuildRoleMembersResponse)(nil),                  // 90: guild.v1.ListGuildRoleMembersResponse
-	(*GetGuildMemberPermissionsResponse)(nil),             // 91: guild.v1.GetGuildMemberPermissionsResponse
-	(*CreateGuildChannelResponse)(nil),                    // 92: guild.v1.CreateGuildChannelResponse
-	(*GetGuildChannelResponse)(nil),                       // 93: guild.v1.GetGuildChannelResponse
-	(*ListGuildChannelsResponse)(nil),                     // 94: guild.v1.ListGuildChannelsResponse
-	(*UpdateGuildChannelResponse)(nil),                    // 95: guild.v1.UpdateGuildChannelResponse
-	(*DeleteGuildChannelResponse)(nil),                    // 96: guild.v1.DeleteGuildChannelResponse
-	(*ReorderGuildChannelsResponse)(nil),                  // 97: guild.v1.ReorderGuildChannelsResponse
-	(*UpsertGuildChannelPermissionOverwriteResponse)(nil), // 98: guild.v1.UpsertGuildChannelPermissionOverwriteResponse
-	(*DeleteGuildChannelPermissionOverwriteResponse)(nil), // 99: guild.v1.DeleteGuildChannelPermissionOverwriteResponse
-	(*ListGuildChannelPermissionOverwritesResponse)(nil),  // 100: guild.v1.ListGuildChannelPermissionOverwritesResponse
-	(*AuthorizeGuildChannelResponse)(nil),                 // 101: guild.v1.AuthorizeGuildChannelResponse
-	(*ListGuildMentionTargetsResponse)(nil),               // 102: guild.v1.ListGuildMentionTargetsResponse
-	(*SearchGuildMentionUsersResponse)(nil),               // 103: guild.v1.SearchGuildMentionUsersResponse
-	(*SearchGuildMentionRolesResponse)(nil),               // 104: guild.v1.SearchGuildMentionRolesResponse
-	(*FilterGuildChannelVisibleUsersResponse)(nil),        // 105: guild.v1.FilterGuildChannelVisibleUsersResponse
+	(*ListGuildAuditLogsRequest)(nil),                     // 15: guild.v1.ListGuildAuditLogsRequest
+	(*KickGuildMemberRequest)(nil),                        // 16: guild.v1.KickGuildMemberRequest
+	(*BanGuildMemberRequest)(nil),                         // 17: guild.v1.BanGuildMemberRequest
+	(*UnbanGuildMemberRequest)(nil),                       // 18: guild.v1.UnbanGuildMemberRequest
+	(*ListGuildBansRequest)(nil),                          // 19: guild.v1.ListGuildBansRequest
+	(*LeaveGuildRequest)(nil),                             // 20: guild.v1.LeaveGuildRequest
+	(*TransferGuildOwnershipRequest)(nil),                 // 21: guild.v1.TransferGuildOwnershipRequest
+	(*CreateGuildInviteRequest)(nil),                      // 22: guild.v1.CreateGuildInviteRequest
+	(*GetGuildInviteRequest)(nil),                         // 23: guild.v1.GetGuildInviteRequest
+	(*ListGuildInvitesRequest)(nil),                       // 24: guild.v1.ListGuildInvitesRequest
+	(*DeleteGuildInviteRequest)(nil),                      // 25: guild.v1.DeleteGuildInviteRequest
+	(*JoinGuildByInviteRequest)(nil),                      // 26: guild.v1.JoinGuildByInviteRequest
+	(*CreateGuildRoleRequest)(nil),                        // 27: guild.v1.CreateGuildRoleRequest
+	(*GetGuildRoleRequest)(nil),                           // 28: guild.v1.GetGuildRoleRequest
+	(*ListGuildRolesRequest)(nil),                         // 29: guild.v1.ListGuildRolesRequest
+	(*UpdateGuildRoleRequest)(nil),                        // 30: guild.v1.UpdateGuildRoleRequest
+	(*DeleteGuildRoleRequest)(nil),                        // 31: guild.v1.DeleteGuildRoleRequest
+	(*ReorderGuildRolesRequest)(nil),                      // 32: guild.v1.ReorderGuildRolesRequest
+	(*AddGuildMemberRoleRequest)(nil),                     // 33: guild.v1.AddGuildMemberRoleRequest
+	(*RemoveGuildMemberRoleRequest)(nil),                  // 34: guild.v1.RemoveGuildMemberRoleRequest
+	(*AddGuildRoleMembersRequest)(nil),                    // 35: guild.v1.AddGuildRoleMembersRequest
+	(*RemoveGuildRoleMembersRequest)(nil),                 // 36: guild.v1.RemoveGuildRoleMembersRequest
+	(*ListGuildMemberRolesRequest)(nil),                   // 37: guild.v1.ListGuildMemberRolesRequest
+	(*ListGuildRoleMembersRequest)(nil),                   // 38: guild.v1.ListGuildRoleMembersRequest
+	(*GetGuildMemberPermissionsRequest)(nil),              // 39: guild.v1.GetGuildMemberPermissionsRequest
+	(*CreateGuildChannelRequest)(nil),                     // 40: guild.v1.CreateGuildChannelRequest
+	(*GetGuildChannelRequest)(nil),                        // 41: guild.v1.GetGuildChannelRequest
+	(*ListGuildChannelsRequest)(nil),                      // 42: guild.v1.ListGuildChannelsRequest
+	(*UpdateGuildChannelRequest)(nil),                     // 43: guild.v1.UpdateGuildChannelRequest
+	(*DeleteGuildChannelRequest)(nil),                     // 44: guild.v1.DeleteGuildChannelRequest
+	(*ReorderGuildChannelsRequest)(nil),                   // 45: guild.v1.ReorderGuildChannelsRequest
+	(*UpsertGuildChannelPermissionOverwriteRequest)(nil),  // 46: guild.v1.UpsertGuildChannelPermissionOverwriteRequest
+	(*DeleteGuildChannelPermissionOverwriteRequest)(nil),  // 47: guild.v1.DeleteGuildChannelPermissionOverwriteRequest
+	(*ListGuildChannelPermissionOverwritesRequest)(nil),   // 48: guild.v1.ListGuildChannelPermissionOverwritesRequest
+	(*AuthorizeGuildChannelRequest)(nil),                  // 49: guild.v1.AuthorizeGuildChannelRequest
+	(*ListGuildMentionTargetsRequest)(nil),                // 50: guild.v1.ListGuildMentionTargetsRequest
+	(*SearchGuildMentionUsersRequest)(nil),                // 51: guild.v1.SearchGuildMentionUsersRequest
+	(*SearchGuildMentionRolesRequest)(nil),                // 52: guild.v1.SearchGuildMentionRolesRequest
+	(*FilterGuildChannelVisibleUsersRequest)(nil),         // 53: guild.v1.FilterGuildChannelVisibleUsersRequest
+	(*CreateGuildResponse)(nil),                           // 54: guild.v1.CreateGuildResponse
+	(*GetGuildResponse)(nil),                              // 55: guild.v1.GetGuildResponse
+	(*ListUserGuildsResponse)(nil),                        // 56: guild.v1.ListUserGuildsResponse
+	(*FilterUsersWithCommonGuildResponse)(nil),            // 57: guild.v1.FilterUsersWithCommonGuildResponse
+	(*GetUserReadyStateResponse)(nil),                     // 58: guild.v1.GetUserReadyStateResponse
+	(*GetUserGuildChannelVisibilityResponse)(nil),         // 59: guild.v1.GetUserGuildChannelVisibilityResponse
+	(*UpdateGuildResponse)(nil),                           // 60: guild.v1.UpdateGuildResponse
+	(*CreateGuildIconUploadResponse)(nil),                 // 61: guild.v1.CreateGuildIconUploadResponse
+	(*CompleteGuildIconUploadResponse)(nil),               // 62: guild.v1.CompleteGuildIconUploadResponse
+	(*AbortGuildIconUploadResponse)(nil),                  // 63: guild.v1.AbortGuildIconUploadResponse
+	(*DeleteGuildResponse)(nil),                           // 64: guild.v1.DeleteGuildResponse
+	(*AddGuildMemberResponse)(nil),                        // 65: guild.v1.AddGuildMemberResponse
+	(*GetGuildMemberResponse)(nil),                        // 66: guild.v1.GetGuildMemberResponse
+	(*ListGuildMembersResponse)(nil),                      // 67: guild.v1.ListGuildMembersResponse
+	(*UpdateGuildMemberResponse)(nil),                     // 68: guild.v1.UpdateGuildMemberResponse
+	(*ListGuildAuditLogsResponse)(nil),                    // 69: guild.v1.ListGuildAuditLogsResponse
+	(*KickGuildMemberResponse)(nil),                       // 70: guild.v1.KickGuildMemberResponse
+	(*BanGuildMemberResponse)(nil),                        // 71: guild.v1.BanGuildMemberResponse
+	(*UnbanGuildMemberResponse)(nil),                      // 72: guild.v1.UnbanGuildMemberResponse
+	(*ListGuildBansResponse)(nil),                         // 73: guild.v1.ListGuildBansResponse
+	(*LeaveGuildResponse)(nil),                            // 74: guild.v1.LeaveGuildResponse
+	(*TransferGuildOwnershipResponse)(nil),                // 75: guild.v1.TransferGuildOwnershipResponse
+	(*CreateGuildInviteResponse)(nil),                     // 76: guild.v1.CreateGuildInviteResponse
+	(*GetGuildInviteResponse)(nil),                        // 77: guild.v1.GetGuildInviteResponse
+	(*ListGuildInvitesResponse)(nil),                      // 78: guild.v1.ListGuildInvitesResponse
+	(*DeleteGuildInviteResponse)(nil),                     // 79: guild.v1.DeleteGuildInviteResponse
+	(*JoinGuildByInviteResponse)(nil),                     // 80: guild.v1.JoinGuildByInviteResponse
+	(*CreateGuildRoleResponse)(nil),                       // 81: guild.v1.CreateGuildRoleResponse
+	(*GetGuildRoleResponse)(nil),                          // 82: guild.v1.GetGuildRoleResponse
+	(*ListGuildRolesResponse)(nil),                        // 83: guild.v1.ListGuildRolesResponse
+	(*UpdateGuildRoleResponse)(nil),                       // 84: guild.v1.UpdateGuildRoleResponse
+	(*DeleteGuildRoleResponse)(nil),                       // 85: guild.v1.DeleteGuildRoleResponse
+	(*ReorderGuildRolesResponse)(nil),                     // 86: guild.v1.ReorderGuildRolesResponse
+	(*AddGuildMemberRoleResponse)(nil),                    // 87: guild.v1.AddGuildMemberRoleResponse
+	(*RemoveGuildMemberRoleResponse)(nil),                 // 88: guild.v1.RemoveGuildMemberRoleResponse
+	(*AddGuildRoleMembersResponse)(nil),                   // 89: guild.v1.AddGuildRoleMembersResponse
+	(*RemoveGuildRoleMembersResponse)(nil),                // 90: guild.v1.RemoveGuildRoleMembersResponse
+	(*ListGuildMemberRolesResponse)(nil),                  // 91: guild.v1.ListGuildMemberRolesResponse
+	(*ListGuildRoleMembersResponse)(nil),                  // 92: guild.v1.ListGuildRoleMembersResponse
+	(*GetGuildMemberPermissionsResponse)(nil),             // 93: guild.v1.GetGuildMemberPermissionsResponse
+	(*CreateGuildChannelResponse)(nil),                    // 94: guild.v1.CreateGuildChannelResponse
+	(*GetGuildChannelResponse)(nil),                       // 95: guild.v1.GetGuildChannelResponse
+	(*ListGuildChannelsResponse)(nil),                     // 96: guild.v1.ListGuildChannelsResponse
+	(*UpdateGuildChannelResponse)(nil),                    // 97: guild.v1.UpdateGuildChannelResponse
+	(*DeleteGuildChannelResponse)(nil),                    // 98: guild.v1.DeleteGuildChannelResponse
+	(*ReorderGuildChannelsResponse)(nil),                  // 99: guild.v1.ReorderGuildChannelsResponse
+	(*UpsertGuildChannelPermissionOverwriteResponse)(nil), // 100: guild.v1.UpsertGuildChannelPermissionOverwriteResponse
+	(*DeleteGuildChannelPermissionOverwriteResponse)(nil), // 101: guild.v1.DeleteGuildChannelPermissionOverwriteResponse
+	(*ListGuildChannelPermissionOverwritesResponse)(nil),  // 102: guild.v1.ListGuildChannelPermissionOverwritesResponse
+	(*AuthorizeGuildChannelResponse)(nil),                 // 103: guild.v1.AuthorizeGuildChannelResponse
+	(*ListGuildMentionTargetsResponse)(nil),               // 104: guild.v1.ListGuildMentionTargetsResponse
+	(*SearchGuildMentionUsersResponse)(nil),               // 105: guild.v1.SearchGuildMentionUsersResponse
+	(*SearchGuildMentionRolesResponse)(nil),               // 106: guild.v1.SearchGuildMentionRolesResponse
+	(*FilterGuildChannelVisibleUsersResponse)(nil),        // 107: guild.v1.FilterGuildChannelVisibleUsersResponse
 }
 var file_guild_v1_guild_proto_depIdxs = []int32{
 	0,   // 0: guild.v1.GuildService.CreateGuild:input_type -> guild.v1.CreateGuildRequest
@@ -207,99 +210,101 @@ var file_guild_v1_guild_proto_depIdxs = []int32{
 	12,  // 12: guild.v1.GuildService.GetGuildMember:input_type -> guild.v1.GetGuildMemberRequest
 	13,  // 13: guild.v1.GuildService.ListGuildMembers:input_type -> guild.v1.ListGuildMembersRequest
 	14,  // 14: guild.v1.GuildService.UpdateGuildMember:input_type -> guild.v1.UpdateGuildMemberRequest
-	15,  // 15: guild.v1.GuildService.KickGuildMember:input_type -> guild.v1.KickGuildMemberRequest
-	16,  // 16: guild.v1.GuildService.BanGuildMember:input_type -> guild.v1.BanGuildMemberRequest
-	17,  // 17: guild.v1.GuildService.UnbanGuildMember:input_type -> guild.v1.UnbanGuildMemberRequest
-	18,  // 18: guild.v1.GuildService.ListGuildBans:input_type -> guild.v1.ListGuildBansRequest
-	19,  // 19: guild.v1.GuildService.LeaveGuild:input_type -> guild.v1.LeaveGuildRequest
-	20,  // 20: guild.v1.GuildService.TransferGuildOwnership:input_type -> guild.v1.TransferGuildOwnershipRequest
-	21,  // 21: guild.v1.GuildService.CreateGuildInvite:input_type -> guild.v1.CreateGuildInviteRequest
-	22,  // 22: guild.v1.GuildService.GetGuildInvite:input_type -> guild.v1.GetGuildInviteRequest
-	23,  // 23: guild.v1.GuildService.ListGuildInvites:input_type -> guild.v1.ListGuildInvitesRequest
-	24,  // 24: guild.v1.GuildService.DeleteGuildInvite:input_type -> guild.v1.DeleteGuildInviteRequest
-	25,  // 25: guild.v1.GuildService.JoinGuildByInvite:input_type -> guild.v1.JoinGuildByInviteRequest
-	26,  // 26: guild.v1.GuildService.CreateGuildRole:input_type -> guild.v1.CreateGuildRoleRequest
-	27,  // 27: guild.v1.GuildService.GetGuildRole:input_type -> guild.v1.GetGuildRoleRequest
-	28,  // 28: guild.v1.GuildService.ListGuildRoles:input_type -> guild.v1.ListGuildRolesRequest
-	29,  // 29: guild.v1.GuildService.UpdateGuildRole:input_type -> guild.v1.UpdateGuildRoleRequest
-	30,  // 30: guild.v1.GuildService.DeleteGuildRole:input_type -> guild.v1.DeleteGuildRoleRequest
-	31,  // 31: guild.v1.GuildService.ReorderGuildRoles:input_type -> guild.v1.ReorderGuildRolesRequest
-	32,  // 32: guild.v1.GuildService.AddGuildMemberRole:input_type -> guild.v1.AddGuildMemberRoleRequest
-	33,  // 33: guild.v1.GuildService.RemoveGuildMemberRole:input_type -> guild.v1.RemoveGuildMemberRoleRequest
-	34,  // 34: guild.v1.GuildService.AddGuildRoleMembers:input_type -> guild.v1.AddGuildRoleMembersRequest
-	35,  // 35: guild.v1.GuildService.RemoveGuildRoleMembers:input_type -> guild.v1.RemoveGuildRoleMembersRequest
-	36,  // 36: guild.v1.GuildService.ListGuildMemberRoles:input_type -> guild.v1.ListGuildMemberRolesRequest
-	37,  // 37: guild.v1.GuildService.ListGuildRoleMembers:input_type -> guild.v1.ListGuildRoleMembersRequest
-	38,  // 38: guild.v1.GuildService.GetGuildMemberPermissions:input_type -> guild.v1.GetGuildMemberPermissionsRequest
-	39,  // 39: guild.v1.GuildService.CreateGuildChannel:input_type -> guild.v1.CreateGuildChannelRequest
-	40,  // 40: guild.v1.GuildService.GetGuildChannel:input_type -> guild.v1.GetGuildChannelRequest
-	41,  // 41: guild.v1.GuildService.ListGuildChannels:input_type -> guild.v1.ListGuildChannelsRequest
-	42,  // 42: guild.v1.GuildService.UpdateGuildChannel:input_type -> guild.v1.UpdateGuildChannelRequest
-	43,  // 43: guild.v1.GuildService.DeleteGuildChannel:input_type -> guild.v1.DeleteGuildChannelRequest
-	44,  // 44: guild.v1.GuildService.ReorderGuildChannels:input_type -> guild.v1.ReorderGuildChannelsRequest
-	45,  // 45: guild.v1.GuildService.UpsertGuildChannelPermissionOverwrite:input_type -> guild.v1.UpsertGuildChannelPermissionOverwriteRequest
-	46,  // 46: guild.v1.GuildService.DeleteGuildChannelPermissionOverwrite:input_type -> guild.v1.DeleteGuildChannelPermissionOverwriteRequest
-	47,  // 47: guild.v1.GuildService.ListGuildChannelPermissionOverwrites:input_type -> guild.v1.ListGuildChannelPermissionOverwritesRequest
-	48,  // 48: guild.v1.GuildService.AuthorizeGuildChannel:input_type -> guild.v1.AuthorizeGuildChannelRequest
-	49,  // 49: guild.v1.GuildService.ListGuildMentionTargets:input_type -> guild.v1.ListGuildMentionTargetsRequest
-	50,  // 50: guild.v1.GuildService.SearchGuildMentionUsers:input_type -> guild.v1.SearchGuildMentionUsersRequest
-	51,  // 51: guild.v1.GuildService.SearchGuildMentionRoles:input_type -> guild.v1.SearchGuildMentionRolesRequest
-	52,  // 52: guild.v1.GuildService.FilterGuildChannelVisibleUsers:input_type -> guild.v1.FilterGuildChannelVisibleUsersRequest
-	53,  // 53: guild.v1.GuildService.CreateGuild:output_type -> guild.v1.CreateGuildResponse
-	54,  // 54: guild.v1.GuildService.GetGuild:output_type -> guild.v1.GetGuildResponse
-	55,  // 55: guild.v1.GuildService.ListUserGuilds:output_type -> guild.v1.ListUserGuildsResponse
-	56,  // 56: guild.v1.GuildService.FilterUsersWithCommonGuild:output_type -> guild.v1.FilterUsersWithCommonGuildResponse
-	57,  // 57: guild.v1.GuildService.GetUserReadyState:output_type -> guild.v1.GetUserReadyStateResponse
-	58,  // 58: guild.v1.GuildService.GetUserGuildChannelVisibility:output_type -> guild.v1.GetUserGuildChannelVisibilityResponse
-	59,  // 59: guild.v1.GuildService.UpdateGuild:output_type -> guild.v1.UpdateGuildResponse
-	60,  // 60: guild.v1.GuildService.CreateGuildIconUpload:output_type -> guild.v1.CreateGuildIconUploadResponse
-	61,  // 61: guild.v1.GuildService.CompleteGuildIconUpload:output_type -> guild.v1.CompleteGuildIconUploadResponse
-	62,  // 62: guild.v1.GuildService.AbortGuildIconUpload:output_type -> guild.v1.AbortGuildIconUploadResponse
-	63,  // 63: guild.v1.GuildService.DeleteGuild:output_type -> guild.v1.DeleteGuildResponse
-	64,  // 64: guild.v1.GuildService.AddGuildMember:output_type -> guild.v1.AddGuildMemberResponse
-	65,  // 65: guild.v1.GuildService.GetGuildMember:output_type -> guild.v1.GetGuildMemberResponse
-	66,  // 66: guild.v1.GuildService.ListGuildMembers:output_type -> guild.v1.ListGuildMembersResponse
-	67,  // 67: guild.v1.GuildService.UpdateGuildMember:output_type -> guild.v1.UpdateGuildMemberResponse
-	68,  // 68: guild.v1.GuildService.KickGuildMember:output_type -> guild.v1.KickGuildMemberResponse
-	69,  // 69: guild.v1.GuildService.BanGuildMember:output_type -> guild.v1.BanGuildMemberResponse
-	70,  // 70: guild.v1.GuildService.UnbanGuildMember:output_type -> guild.v1.UnbanGuildMemberResponse
-	71,  // 71: guild.v1.GuildService.ListGuildBans:output_type -> guild.v1.ListGuildBansResponse
-	72,  // 72: guild.v1.GuildService.LeaveGuild:output_type -> guild.v1.LeaveGuildResponse
-	73,  // 73: guild.v1.GuildService.TransferGuildOwnership:output_type -> guild.v1.TransferGuildOwnershipResponse
-	74,  // 74: guild.v1.GuildService.CreateGuildInvite:output_type -> guild.v1.CreateGuildInviteResponse
-	75,  // 75: guild.v1.GuildService.GetGuildInvite:output_type -> guild.v1.GetGuildInviteResponse
-	76,  // 76: guild.v1.GuildService.ListGuildInvites:output_type -> guild.v1.ListGuildInvitesResponse
-	77,  // 77: guild.v1.GuildService.DeleteGuildInvite:output_type -> guild.v1.DeleteGuildInviteResponse
-	78,  // 78: guild.v1.GuildService.JoinGuildByInvite:output_type -> guild.v1.JoinGuildByInviteResponse
-	79,  // 79: guild.v1.GuildService.CreateGuildRole:output_type -> guild.v1.CreateGuildRoleResponse
-	80,  // 80: guild.v1.GuildService.GetGuildRole:output_type -> guild.v1.GetGuildRoleResponse
-	81,  // 81: guild.v1.GuildService.ListGuildRoles:output_type -> guild.v1.ListGuildRolesResponse
-	82,  // 82: guild.v1.GuildService.UpdateGuildRole:output_type -> guild.v1.UpdateGuildRoleResponse
-	83,  // 83: guild.v1.GuildService.DeleteGuildRole:output_type -> guild.v1.DeleteGuildRoleResponse
-	84,  // 84: guild.v1.GuildService.ReorderGuildRoles:output_type -> guild.v1.ReorderGuildRolesResponse
-	85,  // 85: guild.v1.GuildService.AddGuildMemberRole:output_type -> guild.v1.AddGuildMemberRoleResponse
-	86,  // 86: guild.v1.GuildService.RemoveGuildMemberRole:output_type -> guild.v1.RemoveGuildMemberRoleResponse
-	87,  // 87: guild.v1.GuildService.AddGuildRoleMembers:output_type -> guild.v1.AddGuildRoleMembersResponse
-	88,  // 88: guild.v1.GuildService.RemoveGuildRoleMembers:output_type -> guild.v1.RemoveGuildRoleMembersResponse
-	89,  // 89: guild.v1.GuildService.ListGuildMemberRoles:output_type -> guild.v1.ListGuildMemberRolesResponse
-	90,  // 90: guild.v1.GuildService.ListGuildRoleMembers:output_type -> guild.v1.ListGuildRoleMembersResponse
-	91,  // 91: guild.v1.GuildService.GetGuildMemberPermissions:output_type -> guild.v1.GetGuildMemberPermissionsResponse
-	92,  // 92: guild.v1.GuildService.CreateGuildChannel:output_type -> guild.v1.CreateGuildChannelResponse
-	93,  // 93: guild.v1.GuildService.GetGuildChannel:output_type -> guild.v1.GetGuildChannelResponse
-	94,  // 94: guild.v1.GuildService.ListGuildChannels:output_type -> guild.v1.ListGuildChannelsResponse
-	95,  // 95: guild.v1.GuildService.UpdateGuildChannel:output_type -> guild.v1.UpdateGuildChannelResponse
-	96,  // 96: guild.v1.GuildService.DeleteGuildChannel:output_type -> guild.v1.DeleteGuildChannelResponse
-	97,  // 97: guild.v1.GuildService.ReorderGuildChannels:output_type -> guild.v1.ReorderGuildChannelsResponse
-	98,  // 98: guild.v1.GuildService.UpsertGuildChannelPermissionOverwrite:output_type -> guild.v1.UpsertGuildChannelPermissionOverwriteResponse
-	99,  // 99: guild.v1.GuildService.DeleteGuildChannelPermissionOverwrite:output_type -> guild.v1.DeleteGuildChannelPermissionOverwriteResponse
-	100, // 100: guild.v1.GuildService.ListGuildChannelPermissionOverwrites:output_type -> guild.v1.ListGuildChannelPermissionOverwritesResponse
-	101, // 101: guild.v1.GuildService.AuthorizeGuildChannel:output_type -> guild.v1.AuthorizeGuildChannelResponse
-	102, // 102: guild.v1.GuildService.ListGuildMentionTargets:output_type -> guild.v1.ListGuildMentionTargetsResponse
-	103, // 103: guild.v1.GuildService.SearchGuildMentionUsers:output_type -> guild.v1.SearchGuildMentionUsersResponse
-	104, // 104: guild.v1.GuildService.SearchGuildMentionRoles:output_type -> guild.v1.SearchGuildMentionRolesResponse
-	105, // 105: guild.v1.GuildService.FilterGuildChannelVisibleUsers:output_type -> guild.v1.FilterGuildChannelVisibleUsersResponse
-	53,  // [53:106] is the sub-list for method output_type
-	0,   // [0:53] is the sub-list for method input_type
+	15,  // 15: guild.v1.GuildService.ListGuildAuditLogs:input_type -> guild.v1.ListGuildAuditLogsRequest
+	16,  // 16: guild.v1.GuildService.KickGuildMember:input_type -> guild.v1.KickGuildMemberRequest
+	17,  // 17: guild.v1.GuildService.BanGuildMember:input_type -> guild.v1.BanGuildMemberRequest
+	18,  // 18: guild.v1.GuildService.UnbanGuildMember:input_type -> guild.v1.UnbanGuildMemberRequest
+	19,  // 19: guild.v1.GuildService.ListGuildBans:input_type -> guild.v1.ListGuildBansRequest
+	20,  // 20: guild.v1.GuildService.LeaveGuild:input_type -> guild.v1.LeaveGuildRequest
+	21,  // 21: guild.v1.GuildService.TransferGuildOwnership:input_type -> guild.v1.TransferGuildOwnershipRequest
+	22,  // 22: guild.v1.GuildService.CreateGuildInvite:input_type -> guild.v1.CreateGuildInviteRequest
+	23,  // 23: guild.v1.GuildService.GetGuildInvite:input_type -> guild.v1.GetGuildInviteRequest
+	24,  // 24: guild.v1.GuildService.ListGuildInvites:input_type -> guild.v1.ListGuildInvitesRequest
+	25,  // 25: guild.v1.GuildService.DeleteGuildInvite:input_type -> guild.v1.DeleteGuildInviteRequest
+	26,  // 26: guild.v1.GuildService.JoinGuildByInvite:input_type -> guild.v1.JoinGuildByInviteRequest
+	27,  // 27: guild.v1.GuildService.CreateGuildRole:input_type -> guild.v1.CreateGuildRoleRequest
+	28,  // 28: guild.v1.GuildService.GetGuildRole:input_type -> guild.v1.GetGuildRoleRequest
+	29,  // 29: guild.v1.GuildService.ListGuildRoles:input_type -> guild.v1.ListGuildRolesRequest
+	30,  // 30: guild.v1.GuildService.UpdateGuildRole:input_type -> guild.v1.UpdateGuildRoleRequest
+	31,  // 31: guild.v1.GuildService.DeleteGuildRole:input_type -> guild.v1.DeleteGuildRoleRequest
+	32,  // 32: guild.v1.GuildService.ReorderGuildRoles:input_type -> guild.v1.ReorderGuildRolesRequest
+	33,  // 33: guild.v1.GuildService.AddGuildMemberRole:input_type -> guild.v1.AddGuildMemberRoleRequest
+	34,  // 34: guild.v1.GuildService.RemoveGuildMemberRole:input_type -> guild.v1.RemoveGuildMemberRoleRequest
+	35,  // 35: guild.v1.GuildService.AddGuildRoleMembers:input_type -> guild.v1.AddGuildRoleMembersRequest
+	36,  // 36: guild.v1.GuildService.RemoveGuildRoleMembers:input_type -> guild.v1.RemoveGuildRoleMembersRequest
+	37,  // 37: guild.v1.GuildService.ListGuildMemberRoles:input_type -> guild.v1.ListGuildMemberRolesRequest
+	38,  // 38: guild.v1.GuildService.ListGuildRoleMembers:input_type -> guild.v1.ListGuildRoleMembersRequest
+	39,  // 39: guild.v1.GuildService.GetGuildMemberPermissions:input_type -> guild.v1.GetGuildMemberPermissionsRequest
+	40,  // 40: guild.v1.GuildService.CreateGuildChannel:input_type -> guild.v1.CreateGuildChannelRequest
+	41,  // 41: guild.v1.GuildService.GetGuildChannel:input_type -> guild.v1.GetGuildChannelRequest
+	42,  // 42: guild.v1.GuildService.ListGuildChannels:input_type -> guild.v1.ListGuildChannelsRequest
+	43,  // 43: guild.v1.GuildService.UpdateGuildChannel:input_type -> guild.v1.UpdateGuildChannelRequest
+	44,  // 44: guild.v1.GuildService.DeleteGuildChannel:input_type -> guild.v1.DeleteGuildChannelRequest
+	45,  // 45: guild.v1.GuildService.ReorderGuildChannels:input_type -> guild.v1.ReorderGuildChannelsRequest
+	46,  // 46: guild.v1.GuildService.UpsertGuildChannelPermissionOverwrite:input_type -> guild.v1.UpsertGuildChannelPermissionOverwriteRequest
+	47,  // 47: guild.v1.GuildService.DeleteGuildChannelPermissionOverwrite:input_type -> guild.v1.DeleteGuildChannelPermissionOverwriteRequest
+	48,  // 48: guild.v1.GuildService.ListGuildChannelPermissionOverwrites:input_type -> guild.v1.ListGuildChannelPermissionOverwritesRequest
+	49,  // 49: guild.v1.GuildService.AuthorizeGuildChannel:input_type -> guild.v1.AuthorizeGuildChannelRequest
+	50,  // 50: guild.v1.GuildService.ListGuildMentionTargets:input_type -> guild.v1.ListGuildMentionTargetsRequest
+	51,  // 51: guild.v1.GuildService.SearchGuildMentionUsers:input_type -> guild.v1.SearchGuildMentionUsersRequest
+	52,  // 52: guild.v1.GuildService.SearchGuildMentionRoles:input_type -> guild.v1.SearchGuildMentionRolesRequest
+	53,  // 53: guild.v1.GuildService.FilterGuildChannelVisibleUsers:input_type -> guild.v1.FilterGuildChannelVisibleUsersRequest
+	54,  // 54: guild.v1.GuildService.CreateGuild:output_type -> guild.v1.CreateGuildResponse
+	55,  // 55: guild.v1.GuildService.GetGuild:output_type -> guild.v1.GetGuildResponse
+	56,  // 56: guild.v1.GuildService.ListUserGuilds:output_type -> guild.v1.ListUserGuildsResponse
+	57,  // 57: guild.v1.GuildService.FilterUsersWithCommonGuild:output_type -> guild.v1.FilterUsersWithCommonGuildResponse
+	58,  // 58: guild.v1.GuildService.GetUserReadyState:output_type -> guild.v1.GetUserReadyStateResponse
+	59,  // 59: guild.v1.GuildService.GetUserGuildChannelVisibility:output_type -> guild.v1.GetUserGuildChannelVisibilityResponse
+	60,  // 60: guild.v1.GuildService.UpdateGuild:output_type -> guild.v1.UpdateGuildResponse
+	61,  // 61: guild.v1.GuildService.CreateGuildIconUpload:output_type -> guild.v1.CreateGuildIconUploadResponse
+	62,  // 62: guild.v1.GuildService.CompleteGuildIconUpload:output_type -> guild.v1.CompleteGuildIconUploadResponse
+	63,  // 63: guild.v1.GuildService.AbortGuildIconUpload:output_type -> guild.v1.AbortGuildIconUploadResponse
+	64,  // 64: guild.v1.GuildService.DeleteGuild:output_type -> guild.v1.DeleteGuildResponse
+	65,  // 65: guild.v1.GuildService.AddGuildMember:output_type -> guild.v1.AddGuildMemberResponse
+	66,  // 66: guild.v1.GuildService.GetGuildMember:output_type -> guild.v1.GetGuildMemberResponse
+	67,  // 67: guild.v1.GuildService.ListGuildMembers:output_type -> guild.v1.ListGuildMembersResponse
+	68,  // 68: guild.v1.GuildService.UpdateGuildMember:output_type -> guild.v1.UpdateGuildMemberResponse
+	69,  // 69: guild.v1.GuildService.ListGuildAuditLogs:output_type -> guild.v1.ListGuildAuditLogsResponse
+	70,  // 70: guild.v1.GuildService.KickGuildMember:output_type -> guild.v1.KickGuildMemberResponse
+	71,  // 71: guild.v1.GuildService.BanGuildMember:output_type -> guild.v1.BanGuildMemberResponse
+	72,  // 72: guild.v1.GuildService.UnbanGuildMember:output_type -> guild.v1.UnbanGuildMemberResponse
+	73,  // 73: guild.v1.GuildService.ListGuildBans:output_type -> guild.v1.ListGuildBansResponse
+	74,  // 74: guild.v1.GuildService.LeaveGuild:output_type -> guild.v1.LeaveGuildResponse
+	75,  // 75: guild.v1.GuildService.TransferGuildOwnership:output_type -> guild.v1.TransferGuildOwnershipResponse
+	76,  // 76: guild.v1.GuildService.CreateGuildInvite:output_type -> guild.v1.CreateGuildInviteResponse
+	77,  // 77: guild.v1.GuildService.GetGuildInvite:output_type -> guild.v1.GetGuildInviteResponse
+	78,  // 78: guild.v1.GuildService.ListGuildInvites:output_type -> guild.v1.ListGuildInvitesResponse
+	79,  // 79: guild.v1.GuildService.DeleteGuildInvite:output_type -> guild.v1.DeleteGuildInviteResponse
+	80,  // 80: guild.v1.GuildService.JoinGuildByInvite:output_type -> guild.v1.JoinGuildByInviteResponse
+	81,  // 81: guild.v1.GuildService.CreateGuildRole:output_type -> guild.v1.CreateGuildRoleResponse
+	82,  // 82: guild.v1.GuildService.GetGuildRole:output_type -> guild.v1.GetGuildRoleResponse
+	83,  // 83: guild.v1.GuildService.ListGuildRoles:output_type -> guild.v1.ListGuildRolesResponse
+	84,  // 84: guild.v1.GuildService.UpdateGuildRole:output_type -> guild.v1.UpdateGuildRoleResponse
+	85,  // 85: guild.v1.GuildService.DeleteGuildRole:output_type -> guild.v1.DeleteGuildRoleResponse
+	86,  // 86: guild.v1.GuildService.ReorderGuildRoles:output_type -> guild.v1.ReorderGuildRolesResponse
+	87,  // 87: guild.v1.GuildService.AddGuildMemberRole:output_type -> guild.v1.AddGuildMemberRoleResponse
+	88,  // 88: guild.v1.GuildService.RemoveGuildMemberRole:output_type -> guild.v1.RemoveGuildMemberRoleResponse
+	89,  // 89: guild.v1.GuildService.AddGuildRoleMembers:output_type -> guild.v1.AddGuildRoleMembersResponse
+	90,  // 90: guild.v1.GuildService.RemoveGuildRoleMembers:output_type -> guild.v1.RemoveGuildRoleMembersResponse
+	91,  // 91: guild.v1.GuildService.ListGuildMemberRoles:output_type -> guild.v1.ListGuildMemberRolesResponse
+	92,  // 92: guild.v1.GuildService.ListGuildRoleMembers:output_type -> guild.v1.ListGuildRoleMembersResponse
+	93,  // 93: guild.v1.GuildService.GetGuildMemberPermissions:output_type -> guild.v1.GetGuildMemberPermissionsResponse
+	94,  // 94: guild.v1.GuildService.CreateGuildChannel:output_type -> guild.v1.CreateGuildChannelResponse
+	95,  // 95: guild.v1.GuildService.GetGuildChannel:output_type -> guild.v1.GetGuildChannelResponse
+	96,  // 96: guild.v1.GuildService.ListGuildChannels:output_type -> guild.v1.ListGuildChannelsResponse
+	97,  // 97: guild.v1.GuildService.UpdateGuildChannel:output_type -> guild.v1.UpdateGuildChannelResponse
+	98,  // 98: guild.v1.GuildService.DeleteGuildChannel:output_type -> guild.v1.DeleteGuildChannelResponse
+	99,  // 99: guild.v1.GuildService.ReorderGuildChannels:output_type -> guild.v1.ReorderGuildChannelsResponse
+	100, // 100: guild.v1.GuildService.UpsertGuildChannelPermissionOverwrite:output_type -> guild.v1.UpsertGuildChannelPermissionOverwriteResponse
+	101, // 101: guild.v1.GuildService.DeleteGuildChannelPermissionOverwrite:output_type -> guild.v1.DeleteGuildChannelPermissionOverwriteResponse
+	102, // 102: guild.v1.GuildService.ListGuildChannelPermissionOverwrites:output_type -> guild.v1.ListGuildChannelPermissionOverwritesResponse
+	103, // 103: guild.v1.GuildService.AuthorizeGuildChannel:output_type -> guild.v1.AuthorizeGuildChannelResponse
+	104, // 104: guild.v1.GuildService.ListGuildMentionTargets:output_type -> guild.v1.ListGuildMentionTargetsResponse
+	105, // 105: guild.v1.GuildService.SearchGuildMentionUsers:output_type -> guild.v1.SearchGuildMentionUsersResponse
+	106, // 106: guild.v1.GuildService.SearchGuildMentionRoles:output_type -> guild.v1.SearchGuildMentionRolesResponse
+	107, // 107: guild.v1.GuildService.FilterGuildChannelVisibleUsers:output_type -> guild.v1.FilterGuildChannelVisibleUsersResponse
+	54,  // [54:108] is the sub-list for method output_type
+	0,   // [0:54] is the sub-list for method input_type
 	0,   // [0:0] is the sub-list for extension type_name
 	0,   // [0:0] is the sub-list for extension extendee
 	0,   // [0:0] is the sub-list for field type_name
@@ -310,6 +315,7 @@ func file_guild_v1_guild_proto_init() {
 	if File_guild_v1_guild_proto != nil {
 		return
 	}
+	file_guild_v1_audit_logs_proto_init()
 	file_guild_v1_channels_proto_init()
 	file_guild_v1_common_proto_init()
 	file_guild_v1_invites_proto_init()

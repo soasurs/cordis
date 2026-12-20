@@ -183,25 +183,129 @@ func (s *guildServer) UpdateGuildMember(ctx context.Context, req *guildv1.Update
 	if err := validateMemberActorRequest(req.GetGuildId(), req.GetActorUserId()); err != nil {
 		return nil, err
 	}
-	nickname, err := normalizeNickname(req.GetNickname())
+	targetUserID := req.GetActorUserId()
+	if req.HasTargetUserId() {
+		if req.GetTargetUserId() <= 0 {
+			return nil, invalidRequest("target user id is required")
+		}
+		targetUserID = req.GetTargetUserId()
+	}
+	if !req.HasNickname() && !req.HasCommunicationDisabledUntil() {
+		return nil, invalidRequest("at least one member field is required")
+	}
+	reason, err := normalizeModerationReason(req.GetReason())
 	if err != nil {
 		return nil, err
 	}
-	profiles, err := s.getEventUserProfiles(ctx, req.GetActorUserId())
+	now := time.Now().UnixMilli()
+	params := store.UpdateGuildMemberParams{
+		GuildID:   req.GetGuildId(),
+		UserID:    targetUserID,
+		UpdatedAt: now,
+	}
+	changes := make(map[string]any)
+	if req.HasNickname() {
+		nickname, err := normalizeNickname(req.GetNickname())
+		if err != nil {
+			return nil, err
+		}
+		params.Nickname = &nickname
+		changes["nickname"] = nickname
+	}
+	isSelfUpdate := targetUserID == req.GetActorUserId()
+	if req.HasCommunicationDisabledUntil() {
+		if isSelfUpdate {
+			return nil, invalidRequest("members cannot modify their own timeout")
+		}
+		until := req.GetCommunicationDisabledUntil()
+		if err := validateMemberTimeout(until, now); err != nil {
+			return nil, err
+		}
+		params.CommunicationDisabledUntil = &until
+		changes["communication_disabled_until"] = until
+	}
+	if isSelfUpdate {
+		if _, err := s.svcCtx.Store.GetGuildForMember(ctx, req.GetGuildId(), req.GetActorUserId()); err != nil {
+			return nil, mapStoreError(err)
+		}
+	} else {
+		actor, err := loadMemberAuthority(ctx, s.svcCtx.Store, req.GetGuildId(), req.GetActorUserId())
+		if err != nil {
+			return nil, mapStoreError(err)
+		}
+		if params.Nickname != nil && !actor.has(PermissionManageNicknames) {
+			return nil, permissionDenied()
+		}
+		if params.CommunicationDisabledUntil != nil && !actor.has(PermissionModerateMembers) {
+			return nil, permissionDenied()
+		}
+		target, err := loadMemberAuthority(ctx, s.svcCtx.Store, req.GetGuildId(), targetUserID)
+		if err != nil {
+			return nil, mapStoreError(err)
+		}
+		if params.CommunicationDisabledUntil != nil && *params.CommunicationDisabledUntil > 0 {
+			if target.IsOwner {
+				return nil, invalidRequest("guild owner cannot be timed out")
+			}
+			if target.Permissions&PermissionAdministrator != 0 {
+				return nil, invalidRequest("administrators cannot be timed out")
+			}
+		}
+		if !canManageMember(actor, target) {
+			return nil, permissionDenied()
+		}
+	}
+	profiles, err := s.getEventUserProfiles(ctx, targetUserID)
 	if err != nil {
 		return nil, err
 	}
 	var member *model.GuildMember
 	err = s.svcCtx.Store.Transact(ctx, func(txStore store.Store) error {
-		if _, err := txStore.GetGuildForMember(ctx, req.GetGuildId(), req.GetActorUserId()); err != nil {
-			return err
-		}
-		member, err = txStore.UpdateGuildMemberNickname(ctx, req.GetGuildId(), req.GetActorUserId(), nickname)
+		actor, err := loadMemberAuthority(ctx, txStore, req.GetGuildId(), req.GetActorUserId())
 		if err != nil {
 			return err
 		}
-		if err := txStore.UpdateGuildMemberProfileNickname(ctx, req.GetGuildId(), req.GetActorUserId(), member.Nickname); err != nil {
+		if !isSelfUpdate {
+			if params.Nickname != nil && !actor.has(PermissionManageNicknames) {
+				return permissionDenied()
+			}
+			if params.CommunicationDisabledUntil != nil && !actor.has(PermissionModerateMembers) {
+				return permissionDenied()
+			}
+			target, err := loadMemberAuthority(ctx, txStore, req.GetGuildId(), targetUserID)
+			if err != nil {
+				return err
+			}
+			if params.CommunicationDisabledUntil != nil && *params.CommunicationDisabledUntil > 0 {
+				if target.IsOwner {
+					return invalidRequest("guild owner cannot be timed out")
+				}
+				if target.Permissions&PermissionAdministrator != 0 {
+					return invalidRequest("administrators cannot be timed out")
+				}
+			}
+			if !canManageMember(actor, target) {
+				return permissionDenied()
+			}
+		}
+		member, err = txStore.UpdateGuildMember(ctx, params)
+		if err != nil {
 			return err
+		}
+		if params.Nickname != nil {
+			if err := txStore.UpdateGuildMemberProfileNickname(ctx, req.GetGuildId(), targetUserID, member.Nickname); err != nil {
+				return err
+			}
+		}
+		if !isSelfUpdate {
+			if err := recordAuditLog(
+				ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+				guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_UPDATE,
+				"member", targetUserID, reason, changes, now,
+				s.svcCtx.Snowflake.Generate().Int64(),
+			); err != nil {
+				return err
+			}
 		}
 		event, err := newGuildMemberUpdatedEvent(member, profiles[member.UserID], s.svcCtx.Snowflake.Generate().Int64())
 		if err != nil {
@@ -260,6 +364,14 @@ func (s *guildServer) KickGuildMember(ctx context.Context, req *guildv1.KickGuil
 			return err
 		}
 		if err := txStore.DeleteGuildMemberProfile(ctx, req.GetGuildId(), req.GetUserId()); err != nil {
+			return err
+		}
+		if err := recordAuditLog(
+			ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_KICK,
+			"member", req.GetUserId(), "", nil, removedAt,
+			s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
 			return err
 		}
 		event, err := newGuildMemberRemovedEvent(removed, s.svcCtx.Snowflake.Generate().Int64())
@@ -356,6 +468,19 @@ func (s *guildServer) TransferGuildOwnership(ctx context.Context, req *guildv1.T
 		if err != nil {
 			return err
 		}
+		auditAt := updated.UpdatedAt
+		if auditAt <= 0 {
+			auditAt = time.Now().UnixMilli()
+		}
+		if err := recordAuditLog(
+			ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_GUILD_UPDATE,
+			"guild", req.GetGuildId(), "",
+			map[string]any{"owner_id": updated.OwnerID},
+			auditAt, s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
+			return err
+		}
 		event, err := newGuildUpdatedEvent(updated, s.svcCtx.Snowflake.Generate().Int64())
 		if err != nil {
 			return err
@@ -391,6 +516,7 @@ func guildMemberToProto(member *model.GuildMember) *guildv1.GuildMember {
 	value.SetRevision(member.Revision)
 	value.SetJoinedAt(member.JoinedAt)
 	value.SetUpdatedAt(member.UpdatedAt)
+	value.SetCommunicationDisabledUntil(member.CommunicationDisabledUntil)
 	return value
 }
 

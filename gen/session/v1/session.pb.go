@@ -2251,14 +2251,15 @@ func (b0 DispatchGuildEventRequest_builder) Build() *DispatchGuildEventRequest {
 // DispatchGuildMessageEventRequest fans one message event out through the
 // Guild visibility snapshot.
 type DispatchGuildMessageEventRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_GuildId     int64                  `protobuf:"varint,1,opt,name=guild_id,json=guildId"`
-	xxx_hidden_ChannelId   int64                  `protobuf:"varint,2,opt,name=channel_id,json=channelId"`
-	xxx_hidden_Event       *EventEnvelope         `protobuf:"bytes,3,opt,name=event"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                          protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_GuildId             int64                  `protobuf:"varint,1,opt,name=guild_id,json=guildId"`
+	xxx_hidden_ChannelId           int64                  `protobuf:"varint,2,opt,name=channel_id,json=channelId"`
+	xxx_hidden_Event               *EventEnvelope         `protobuf:"bytes,3,opt,name=event"`
+	xxx_hidden_VisibilityChannelId int64                  `protobuf:"varint,4,opt,name=visibility_channel_id,json=visibilityChannelId"`
+	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
+	XXX_presence                   [1]uint32
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *DispatchGuildMessageEventRequest) Reset() {
@@ -2307,18 +2308,30 @@ func (x *DispatchGuildMessageEventRequest) GetEvent() *EventEnvelope {
 	return nil
 }
 
+func (x *DispatchGuildMessageEventRequest) GetVisibilityChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_VisibilityChannelId
+	}
+	return 0
+}
+
 func (x *DispatchGuildMessageEventRequest) SetGuildId(v int64) {
 	x.xxx_hidden_GuildId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *DispatchGuildMessageEventRequest) SetChannelId(v int64) {
 	x.xxx_hidden_ChannelId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *DispatchGuildMessageEventRequest) SetEvent(v *EventEnvelope) {
 	x.xxx_hidden_Event = v
+}
+
+func (x *DispatchGuildMessageEventRequest) SetVisibilityChannelId(v int64) {
+	x.xxx_hidden_VisibilityChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *DispatchGuildMessageEventRequest) HasGuildId() bool {
@@ -2342,6 +2355,13 @@ func (x *DispatchGuildMessageEventRequest) HasEvent() bool {
 	return x.xxx_hidden_Event != nil
 }
 
+func (x *DispatchGuildMessageEventRequest) HasVisibilityChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *DispatchGuildMessageEventRequest) ClearGuildId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_GuildId = 0
@@ -2356,15 +2376,23 @@ func (x *DispatchGuildMessageEventRequest) ClearEvent() {
 	x.xxx_hidden_Event = nil
 }
 
+func (x *DispatchGuildMessageEventRequest) ClearVisibilityChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_VisibilityChannelId = 0
+}
+
 type DispatchGuildMessageEventRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	// Guild of the channel.
 	GuildId *int64
-	// Channel the message belongs to.
+	// Channel or thread the message belongs to.
 	ChannelId *int64
 	// Event to fan out.
 	Event *EventEnvelope
+	// Optional parent channel ID used to evaluate Guild visibility snapshots
+	// for thread events. Defaults to channel_id when unset or zero.
+	VisibilityChannelId *int64
 }
 
 func (b0 DispatchGuildMessageEventRequest_builder) Build() *DispatchGuildMessageEventRequest {
@@ -2372,14 +2400,18 @@ func (b0 DispatchGuildMessageEventRequest_builder) Build() *DispatchGuildMessage
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.GuildId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_GuildId = *b.GuildId
 	}
 	if b.ChannelId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_ChannelId = *b.ChannelId
 	}
 	x.xxx_hidden_Event = b.Event
+	if b.VisibilityChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_VisibilityChannelId = *b.VisibilityChannelId
+	}
 	return m0
 }
 
@@ -2791,12 +2823,13 @@ const file_session_v1_session_proto_rawDesc = "" +
 	"\tephemeral\x18\x06 \x01(\bR\tephemeral\"g\n" +
 	"\x19DispatchGuildEventRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12/\n" +
-	"\x05event\x18\x02 \x01(\v2\x19.session.v1.EventEnvelopeR\x05event\"\x8d\x01\n" +
+	"\x05event\x18\x02 \x01(\v2\x19.session.v1.EventEnvelopeR\x05event\"\xc1\x01\n" +
 	" DispatchGuildMessageEventRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\x1d\n" +
 	"\n" +
 	"channel_id\x18\x02 \x01(\x03R\tchannelId\x12/\n" +
-	"\x05event\x18\x03 \x01(\v2\x19.session.v1.EventEnvelopeR\x05event\"d\n" +
+	"\x05event\x18\x03 \x01(\v2\x19.session.v1.EventEnvelopeR\x05event\x122\n" +
+	"\x15visibility_channel_id\x18\x04 \x01(\x03R\x13visibilityChannelId\"d\n" +
 	"\x18DispatchUserEventRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12/\n" +
 	"\x05event\x18\x02 \x01(\v2\x19.session.v1.EventEnvelopeR\x05event\":\n" +

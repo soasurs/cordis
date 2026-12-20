@@ -154,8 +154,10 @@ func (s *Server) DispatchGuildMessageEvent(ctx context.Context, req *sessionv1.D
 
 	switch eventType {
 	case realtime.EventMessageCreated, realtime.EventMessageUpdated, realtime.EventMessageDeleted,
+		realtime.EventMessageDeletedBulk,
 		realtime.EventMessageReactionAdded, realtime.EventMessageReactionRemoved,
 		realtime.EventMessagePinned, realtime.EventMessageUnpinned,
+		realtime.EventThreadCreated, realtime.EventThreadUpdated, realtime.EventThreadDeleted,
 		realtime.EventTypingStarted:
 	default:
 		return nil, status.Error(codes.InvalidArgument, "guild message event type is invalid")
@@ -177,8 +179,12 @@ func (s *Server) DispatchGuildMessageEvent(ctx context.Context, req *sessionv1.D
 		}
 	}
 
+	visibilityChannelID := req.GetVisibilityChannelId()
+	if visibilityChannelID <= 0 {
+		visibilityChannelID = req.GetChannelId()
+	}
 	resp := new(sessionv1.DispatchGuildMessageEventResponse)
-	resp.SetDelivered(int32(s.dispatchVisibleGuildChannel(ctx, req.GetGuildId(), req.GetChannelId(), eventType, payload, ephemeral)))
+	resp.SetDelivered(int32(s.dispatchVisibleGuildChannel(ctx, req.GetGuildId(), visibilityChannelID, eventType, payload, ephemeral)))
 	return resp, nil
 }
 

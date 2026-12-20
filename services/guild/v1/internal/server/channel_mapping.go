@@ -20,6 +20,8 @@ func guildChannelToProto(channel *model.Channel) *guildv1.GuildChannel {
 	value.SetCreatedAt(channel.CreatedAt)
 	value.SetUpdatedAt(channel.UpdatedAt)
 	value.SetParentId(channel.ParentID)
+	value.SetRateLimitPerUser(channel.RateLimitPerUser)
+	value.SetNsfw(channel.NSFW)
 	return value
 }
 

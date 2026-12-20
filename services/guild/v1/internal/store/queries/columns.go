@@ -9,7 +9,7 @@ const GuildColumns = `
 // GuildMemberColumns lists the guild_members table columns selected by member
 // queries.
 const GuildMemberColumns = `
-    guild_id, user_id, nickname, revision, joined_at, updated_at, deleted_at
+    guild_id, user_id, nickname, revision, joined_at, updated_at, deleted_at, communication_disabled_until
 `
 
 // GuildBanColumns lists the guild_bans table columns selected by ban queries.
@@ -20,13 +20,14 @@ const GuildBanColumns = `
 // RoleColumns lists the roles table columns selected by role queries.
 const RoleColumns = `
     id, guild_id, name, permissions, position, is_default,
-    revision, created_at, updated_at, deleted_at
+    revision, created_at, updated_at, deleted_at, color, hoist, mentionable
 `
 
 // ChannelColumns lists the guild_channels table columns selected by channel
 // queries.
 const ChannelColumns = `
-    id, guild_id, name, type, position, topic, revision, created_at, updated_at, deleted_at, parent_id
+    id, guild_id, name, type, position, topic, revision, created_at, updated_at, deleted_at, parent_id,
+    rate_limit_per_user, nsfw
 `
 
 // ChannelOverwriteColumns lists the guild_channel_permission_overwrites table

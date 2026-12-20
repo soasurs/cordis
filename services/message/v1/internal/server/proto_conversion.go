@@ -22,6 +22,7 @@ func messageToProto(message *model.Message) *messagev1.Message {
 	result.SetRevision(message.Revision)
 	result.SetMentionUserIds(message.Mentions.UserIDs)
 	result.SetMentionRoleIds(message.Mentions.RoleIDs)
+	result.SetMentionChannelIds(message.Mentions.ChannelIDs)
 	result.SetMentionEveryone(message.Mentions.Everyone)
 	if len(message.Reactions) > 0 {
 		reactions := make([]*messagev1.MessageReaction, 0, len(message.Reactions))
@@ -71,4 +72,28 @@ func attachmentsToProto(attachments []model.Attachment) []*messagev1.Attachment 
 		values = append(values, result)
 	}
 	return values
+}
+
+func threadToProto(thread *model.Thread) *messagev1.Thread {
+	if thread == nil {
+		return nil
+	}
+	result := new(messagev1.Thread)
+	result.SetId(thread.ID)
+	result.SetGuildId(thread.GuildID)
+	result.SetParentChannelId(thread.ParentChannelID)
+	result.SetStarterMessageId(thread.StarterMessageID)
+	result.SetCreatorUserId(thread.CreatorUserID)
+	result.SetName(thread.Name)
+	result.SetArchived(thread.Archived)
+	result.SetLocked(thread.Locked)
+	result.SetAutoArchiveDurationMinutes(thread.AutoArchiveDurationMinutes)
+	result.SetMessageCount(thread.MessageCount)
+	result.SetMemberCount(thread.MemberCount)
+	result.SetLastMessageId(thread.LastMessageID)
+	result.SetLastActivityAt(thread.LastActivityAt)
+	result.SetCreatedAt(thread.CreatedAt)
+	result.SetUpdatedAt(thread.UpdatedAt)
+	result.SetJoined(thread.Joined)
+	return result
 }

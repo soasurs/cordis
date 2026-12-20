@@ -5,9 +5,9 @@ package queries
 const CreateGuildRoleQuery = `
     INSERT INTO roles (
         id, guild_id, name, permissions, position, is_default,
-        revision, created_at, updated_at, deleted_at
+        revision, created_at, updated_at, deleted_at, color, hoist, mentionable
     ) VALUES (
-        $1, $2, $3, $4, $5, FALSE, 1, $6, 0, 0
+        $1, $2, $3, $4, $5, FALSE, 1, $6, 0, 0, $7, $8, $9
     )
     RETURNING ` + RoleColumns
 
@@ -46,6 +46,9 @@ const UpdateGuildRoleQuery = `
     UPDATE roles
     SET name = CASE WHEN $3 THEN $4 ELSE name END,
         permissions = CASE WHEN $5 THEN $6 ELSE permissions END,
+        color = CASE WHEN $8 THEN $9 ELSE color END,
+        hoist = CASE WHEN $10 THEN $11 ELSE hoist END,
+        mentionable = CASE WHEN $12 THEN $13 ELSE mentionable END,
         revision = revision + 1,
         updated_at = $7
     WHERE guild_id = $1
@@ -103,7 +106,8 @@ const UpdateGuildRolePositionsQuery = `
       AND r.is_default = FALSE
       AND r.deleted_at = 0
     RETURNING r.id, r.guild_id, r.name, r.permissions, r.position, r.is_default,
-              r.revision, r.created_at, r.updated_at, r.deleted_at
+              r.revision, r.created_at, r.updated_at, r.deleted_at,
+              r.color, r.hoist, r.mentionable
 `
 
 // RemoveGuildMemberRoleStatement removes one role assignment.

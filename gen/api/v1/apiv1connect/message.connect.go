@@ -96,6 +96,33 @@ const (
 	// MessageServiceUpdateNotificationSettingProcedure is the fully-qualified name of the
 	// MessageService's UpdateNotificationSetting RPC.
 	MessageServiceUpdateNotificationSettingProcedure = "/api.v1.MessageService/UpdateNotificationSetting"
+	// MessageServiceBulkDeleteMessagesProcedure is the fully-qualified name of the MessageService's
+	// BulkDeleteMessages RPC.
+	MessageServiceBulkDeleteMessagesProcedure = "/api.v1.MessageService/BulkDeleteMessages"
+	// MessageServiceSearchMessagesProcedure is the fully-qualified name of the MessageService's
+	// SearchMessages RPC.
+	MessageServiceSearchMessagesProcedure = "/api.v1.MessageService/SearchMessages"
+	// MessageServiceCreateThreadProcedure is the fully-qualified name of the MessageService's
+	// CreateThread RPC.
+	MessageServiceCreateThreadProcedure = "/api.v1.MessageService/CreateThread"
+	// MessageServiceGetThreadProcedure is the fully-qualified name of the MessageService's GetThread
+	// RPC.
+	MessageServiceGetThreadProcedure = "/api.v1.MessageService/GetThread"
+	// MessageServiceListThreadsProcedure is the fully-qualified name of the MessageService's
+	// ListThreads RPC.
+	MessageServiceListThreadsProcedure = "/api.v1.MessageService/ListThreads"
+	// MessageServiceUpdateThreadProcedure is the fully-qualified name of the MessageService's
+	// UpdateThread RPC.
+	MessageServiceUpdateThreadProcedure = "/api.v1.MessageService/UpdateThread"
+	// MessageServiceDeleteThreadProcedure is the fully-qualified name of the MessageService's
+	// DeleteThread RPC.
+	MessageServiceDeleteThreadProcedure = "/api.v1.MessageService/DeleteThread"
+	// MessageServiceJoinThreadProcedure is the fully-qualified name of the MessageService's JoinThread
+	// RPC.
+	MessageServiceJoinThreadProcedure = "/api.v1.MessageService/JoinThread"
+	// MessageServiceLeaveThreadProcedure is the fully-qualified name of the MessageService's
+	// LeaveThread RPC.
+	MessageServiceLeaveThreadProcedure = "/api.v1.MessageService/LeaveThread"
 )
 
 // MessageServiceClient is a client for the api.v1.MessageService service.
@@ -146,6 +173,24 @@ type MessageServiceClient interface {
 	ListNotificationSettings(context.Context, *v1.ListNotificationSettingsRequest) (*v1.ListNotificationSettingsResponse, error)
 	// UpdateNotificationSetting creates or partially updates one notification override.
 	UpdateNotificationSetting(context.Context, *v1.UpdateNotificationSettingRequest) (*v1.UpdateNotificationSettingResponse, error)
+	// BulkDeleteMessages soft-deletes multiple messages in one Guild channel or thread.
+	BulkDeleteMessages(context.Context, *v1.BulkDeleteMessagesRequest) (*v1.BulkDeleteMessagesResponse, error)
+	// SearchMessages searches messages across visible Guild channels, threads, or one channel.
+	SearchMessages(context.Context, *v1.SearchMessagesRequest) (*v1.SearchMessagesResponse, error)
+	// CreateThread starts a thread in a Guild text channel, optionally anchored to a message.
+	CreateThread(context.Context, *v1.CreateThreadRequest) (*v1.CreateThreadResponse, error)
+	// GetThread returns one thread visible to the caller.
+	GetThread(context.Context, *v1.GetThreadRequest) (*v1.GetThreadResponse, error)
+	// ListThreads pages active or archived threads in a parent Guild text channel.
+	ListThreads(context.Context, *v1.ListThreadsRequest) (*v1.ListThreadsResponse, error)
+	// UpdateThread partially updates one thread.
+	UpdateThread(context.Context, *v1.UpdateThreadRequest) (*v1.UpdateThreadResponse, error)
+	// DeleteThread deletes one thread.
+	DeleteThread(context.Context, *v1.DeleteThreadRequest) (*v1.DeleteThreadResponse, error)
+	// JoinThread joins the caller to one thread.
+	JoinThread(context.Context, *v1.JoinThreadRequest) (*v1.JoinThreadResponse, error)
+	// LeaveThread removes the caller from one thread.
+	LeaveThread(context.Context, *v1.LeaveThreadRequest) (*v1.LeaveThreadResponse, error)
 }
 
 // NewMessageServiceClient constructs a client for the api.v1.MessageService service. By default, it
@@ -285,6 +330,60 @@ func NewMessageServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(messageServiceMethods.ByName("UpdateNotificationSetting")),
 			connect.WithClientOptions(opts...),
 		),
+		bulkDeleteMessages: connect.NewClient[v1.BulkDeleteMessagesRequest, v1.BulkDeleteMessagesResponse](
+			httpClient,
+			baseURL+MessageServiceBulkDeleteMessagesProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("BulkDeleteMessages")),
+			connect.WithClientOptions(opts...),
+		),
+		searchMessages: connect.NewClient[v1.SearchMessagesRequest, v1.SearchMessagesResponse](
+			httpClient,
+			baseURL+MessageServiceSearchMessagesProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("SearchMessages")),
+			connect.WithClientOptions(opts...),
+		),
+		createThread: connect.NewClient[v1.CreateThreadRequest, v1.CreateThreadResponse](
+			httpClient,
+			baseURL+MessageServiceCreateThreadProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("CreateThread")),
+			connect.WithClientOptions(opts...),
+		),
+		getThread: connect.NewClient[v1.GetThreadRequest, v1.GetThreadResponse](
+			httpClient,
+			baseURL+MessageServiceGetThreadProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("GetThread")),
+			connect.WithClientOptions(opts...),
+		),
+		listThreads: connect.NewClient[v1.ListThreadsRequest, v1.ListThreadsResponse](
+			httpClient,
+			baseURL+MessageServiceListThreadsProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("ListThreads")),
+			connect.WithClientOptions(opts...),
+		),
+		updateThread: connect.NewClient[v1.UpdateThreadRequest, v1.UpdateThreadResponse](
+			httpClient,
+			baseURL+MessageServiceUpdateThreadProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("UpdateThread")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteThread: connect.NewClient[v1.DeleteThreadRequest, v1.DeleteThreadResponse](
+			httpClient,
+			baseURL+MessageServiceDeleteThreadProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("DeleteThread")),
+			connect.WithClientOptions(opts...),
+		),
+		joinThread: connect.NewClient[v1.JoinThreadRequest, v1.JoinThreadResponse](
+			httpClient,
+			baseURL+MessageServiceJoinThreadProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("JoinThread")),
+			connect.WithClientOptions(opts...),
+		),
+		leaveThread: connect.NewClient[v1.LeaveThreadRequest, v1.LeaveThreadResponse](
+			httpClient,
+			baseURL+MessageServiceLeaveThreadProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("LeaveThread")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -311,6 +410,15 @@ type messageServiceClient struct {
 	triggerTyping             *connect.Client[v1.TriggerTypingRequest, v1.TriggerTypingResponse]
 	listNotificationSettings  *connect.Client[v1.ListNotificationSettingsRequest, v1.ListNotificationSettingsResponse]
 	updateNotificationSetting *connect.Client[v1.UpdateNotificationSettingRequest, v1.UpdateNotificationSettingResponse]
+	bulkDeleteMessages        *connect.Client[v1.BulkDeleteMessagesRequest, v1.BulkDeleteMessagesResponse]
+	searchMessages            *connect.Client[v1.SearchMessagesRequest, v1.SearchMessagesResponse]
+	createThread              *connect.Client[v1.CreateThreadRequest, v1.CreateThreadResponse]
+	getThread                 *connect.Client[v1.GetThreadRequest, v1.GetThreadResponse]
+	listThreads               *connect.Client[v1.ListThreadsRequest, v1.ListThreadsResponse]
+	updateThread              *connect.Client[v1.UpdateThreadRequest, v1.UpdateThreadResponse]
+	deleteThread              *connect.Client[v1.DeleteThreadRequest, v1.DeleteThreadResponse]
+	joinThread                *connect.Client[v1.JoinThreadRequest, v1.JoinThreadResponse]
+	leaveThread               *connect.Client[v1.LeaveThreadRequest, v1.LeaveThreadResponse]
 }
 
 // CreateMessage calls api.v1.MessageService.CreateMessage.
@@ -502,6 +610,87 @@ func (c *messageServiceClient) UpdateNotificationSetting(ctx context.Context, re
 	return nil, err
 }
 
+// BulkDeleteMessages calls api.v1.MessageService.BulkDeleteMessages.
+func (c *messageServiceClient) BulkDeleteMessages(ctx context.Context, req *v1.BulkDeleteMessagesRequest) (*v1.BulkDeleteMessagesResponse, error) {
+	response, err := c.bulkDeleteMessages.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// SearchMessages calls api.v1.MessageService.SearchMessages.
+func (c *messageServiceClient) SearchMessages(ctx context.Context, req *v1.SearchMessagesRequest) (*v1.SearchMessagesResponse, error) {
+	response, err := c.searchMessages.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// CreateThread calls api.v1.MessageService.CreateThread.
+func (c *messageServiceClient) CreateThread(ctx context.Context, req *v1.CreateThreadRequest) (*v1.CreateThreadResponse, error) {
+	response, err := c.createThread.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetThread calls api.v1.MessageService.GetThread.
+func (c *messageServiceClient) GetThread(ctx context.Context, req *v1.GetThreadRequest) (*v1.GetThreadResponse, error) {
+	response, err := c.getThread.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListThreads calls api.v1.MessageService.ListThreads.
+func (c *messageServiceClient) ListThreads(ctx context.Context, req *v1.ListThreadsRequest) (*v1.ListThreadsResponse, error) {
+	response, err := c.listThreads.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UpdateThread calls api.v1.MessageService.UpdateThread.
+func (c *messageServiceClient) UpdateThread(ctx context.Context, req *v1.UpdateThreadRequest) (*v1.UpdateThreadResponse, error) {
+	response, err := c.updateThread.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// DeleteThread calls api.v1.MessageService.DeleteThread.
+func (c *messageServiceClient) DeleteThread(ctx context.Context, req *v1.DeleteThreadRequest) (*v1.DeleteThreadResponse, error) {
+	response, err := c.deleteThread.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// JoinThread calls api.v1.MessageService.JoinThread.
+func (c *messageServiceClient) JoinThread(ctx context.Context, req *v1.JoinThreadRequest) (*v1.JoinThreadResponse, error) {
+	response, err := c.joinThread.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// LeaveThread calls api.v1.MessageService.LeaveThread.
+func (c *messageServiceClient) LeaveThread(ctx context.Context, req *v1.LeaveThreadRequest) (*v1.LeaveThreadResponse, error) {
+	response, err := c.leaveThread.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // MessageServiceHandler is an implementation of the api.v1.MessageService service.
 type MessageServiceHandler interface {
 	// CreateMessage creates a message authored by the bearer token owner.
@@ -550,6 +739,24 @@ type MessageServiceHandler interface {
 	ListNotificationSettings(context.Context, *v1.ListNotificationSettingsRequest) (*v1.ListNotificationSettingsResponse, error)
 	// UpdateNotificationSetting creates or partially updates one notification override.
 	UpdateNotificationSetting(context.Context, *v1.UpdateNotificationSettingRequest) (*v1.UpdateNotificationSettingResponse, error)
+	// BulkDeleteMessages soft-deletes multiple messages in one Guild channel or thread.
+	BulkDeleteMessages(context.Context, *v1.BulkDeleteMessagesRequest) (*v1.BulkDeleteMessagesResponse, error)
+	// SearchMessages searches messages across visible Guild channels, threads, or one channel.
+	SearchMessages(context.Context, *v1.SearchMessagesRequest) (*v1.SearchMessagesResponse, error)
+	// CreateThread starts a thread in a Guild text channel, optionally anchored to a message.
+	CreateThread(context.Context, *v1.CreateThreadRequest) (*v1.CreateThreadResponse, error)
+	// GetThread returns one thread visible to the caller.
+	GetThread(context.Context, *v1.GetThreadRequest) (*v1.GetThreadResponse, error)
+	// ListThreads pages active or archived threads in a parent Guild text channel.
+	ListThreads(context.Context, *v1.ListThreadsRequest) (*v1.ListThreadsResponse, error)
+	// UpdateThread partially updates one thread.
+	UpdateThread(context.Context, *v1.UpdateThreadRequest) (*v1.UpdateThreadResponse, error)
+	// DeleteThread deletes one thread.
+	DeleteThread(context.Context, *v1.DeleteThreadRequest) (*v1.DeleteThreadResponse, error)
+	// JoinThread joins the caller to one thread.
+	JoinThread(context.Context, *v1.JoinThreadRequest) (*v1.JoinThreadResponse, error)
+	// LeaveThread removes the caller from one thread.
+	LeaveThread(context.Context, *v1.LeaveThreadRequest) (*v1.LeaveThreadResponse, error)
 }
 
 // NewMessageServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -685,6 +892,60 @@ func NewMessageServiceHandler(svc MessageServiceHandler, opts ...connect.Handler
 		connect.WithSchema(messageServiceMethods.ByName("UpdateNotificationSetting")),
 		connect.WithHandlerOptions(opts...),
 	)
+	messageServiceBulkDeleteMessagesHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceBulkDeleteMessagesProcedure,
+		svc.BulkDeleteMessages,
+		connect.WithSchema(messageServiceMethods.ByName("BulkDeleteMessages")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceSearchMessagesHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceSearchMessagesProcedure,
+		svc.SearchMessages,
+		connect.WithSchema(messageServiceMethods.ByName("SearchMessages")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceCreateThreadHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceCreateThreadProcedure,
+		svc.CreateThread,
+		connect.WithSchema(messageServiceMethods.ByName("CreateThread")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceGetThreadHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceGetThreadProcedure,
+		svc.GetThread,
+		connect.WithSchema(messageServiceMethods.ByName("GetThread")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceListThreadsHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceListThreadsProcedure,
+		svc.ListThreads,
+		connect.WithSchema(messageServiceMethods.ByName("ListThreads")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceUpdateThreadHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceUpdateThreadProcedure,
+		svc.UpdateThread,
+		connect.WithSchema(messageServiceMethods.ByName("UpdateThread")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceDeleteThreadHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceDeleteThreadProcedure,
+		svc.DeleteThread,
+		connect.WithSchema(messageServiceMethods.ByName("DeleteThread")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceJoinThreadHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceJoinThreadProcedure,
+		svc.JoinThread,
+		connect.WithSchema(messageServiceMethods.ByName("JoinThread")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceLeaveThreadHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceLeaveThreadProcedure,
+		svc.LeaveThread,
+		connect.WithSchema(messageServiceMethods.ByName("LeaveThread")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/api.v1.MessageService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case MessageServiceCreateMessageProcedure:
@@ -729,6 +990,24 @@ func NewMessageServiceHandler(svc MessageServiceHandler, opts ...connect.Handler
 			messageServiceListNotificationSettingsHandler.ServeHTTP(w, r)
 		case MessageServiceUpdateNotificationSettingProcedure:
 			messageServiceUpdateNotificationSettingHandler.ServeHTTP(w, r)
+		case MessageServiceBulkDeleteMessagesProcedure:
+			messageServiceBulkDeleteMessagesHandler.ServeHTTP(w, r)
+		case MessageServiceSearchMessagesProcedure:
+			messageServiceSearchMessagesHandler.ServeHTTP(w, r)
+		case MessageServiceCreateThreadProcedure:
+			messageServiceCreateThreadHandler.ServeHTTP(w, r)
+		case MessageServiceGetThreadProcedure:
+			messageServiceGetThreadHandler.ServeHTTP(w, r)
+		case MessageServiceListThreadsProcedure:
+			messageServiceListThreadsHandler.ServeHTTP(w, r)
+		case MessageServiceUpdateThreadProcedure:
+			messageServiceUpdateThreadHandler.ServeHTTP(w, r)
+		case MessageServiceDeleteThreadProcedure:
+			messageServiceDeleteThreadHandler.ServeHTTP(w, r)
+		case MessageServiceJoinThreadProcedure:
+			messageServiceJoinThreadHandler.ServeHTTP(w, r)
+		case MessageServiceLeaveThreadProcedure:
+			messageServiceLeaveThreadHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -820,4 +1099,40 @@ func (UnimplementedMessageServiceHandler) ListNotificationSettings(context.Conte
 
 func (UnimplementedMessageServiceHandler) UpdateNotificationSetting(context.Context, *v1.UpdateNotificationSettingRequest) (*v1.UpdateNotificationSettingResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.UpdateNotificationSetting is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) BulkDeleteMessages(context.Context, *v1.BulkDeleteMessagesRequest) (*v1.BulkDeleteMessagesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.BulkDeleteMessages is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) SearchMessages(context.Context, *v1.SearchMessagesRequest) (*v1.SearchMessagesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.SearchMessages is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) CreateThread(context.Context, *v1.CreateThreadRequest) (*v1.CreateThreadResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.CreateThread is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) GetThread(context.Context, *v1.GetThreadRequest) (*v1.GetThreadResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.GetThread is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) ListThreads(context.Context, *v1.ListThreadsRequest) (*v1.ListThreadsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.ListThreads is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) UpdateThread(context.Context, *v1.UpdateThreadRequest) (*v1.UpdateThreadResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.UpdateThread is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) DeleteThread(context.Context, *v1.DeleteThreadRequest) (*v1.DeleteThreadResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.DeleteThread is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) JoinThread(context.Context, *v1.JoinThreadRequest) (*v1.JoinThreadResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.JoinThread is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) LeaveThread(context.Context, *v1.LeaveThreadRequest) (*v1.LeaveThreadResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.LeaveThread is not implemented"))
 }

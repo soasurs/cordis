@@ -18,6 +18,9 @@ type fakeGuildClient struct {
 	createIconError       error
 	addMemberRequest      *guildv1.AddGuildMemberRequest
 	updateMemberRequest   *guildv1.UpdateGuildMemberRequest
+	updateMemberFn        func(*guildv1.UpdateGuildMemberRequest) (*guildv1.UpdateGuildMemberResponse, error)
+	listAuditLogsReq      *guildv1.ListGuildAuditLogsRequest
+	listAuditLogsFn       func(*guildv1.ListGuildAuditLogsRequest) (*guildv1.ListGuildAuditLogsResponse, error)
 	leaveRequest          *guildv1.LeaveGuildRequest
 	transferRequest       *guildv1.TransferGuildOwnershipRequest
 	createRoleRequest     *guildv1.CreateGuildRoleRequest
@@ -137,7 +140,18 @@ func (f *fakeGuildClient) AddGuildMember(_ context.Context, req *guildv1.AddGuil
 
 func (f *fakeGuildClient) UpdateGuildMember(_ context.Context, req *guildv1.UpdateGuildMemberRequest, _ ...grpc.CallOption) (*guildv1.UpdateGuildMemberResponse, error) {
 	f.updateMemberRequest = req
+	if f.updateMemberFn != nil {
+		return f.updateMemberFn(req)
+	}
 	return f.updateMemberResponse, nil
+}
+
+func (f *fakeGuildClient) ListGuildAuditLogs(_ context.Context, req *guildv1.ListGuildAuditLogsRequest, _ ...grpc.CallOption) (*guildv1.ListGuildAuditLogsResponse, error) {
+	f.listAuditLogsReq = req
+	if f.listAuditLogsFn != nil {
+		return f.listAuditLogsFn(req)
+	}
+	return nil, nil
 }
 
 func (f *fakeGuildClient) LeaveGuild(_ context.Context, req *guildv1.LeaveGuildRequest, _ ...grpc.CallOption) (*guildv1.LeaveGuildResponse, error) {

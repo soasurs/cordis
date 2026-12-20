@@ -23,6 +23,12 @@ func (s *guildServer) CreateGuildChannel(ctx context.Context, req *apiv1.CreateG
 	svcReq.SetType(guildv1.GuildChannelType(req.GetType()))
 	svcReq.SetTopic(req.GetTopic())
 	svcReq.SetParentId(req.GetParentId())
+	if req.HasRateLimitPerUser() {
+		svcReq.SetRateLimitPerUser(req.GetRateLimitPerUser())
+	}
+	if req.HasNsfw() {
+		svcReq.SetNsfw(req.GetNsfw())
+	}
 	if req.HasExpectedChannelLayoutRevision() {
 		svcReq.SetExpectedChannelLayoutRevision(req.GetExpectedChannelLayoutRevision())
 	}
@@ -90,6 +96,12 @@ func (s *guildServer) UpdateGuildChannel(ctx context.Context, req *apiv1.UpdateG
 	}
 	if req.HasParentId() {
 		svcReq.SetParentId(req.GetParentId())
+	}
+	if req.HasRateLimitPerUser() {
+		svcReq.SetRateLimitPerUser(req.GetRateLimitPerUser())
+	}
+	if req.HasNsfw() {
+		svcReq.SetNsfw(req.GetNsfw())
 	}
 	if req.HasExpectedChannelLayoutRevision() {
 		svcReq.SetExpectedChannelLayoutRevision(req.GetExpectedChannelLayoutRevision())
@@ -231,6 +243,8 @@ func guildChannelToAPI(channel *guildv1.GuildChannel) *apiv1.GuildChannel {
 	resp.SetCreatedAt(channel.GetCreatedAt())
 	resp.SetUpdatedAt(channel.GetUpdatedAt())
 	resp.SetParentId(channel.GetParentId())
+	resp.SetRateLimitPerUser(channel.GetRateLimitPerUser())
+	resp.SetNsfw(channel.GetNsfw())
 	return resp
 }
 

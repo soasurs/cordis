@@ -2,8 +2,8 @@
 
 ## 连接生命周期
 
-1. 客户端连接 Gateway WebSocket。
-2. Gateway 返回 `op=10`、`t=hello` 的事件，包含 45 秒心跳间隔。
+1. 客户端连接 Gateway WebSocket，可选查询参数 `v=1`、`encoding=json`、`compress=permessage-deflate|none`（非法值返回 HTTP `400 Bad Request`；服务端关闭压缩或客户端未发送 `Sec-WebSocket-Extensions: permessage-deflate` 时降级为 `none`）。
+2. Gateway 返回 `op=10`、`t=hello` 的事件，包含 45 秒心跳间隔及协商后的 `protocol_version`、`encoding` 与 `compression`。
 3. 客户端发送 `identify`，或携带 `session_id` 与最后 sequence 发送 `resume`。原生客户端在 `token` 中提供 access token；浏览器并行向 API 获取单次 ticket，并在 `gateway_ticket` 中提供。
 4. Gateway 从 etcd 选择可用 Session 节点；Resume 先从 Redis 查找 Session owner，再用 etcd 校验节点 generation。
 5. Gateway 建立 `SessionService.Connect` 双向流，并发送首条 `ConnectRequest`。
@@ -43,7 +43,7 @@ Gateway 实例身份包含 ID 与 generation，可区分同名进程重启。逻
 
 Gateway 对非法输入返回带稳定 code 的 `error` 事件：空更新为 `presence_update_empty`，非法 status 为 `presence_status_invalid`，非法 client state 为 `presence_client_state_invalid`。Session 和 Presence 内部服务也会以 `InvalidArgument` 拒绝绕过 Gateway 的非法值。
 
-`ready` payload 除 `presence_preference` 与 `presences` 外，还包含 `notification_settings`（用户的 Guild/频道静音与通知偏好）以及 DM 频道活跃字段（`last_message_id`、`last_activity_at`）。`presence_preference` 提供当前用户私有的 `status` 和偏好 `version`；`presences` 数组包含用户本人和所有去重后的 DM 对端，但不包含全部 Guild 成员。每项提供 `user_id`、公开 `status`、`last_seen_at` 和公开状态 `version`；WebSocket JSON 中的 ID 与 version 都是十进制字符串。客户端应分别维护偏好 version，并为每个用户保留已见过的最大公开状态 version，仅当后续事件 version 更大时应用。这样即使 READY 组装期间缓冲的事件与快照代表同一次变化，也不会回退状态。
+`ready` payload 除 `presence_preference` 与 `presences` 外，还包含角色扩展属性（`color`、`hoist`、`mentionable`）、频道扩展属性（`rate_limit_per_user`、`nsfw`）、`notification_settings`（用户的 Guild/频道静音与通知偏好）以及 DM 频道活跃字段（`last_message_id`、`last_activity_at`）。`presence_preference` 提供当前用户私有的 `status` 和偏好 `version`；`presences` 数组包含用户本人和所有去重后的 DM 对端，但不包含全部 Guild 成员。每项提供 `user_id`、公开 `status`、`last_seen_at` 和公开状态 `version`；WebSocket JSON 中的 ID 与 version 都是十进制字符串。客户端应分别维护偏好 version，并为每个用户保留已见过的最大公开状态 version，仅当后续事件 version 更大时应用。这样即使 READY 组装期间缓冲的事件与快照代表同一次变化，也不会回退状态。
 
 用户偏好变化后，私有的 `presence.preference.updated` 只沿 user route 同步到该用户的全部 Session，携带真实 `status` 和独立单调递增的 `version`，不会暴露给 Guild 成员或好友。公开的 `presence.updated` 仍将 `invisible` 投影为 offline。Session 节点会在 WebSocket 投递前按用户和事件幂等键消除 Guild 与 user 重叠路由造成的重复；客户端仍需按 version 处理回放和至少一次投递。
 
@@ -55,7 +55,7 @@ Resume sequence 低于 replay floor、超过服务端 sequence，或 Session 已
 
 ## 路由与权限
 
-IDENTIFY 自动建立用户和 Guild 路由。Dispatcher 按 Guild 将消息路由到候选 Session 节点；Session 通过带 revision 的用户可见性快照过滤，然后投递给该用户的全部本地逻辑 Session。权限事件先记录频道的原可见用户，使受影响快照失效后再以受控并发重建，事件投递给原可见与当前可见用户的并集。重建失败时保持 fail closed，并为当前失效代发送一次带 sequence 的 `session.reconcile`。
+IDENTIFY 自动建立用户和 Guild 路由。Dispatcher 按 Guild 将消息与 Thread 事件路由到候选 Session 节点，并将 `parent_channel_id` 透传为 `visibility_channel_id`；Session 按 `visibility_channel_id` 过滤带 revision 的用户可见性快照（同时在 `channel_id` 维度保持独立 Thread `stream_sequence` 水位），然后投递给该用户的全部本地逻辑 Session。权限事件先记录频道的原可见用户，使受影响快照失效后再以受控并发重建，事件投递给原可见与当前可见用户的并集。重建失败时保持 fail closed，并为当前失效代发送一次带 sequence 的 `session.reconcile`。
 
 成员被踢出或封禁时，事件先投递给当前 Guild 会话，再撤销其 Guild 索引。这样客户端能够收到导致访问失效的最终状态事件。
 

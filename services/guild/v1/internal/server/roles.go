@@ -23,13 +23,19 @@ func (s *guildServer) CreateGuildRole(ctx context.Context, req *guildv1.CreateGu
 	if err := validatePermissions(req.GetPermissions()); err != nil {
 		return nil, err
 	}
+	if err := validateRoleColor(req.GetColor()); err != nil {
+		return nil, err
+	}
 	if err := validateIdempotencyKey(req.HasIdempotencyKey(), req.GetIdempotencyKey(), s.svcCtx.Cfg.Idempotency.KeyLength()); err != nil {
 		return nil, err
 	}
 
 	var requestHash []byte
 	if req.HasIdempotencyKey() {
-		requestHash, err = createGuildRoleRequestHash(req.GetGuildId(), name, req.GetPermissions())
+		requestHash, err = createGuildRoleRequestHash(
+			req.GetGuildId(), name, req.GetPermissions(),
+			req.GetColor(), req.GetHoist(), req.GetMentionable(),
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -93,19 +99,36 @@ func (s *guildServer) CreateGuildRole(ctx context.Context, req *guildv1.CreateGu
 				return permissionDenied()
 			}
 		}
-		role, err = txStore.CreateGuildRole(
-			ctx,
-			roleID,
-			req.GetGuildId(),
-			name,
-			req.GetPermissions(),
-			position,
-			createdAt,
-		)
+		role, err = txStore.CreateGuildRoleWithMetadata(ctx, store.CreateGuildRoleParams{
+			RoleID:      roleID,
+			GuildID:     req.GetGuildId(),
+			Name:        name,
+			Permissions: req.GetPermissions(),
+			Position:    position,
+			Color:       req.GetColor(),
+			Hoist:       req.GetHoist(),
+			Mentionable: req.GetMentionable(),
+			CreatedAt:   createdAt,
+		})
 		if err != nil {
 			return err
 		}
 		if createdNewRole {
+			if err := recordAuditLog(
+				ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+				guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_CREATE,
+				"role", role.ID, "",
+				map[string]any{
+					"name":        role.Name,
+					"permissions": role.Permissions,
+					"color":       role.Color,
+					"hoist":       role.Hoist,
+					"mentionable": role.Mentionable,
+				},
+				createdAt, s.svcCtx.Snowflake.Generate().Int64(),
+			); err != nil {
+				return err
+			}
 			event, err := newGuildRoleCreatedEvent(role, s.svcCtx.Snowflake.Generate().Int64())
 			if err != nil {
 				return err
@@ -159,12 +182,14 @@ func (s *guildServer) UpdateGuildRole(ctx context.Context, req *guildv1.UpdateGu
 		return nil, err
 	}
 	params := store.UpdateGuildRoleParams{GuildID: req.GetGuildId(), RoleID: req.GetRoleId(), UpdatedAt: time.Now().UnixMilli()}
+	changes := make(map[string]any)
 	if req.HasName() {
 		name, err := normalizeRoleName(req.GetName())
 		if err != nil {
 			return nil, err
 		}
 		params.Name = &name
+		changes["name"] = name
 	}
 	if req.HasPermissions() {
 		if err := validatePermissions(req.GetPermissions()); err != nil {
@@ -172,8 +197,27 @@ func (s *guildServer) UpdateGuildRole(ctx context.Context, req *guildv1.UpdateGu
 		}
 		permissions := req.GetPermissions()
 		params.Permissions = &permissions
+		changes["permissions"] = permissions
 	}
-	if params.Name == nil && params.Permissions == nil {
+	if req.HasColor() {
+		if err := validateRoleColor(req.GetColor()); err != nil {
+			return nil, err
+		}
+		color := req.GetColor()
+		params.Color = &color
+		changes["color"] = color
+	}
+	if req.HasHoist() {
+		hoist := req.GetHoist()
+		params.Hoist = &hoist
+		changes["hoist"] = hoist
+	}
+	if req.HasMentionable() {
+		mentionable := req.GetMentionable()
+		params.Mentionable = &mentionable
+		changes["mentionable"] = mentionable
+	}
+	if len(changes) == 0 {
 		return nil, invalidRequest("at least one role field is required")
 	}
 
@@ -202,6 +246,14 @@ func (s *guildServer) UpdateGuildRole(ctx context.Context, req *guildv1.UpdateGu
 		}
 		updated, err = txStore.UpdateGuildRole(ctx, params)
 		if err != nil {
+			return err
+		}
+		if err := recordAuditLog(
+			ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_UPDATE,
+			"role", updated.ID, "", changes, params.UpdatedAt,
+			s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
 			return err
 		}
 		event, err := newGuildRoleUpdatedEvent(updated, s.svcCtx.Snowflake.Generate().Int64())
@@ -255,6 +307,15 @@ func (s *guildServer) DeleteGuildRole(ctx context.Context, req *guildv1.DeleteGu
 		}
 		deleted, err = txStore.DeleteGuildRole(ctx, req.GetGuildId(), req.GetRoleId(), deletedAt)
 		if err != nil {
+			return err
+		}
+		if err := recordAuditLog(
+			ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_DELETE,
+			"role", deleted.ID, "",
+			map[string]any{"name": deleted.Name},
+			deletedAt, s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
 			return err
 		}
 		event, err := newGuildRoleDeletedEvent(deleted, s.svcCtx.Snowflake.Generate().Int64())
@@ -354,6 +415,15 @@ func (s *guildServer) ReorderGuildRoles(ctx context.Context, req *guildv1.Reorde
 		}
 		events := make([]guildEvent, 0, len(reordered))
 		for _, role := range reordered {
+			if err := recordAuditLog(
+				ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+				guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_UPDATE,
+				"role", role.ID, "",
+				map[string]any{"position": role.Position},
+				updatedAt, s.svcCtx.Snowflake.Generate().Int64(),
+			); err != nil {
+				return err
+			}
 			event, err := newGuildRoleUpdatedEvent(role, s.svcCtx.Snowflake.Generate().Int64())
 			if err != nil {
 				return err
@@ -490,6 +560,15 @@ func (s *guildServer) changeGuildRoleMembers(
 		}
 		events := make([]guildEvent, 0, len(updates))
 		for _, update := range updates {
+			if err := recordAuditLog(
+				ctx, txStore, guildID, actorUserID,
+				guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_ROLE_UPDATE,
+				"member", update.userID, "",
+				map[string]any{"role_id": roleID, "added": add},
+				changedAt, s.svcCtx.Snowflake.Generate().Int64(),
+			); err != nil {
+				return err
+			}
 			event, err := newGuildMemberRolesUpdatedEvent(
 				guildID, update.userID, update.roles, changedAt, s.svcCtx.Snowflake.Generate().Int64(),
 			)
@@ -676,6 +755,9 @@ func guildRoleToProto(role *model.Role) *guildv1.GuildRole {
 	value.SetRevision(role.Revision)
 	value.SetCreatedAt(role.CreatedAt)
 	value.SetUpdatedAt(role.UpdatedAt)
+	value.SetColor(role.Color)
+	value.SetHoist(role.Hoist)
+	value.SetMentionable(role.Mentionable)
 	return value
 }
 

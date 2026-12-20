@@ -1,6 +1,8 @@
 # Server-side Mention Parsing and Expansion
 
-> Status: implemented. This document describes the current repository
+> Status: implemented (including Phase 3 updates for `allowed_mentions`,
+> `@here`, `<#channel>`, `role.mentionable`, `pg_trgm` user search, and thread
+> `parent_channel_id` expansion). This document describes the current repository
 > behavior; the Chinese version is [mention-expansion.md](../zh-CN/mention-expansion.md).
 
 ## 1. Background and Goals
@@ -17,18 +19,18 @@ the Message service for validation and storage:
 
 This refactor aligns with a subset of Discord's behavior:
 
-- the server parses `<@user>`, `<@&role>`, and `@everyone` from content
-  (`@here`, channel mentions, and other markup are not supported);
-- message objects and realtime events carry structured mentions;
-- `@role`/`@everyone` targets are expanded per channel-visible member and
-  materialized per user, so unread `mention_count` includes expanded mentions;
-- editing a message rebuilds mentions from the new content instead of
-  allowing independent edits;
-- large guilds use an asynchronous expansion worker so message creation is
-  never blocked by member expansion.
-
-Non-goals (separate future work): `allowed_mentions`, role `mentionable`
-toggles, `@here`, `<#channel>`, and per-user suppression settings.
+- the server parses `<@user>`, `<@&role>`, `<#channel>`, `@everyone`, and
+  `@here` from content, and accepts optional `allowed_mentions` filtering
+  (`users`, `roles`, `everyone`) on create/update (requires `content` on
+  update);
+- role mentions ignore the default `@everyone` role and enforce
+  `role.mentionable` when the sender lacks `MENTION_EVERYONE`;
+- `@here` and `@everyone` both require `MENTION_EVERYONE` and are materialized
+  for channel-visible targets;
+- thread messages expand targets against their `parent_channel_id` visibility;
+- `SearchGuildMentionUsers` uses `pg_trgm` substring/fuzzy matching in addition
+  to prefix matching, and `SearchGuildMentionRoles` hides non-`mentionable`
+  roles for actors without `MENTION_EVERYONE`.
 
 ## 2. Content Protocol
 

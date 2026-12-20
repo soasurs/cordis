@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -77,6 +78,9 @@ type client struct {
 	sessionID            string
 	bindingEpoch         uint64
 	sessionAddress       string
+	protocolVersion      int
+	encoding             string
+	compression          string
 }
 
 // New creates a Gateway Server backed by the given service context and a pooled
@@ -248,10 +252,19 @@ func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 		}
 		defer lease.Release()
 	}
-	ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{
-		CompressionMode: websocket.CompressionDisabled,
+	protocolVersion, encoding, compression, compressionMode, err := negotiateGatewayParams(r, s.svcCtx.Cfg.Gateway.CompressionEnabled())
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	acceptOptions := &websocket.AcceptOptions{
+		CompressionMode: compressionMode,
 		OriginPatterns:  s.svcCtx.Cfg.Gateway.OriginPatterns,
-	})
+	}
+	if compressionMode != websocket.CompressionDisabled {
+		acceptOptions.CompressionThreshold = s.svcCtx.Cfg.Gateway.CompressionThreshold()
+	}
+	ws, err := websocket.Accept(w, r, acceptOptions)
 	if err != nil {
 		return
 	}
@@ -261,12 +274,15 @@ func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithCancel(requestCtx)
 	defer cancel()
 	c := &client{
-		server:       s,
-		ws:           ws,
-		cancel:       cancel,
-		connectionID: randomID("conn"),
-		sourceScope:  sourceScope,
-		socketLease:  lease,
+		server:          s,
+		ws:              ws,
+		cancel:          cancel,
+		connectionID:    randomID("conn"),
+		sourceScope:     sourceScope,
+		socketLease:     lease,
+		protocolVersion: protocolVersion,
+		encoding:        encoding,
+		compression:     compression,
 	}
 	if !s.trackConnection(c) {
 		_ = ws.Close(websocket.StatusServiceRestart, "gateway draining")
@@ -322,6 +338,38 @@ func (s *Server) takeHTTPRateLimit(w http.ResponseWriter, r *http.Request, polic
 	}
 	http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
 	return false
+}
+
+func negotiateGatewayParams(r *http.Request, compressionEnabled bool) (version int, encoding, compression string, mode websocket.CompressionMode, err error) {
+	q := r.URL.Query()
+	switch q.Get("v") {
+	case "", "1":
+		version = 1
+	default:
+		return 0, "", "", websocket.CompressionDisabled, errors.New("unsupported gateway protocol version")
+	}
+	switch q.Get("encoding") {
+	case "", "json":
+		encoding = "json"
+	default:
+		return 0, "", "", websocket.CompressionDisabled, errors.New("unsupported gateway encoding")
+	}
+	switch q.Get("compress") {
+	case "", "none":
+		compression = "none"
+		mode = websocket.CompressionDisabled
+	case "permessage-deflate":
+		if compressionEnabled && strings.Contains(strings.ToLower(r.Header.Get("Sec-WebSocket-Extensions")), "permessage-deflate") {
+			compression = "permessage-deflate"
+			mode = websocket.CompressionNoContextTakeover
+		} else {
+			compression = "none"
+			mode = websocket.CompressionDisabled
+		}
+	default:
+		return 0, "", "", websocket.CompressionDisabled, errors.New("unsupported gateway compression")
+	}
+	return version, encoding, compression, mode, nil
 }
 
 func randomID(prefix string) string {

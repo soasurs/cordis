@@ -70,3 +70,18 @@ func TestParseEmptyAndAttachmentOnly(t *testing.T) {
 	require.Empty(t, set.RoleIDs)
 	require.False(t, set.Everyone)
 }
+
+func TestParseHereAndChannels(t *testing.T) {
+	set := Parse("ping @here in <#10> and <#20> and <#10>")
+	require.True(t, set.Here)
+	require.False(t, set.Everyone)
+	require.Equal(t, []int64{10, 20}, set.ChannelIDs)
+
+	require.False(t, Parse("@Here").Here)
+	require.False(t, Parse("@here1").Here)
+	require.False(t, Parse("x@here").Here)
+	require.False(t, Parse(`\@here`).Here)
+	require.Empty(t, Parse(`\<#10>`).ChannelIDs)
+	require.Equal(t, []int64{10}, Parse(`\\<#10>`).ChannelIDs)
+	require.Empty(t, Parse("<#0> <#-1> <#abc> <#>").ChannelIDs)
+}

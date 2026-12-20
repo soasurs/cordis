@@ -318,6 +318,91 @@ func (s *guildServer) UpdateCurrentGuildMember(ctx context.Context, req *apiv1.U
 	return resp, nil
 }
 
+func (s *guildServer) UpdateGuildMember(ctx context.Context, req *apiv1.UpdateGuildMemberRequest) (*apiv1.UpdateGuildMemberResponse, error) {
+	auth, err := authenticate(ctx, s.svcCtx.AuthenticatorClient)
+	if err != nil {
+		return nil, err
+	}
+	svcReq := new(guildv1.UpdateGuildMemberRequest)
+	svcReq.SetGuildId(req.GetGuildId())
+	svcReq.SetActorUserId(auth.GetUserId())
+	svcReq.SetTargetUserId(req.GetUserId())
+	if req.HasNickname() {
+		svcReq.SetNickname(req.GetNickname())
+	}
+	if req.HasCommunicationDisabledUntil() {
+		svcReq.SetCommunicationDisabledUntil(req.GetCommunicationDisabledUntil())
+	}
+	if req.HasReason() {
+		svcReq.SetReason(req.GetReason())
+	}
+	svcResp, err := s.svcCtx.GuildClient.UpdateGuildMember(ctx, svcReq)
+	if err != nil {
+		return nil, apierror.FromRPC(err)
+	}
+	members, err := s.guildMembersToAPIWithProfiles(ctx, []*guildv1.GuildMember{svcResp.GetMember()})
+	if err != nil {
+		return nil, err
+	}
+	resp := new(apiv1.UpdateGuildMemberResponse)
+	resp.SetMember(members[0])
+	return resp, nil
+}
+
+func (s *guildServer) ListGuildAuditLogs(ctx context.Context, req *apiv1.ListGuildAuditLogsRequest) (*apiv1.ListGuildAuditLogsResponse, error) {
+	auth, err := authenticate(ctx, s.svcCtx.AuthenticatorClient)
+	if err != nil {
+		return nil, err
+	}
+	svcReq := new(guildv1.ListGuildAuditLogsRequest)
+	svcReq.SetGuildId(req.GetGuildId())
+	svcReq.SetActorUserId(auth.GetUserId())
+	svcReq.SetActionType(guildv1.GuildAuditLogActionType(req.GetActionType()))
+	svcReq.SetFilterActorUserId(req.GetActorUserId())
+	svcReq.SetTargetId(req.GetTargetId())
+	if req.HasCursor() {
+		svcReq.SetCursor(req.GetCursor())
+	}
+	svcReq.SetLimit(req.GetLimit())
+	svcResp, err := s.svcCtx.GuildClient.ListGuildAuditLogs(ctx, svcReq)
+	if err != nil {
+		return nil, apierror.FromRPC(err)
+	}
+	entries := svcResp.GetEntries()
+	actorIDs := make([]int64, 0, len(entries))
+	for _, entry := range entries {
+		if entry == nil || entry.GetActorUserId() <= 0 {
+			return nil, connect.NewError(connect.CodeInternal, errors.New("guild service returned an invalid audit log entry"))
+		}
+		actorIDs = append(actorIDs, entry.GetActorUserId())
+	}
+	profiles, err := getUserProfiles(ctx, s.svcCtx.UserClient, actorIDs)
+	if err != nil {
+		return nil, err
+	}
+	apiEntries := make([]*apiv1.GuildAuditLogEntry, 0, len(entries))
+	for _, entry := range entries {
+		item := new(apiv1.GuildAuditLogEntry)
+		item.SetId(entry.GetId())
+		item.SetGuildId(entry.GetGuildId())
+		item.SetActorUserId(entry.GetActorUserId())
+		item.SetActionType(apiv1.GuildAuditLogActionType(entry.GetActionType()))
+		item.SetTargetType(entry.GetTargetType())
+		item.SetTargetId(entry.GetTargetId())
+		item.SetReason(entry.GetReason())
+		item.SetChangesJson(entry.GetChangesJson())
+		item.SetCreatedAt(entry.GetCreatedAt())
+		item.SetActor(userProfileToAPI(profiles[entry.GetActorUserId()]))
+		apiEntries = append(apiEntries, item)
+	}
+	resp := new(apiv1.ListGuildAuditLogsResponse)
+	resp.SetEntries(apiEntries)
+	if svcResp.HasNextCursor() {
+		resp.SetNextCursor(svcResp.GetNextCursor())
+	}
+	return resp, nil
+}
+
 func (s *guildServer) KickGuildMember(ctx context.Context, req *apiv1.KickGuildMemberRequest) (*apiv1.KickGuildMemberResponse, error) {
 	auth, err := authenticate(ctx, s.svcCtx.AuthenticatorClient)
 	if err != nil {
@@ -498,6 +583,7 @@ func guildMemberToAPI(member *guildv1.GuildMember) *apiv1.GuildMember {
 	resp.SetRevision(member.GetRevision())
 	resp.SetJoinedAt(member.GetJoinedAt())
 	resp.SetUpdatedAt(member.GetUpdatedAt())
+	resp.SetCommunicationDisabledUntil(member.GetCommunicationDisabledUntil())
 	return resp
 }
 

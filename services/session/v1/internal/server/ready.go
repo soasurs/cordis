@@ -56,19 +56,24 @@ type readyRole struct {
 	Revision    int64  `json:"revision"`
 	CreatedAt   int64  `json:"created_at"`
 	UpdatedAt   int64  `json:"updated_at"`
+	Color       uint32 `json:"color"`
+	Hoist       bool   `json:"hoist"`
+	Mentionable bool   `json:"mentionable"`
 }
 
 type readyChannel struct {
-	ID        string `json:"id"`
-	GuildID   string `json:"guild_id"`
-	Name      string `json:"name"`
-	Type      int32  `json:"type"`
-	Position  int32  `json:"position"`
-	Topic     string `json:"topic"`
-	Revision  int64  `json:"revision"`
-	CreatedAt int64  `json:"created_at"`
-	UpdatedAt int64  `json:"updated_at"`
-	ParentID  string `json:"parent_id,omitempty"`
+	ID               string `json:"id"`
+	GuildID          string `json:"guild_id"`
+	Name             string `json:"name"`
+	Type             int32  `json:"type"`
+	Position         int32  `json:"position"`
+	Topic            string `json:"topic"`
+	Revision         int64  `json:"revision"`
+	CreatedAt        int64  `json:"created_at"`
+	UpdatedAt        int64  `json:"updated_at"`
+	ParentID         string `json:"parent_id,omitempty"`
+	RateLimitPerUser int32  `json:"rate_limit_per_user"`
+	NSFW             bool   `json:"nsfw"`
 }
 
 type readyPermissionOverwrite struct {
@@ -206,6 +211,7 @@ func readyGuildValues(values []*guildv1.ReadyGuild) []readyGuild {
 				Permissions: strconv.FormatUint(role.GetPermissions(), 10), Position: role.GetPosition(),
 				IsDefault: role.GetIsDefault(), Revision: role.GetRevision(),
 				CreatedAt: role.GetCreatedAt(), UpdatedAt: role.GetUpdatedAt(),
+				Color: role.GetColor(), Hoist: role.GetHoist(), Mentionable: role.GetMentionable(),
 			})
 		}
 		channels := make([]readyChannel, 0, len(value.GetChannels()))
@@ -214,7 +220,8 @@ func readyGuildValues(values []*guildv1.ReadyGuild) []readyGuild {
 				ID: idString(channel.GetId()), GuildID: idString(channel.GetGuildId()), Name: channel.GetName(),
 				Type: int32(channel.GetType()), Position: channel.GetPosition(), Topic: channel.GetTopic(),
 				Revision: channel.GetRevision(), CreatedAt: channel.GetCreatedAt(), UpdatedAt: channel.GetUpdatedAt(),
-				ParentID: optionalIDString(channel.GetParentId()),
+				ParentID:         optionalIDString(channel.GetParentId()),
+				RateLimitPerUser: channel.GetRateLimitPerUser(), NSFW: channel.GetNsfw(),
 			})
 		}
 		overwrites := make([]readyPermissionOverwrite, 0, len(value.GetPermissionOverwrites()))

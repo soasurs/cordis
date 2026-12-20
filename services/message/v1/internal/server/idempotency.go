@@ -30,6 +30,7 @@ type createMessageFingerprint struct {
 	AttachmentAssetIDs  []int64 `json:"attachment_asset_ids"`
 	MentionUserIDs      []int64 `json:"mention_user_ids"`
 	MentionRoleIDs      []int64 `json:"mention_role_ids"`
+	MentionChannelIDs   []int64 `json:"mention_channel_ids"`
 	MentionEveryone     bool    `json:"mention_everyone"`
 }
 
@@ -47,7 +48,7 @@ func createMessageRequestHash(
 		attachmentAssetIDs = append(attachmentAssetIDs, attachment.AssetID)
 	}
 	value := createMessageFingerprint{
-		Version:             2,
+		Version:             3,
 		ChannelID:           channelID,
 		Content:             content,
 		Type:                int64(messageType),
@@ -57,6 +58,7 @@ func createMessageRequestHash(
 		AttachmentAssetIDs:  attachmentAssetIDs,
 		MentionUserIDs:      normalizeMentionUserIDs(mentions.UserIDs),
 		MentionRoleIDs:      normalizeMentionUserIDs(mentions.RoleIDs),
+		MentionChannelIDs:   normalizeMentionUserIDs(mentions.ChannelIDs),
 		MentionEveryone:     mentions.Everyone,
 	}
 	data, err := json.Marshal(value)

@@ -49,6 +49,17 @@ type mentionTargetsPayload struct {
 	AfterUserID int64   `json:"uid"`
 }
 
+// guildAuditLogsPayload continues ListGuildAuditLogs and binds the cursor to
+// the guild, caller, and active filters.
+type guildAuditLogsPayload struct {
+	GuildID           int64 `json:"gid"`
+	ActorUserID       int64 `json:"auid"`
+	ActionType        int32 `json:"act,omitempty"`
+	FilterActorUserID int64 `json:"fauid,omitempty"`
+	TargetID          int64 `json:"tid,omitempty"`
+	BeforeID          int64 `json:"bid"`
+}
+
 func readCursor(has bool, value string) (string, error) {
 	if !has {
 		return "", nil
@@ -246,6 +257,62 @@ func setNextBanCursor(c *cursor.Codec, set func(string), hasMore bool, page []*m
 		return status.Error(codes.Internal, "failed to encode cursor")
 	}
 	token, err := c.Encode(cursor.KindGuildBans, guildTimeIDPayload{GuildID: guildID, Time: last.CreatedAt, ID: last.UserID})
+	if err != nil {
+		return status.Error(codes.Internal, "failed to encode cursor")
+	}
+	set(token)
+	return nil
+}
+
+func decodeGuildAuditLogsCursor(
+	c *cursor.Codec,
+	token string,
+	guildID, actorUserID int64,
+	actionType int32,
+	filterActorUserID, targetID int64,
+) (beforeID int64, ok bool, err error) {
+	payload, ok, err := cursor.Decode[guildAuditLogsPayload](c, cursor.KindGuildAuditLogs, token)
+	if err != nil {
+		return 0, false, mapCursorErr(err)
+	}
+	if !ok {
+		return 0, false, nil
+	}
+	if payload.GuildID != guildID ||
+		payload.ActorUserID != actorUserID ||
+		payload.ActionType != actionType ||
+		payload.FilterActorUserID != filterActorUserID ||
+		payload.TargetID != targetID ||
+		payload.BeforeID <= 0 {
+		return 0, false, invalidRequest("cursor is invalid")
+	}
+	return payload.BeforeID, true, nil
+}
+
+func setNextGuildAuditLogsCursor(
+	c *cursor.Codec,
+	set func(string),
+	hasMore bool,
+	page []*model.GuildAuditLogEntry,
+	guildID, actorUserID int64,
+	actionType int32,
+	filterActorUserID, targetID int64,
+) error {
+	if !hasMore || len(page) == 0 {
+		return nil
+	}
+	last := page[len(page)-1]
+	if guildID <= 0 || actorUserID <= 0 || last.ID <= 0 {
+		return status.Error(codes.Internal, "failed to encode cursor")
+	}
+	token, err := c.Encode(cursor.KindGuildAuditLogs, guildAuditLogsPayload{
+		GuildID:           guildID,
+		ActorUserID:       actorUserID,
+		ActionType:        actionType,
+		FilterActorUserID: filterActorUserID,
+		TargetID:          targetID,
+		BeforeID:          last.ID,
+	})
 	if err != nil {
 		return status.Error(codes.Internal, "failed to encode cursor")
 	}

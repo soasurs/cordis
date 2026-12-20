@@ -16,11 +16,15 @@ const (
 	EventTypeMessageCreated         = realtime.EventMessageCreated
 	EventTypeMessageUpdated         = realtime.EventMessageUpdated
 	EventTypeMessageDeleted         = realtime.EventMessageDeleted
+	EventTypeMessageDeletedBulk     = realtime.EventMessageDeletedBulk
 	EventTypeMessageReadUpdated     = realtime.EventMessageReadUpdated
 	EventTypeMessageReactionAdded   = realtime.EventMessageReactionAdded
 	EventTypeMessageReactionRemoved = realtime.EventMessageReactionRemoved
 	EventTypeMessagePinned          = realtime.EventMessagePinned
 	EventTypeMessageUnpinned        = realtime.EventMessageUnpinned
+	EventTypeThreadCreated          = realtime.EventThreadCreated
+	EventTypeThreadUpdated          = realtime.EventThreadUpdated
+	EventTypeThreadDeleted          = realtime.EventThreadDeleted
 	EventTypeDmChannelCreated       = realtime.EventDmChannelCreated
 	EventTypeTypingStarted          = realtime.EventTypingStarted
 	EventTypeNotificationUpdated    = realtime.EventNotificationSettingUpdated
@@ -47,6 +51,7 @@ type messagePayload struct {
 	MessageID               string             `json:"id"`
 	GuildID                 string             `json:"guild_id,omitempty"`
 	ChannelID               string             `json:"channel_id"`
+	ParentChannelID         string             `json:"parent_channel_id,omitempty"`
 	UserID                  string             `json:"user_id,omitempty"`
 	Author                  userProfilePayload `json:"author"`
 	Content                 string             `json:"content"`
@@ -57,6 +62,7 @@ type messagePayload struct {
 	Attachments             []attachmentJSON   `json:"attachments"`
 	MentionUserIDs          []string           `json:"mention_user_ids"`
 	MentionRoleIDs          []string           `json:"mention_role_ids"`
+	MentionChannelIDs       []string           `json:"mention_channel_ids,omitempty"`
 	MentionEveryone         bool               `json:"mention_everyone"`
 	RebuildMentions         bool               `json:"rebuild_mentions,omitempty"`
 	PreviousMentionUserIDs  []string           `json:"previous_mention_user_ids,omitempty"`
@@ -94,6 +100,7 @@ type messageDeletedPayload struct {
 	MessageID       string   `json:"id"`
 	GuildID         string   `json:"guild_id,omitempty"`
 	ChannelID       string   `json:"channel_id"`
+	ParentChannelID string   `json:"parent_channel_id,omitempty"`
 	UserID          string   `json:"user_id,omitempty"`
 	Revision        int64    `json:"revision"`
 	DeletedAt       int64    `json:"deleted_at"`
@@ -101,6 +108,42 @@ type messageDeletedPayload struct {
 	MentionUserIDs  []string `json:"mention_user_ids"`
 	MentionRoleIDs  []string `json:"mention_role_ids"`
 	MentionEveryone bool     `json:"mention_everyone"`
+}
+
+type messageDeletedBulkPayload struct {
+	GuildID         string   `json:"guild_id"`
+	ChannelID       string   `json:"channel_id"`
+	ParentChannelID string   `json:"parent_channel_id,omitempty"`
+	MessageIDs      []string `json:"message_ids"`
+	LastMessageID   string   `json:"last_message_id"`
+	DeletedAt       int64    `json:"deleted_at"`
+}
+
+type threadEventPayload struct {
+	ID                         string `json:"id"`
+	GuildID                    string `json:"guild_id"`
+	ChannelID                  string `json:"channel_id"`
+	ParentChannelID            string `json:"parent_channel_id"`
+	StarterMessageID           string `json:"starter_message_id,omitempty"`
+	CreatorUserID              string `json:"creator_user_id"`
+	Name                       string `json:"name"`
+	Archived                   bool   `json:"archived"`
+	Locked                     bool   `json:"locked"`
+	AutoArchiveDurationMinutes int32  `json:"auto_archive_duration_minutes"`
+	MessageCount               int32  `json:"message_count"`
+	MemberCount                int32  `json:"member_count"`
+	LastMessageID              string `json:"last_message_id,omitempty"`
+	LastActivityAt             int64  `json:"last_activity_at"`
+	CreatedAt                  int64  `json:"created_at"`
+	UpdatedAt                  int64  `json:"updated_at"`
+}
+
+type threadDeletedPayload struct {
+	ID              string `json:"id"`
+	GuildID         string `json:"guild_id"`
+	ChannelID       string `json:"channel_id"`
+	ParentChannelID string `json:"parent_channel_id"`
+	DeletedAt       int64  `json:"deleted_at"`
 }
 
 type messageReadUpdatedPayload struct {
@@ -160,6 +203,7 @@ func newMessageReadUpdatedEvent(state *model.ChannelReadState, idempotencyKey in
 func newMessageEvents(eventType string, channelID int64, audience messageAudience, data messagePayload, idempotencyKey int64) ([]messageEvent, error) {
 	if audience.guildID > 0 {
 		data.GuildID = strconv.FormatInt(audience.guildID, 10)
+		data.ParentChannelID = optionalIDString(audience.parentChannelID)
 		event, err := newEvent(eventType, channelID, data, idempotencyKey, 0)
 		return singleEvent(event, err)
 	}
@@ -181,6 +225,7 @@ func newMessageEvents(eventType string, channelID int64, audience messageAudienc
 func newMessageDeletedRoutingEvents(eventType string, channelID int64, audience messageAudience, data messageDeletedPayload, idempotencyKey int64) ([]messageEvent, error) {
 	if audience.guildID > 0 {
 		data.GuildID = strconv.FormatInt(audience.guildID, 10)
+		data.ParentChannelID = optionalIDString(audience.parentChannelID)
 		event, err := newEvent(eventType, channelID, data, idempotencyKey, 0)
 		return singleEvent(event, err)
 	}
@@ -231,6 +276,7 @@ func messagePayloadFromModel(message *model.Message, author *userv1.UserProfile,
 		Attachments:         attachmentsForEvent(message.Attachments),
 		MentionUserIDs:      idStrings(mentions.UserIDs),
 		MentionRoleIDs:      idStrings(mentions.RoleIDs),
+		MentionChannelIDs:   idStrings(mentions.ChannelIDs),
 		MentionEveryone:     mentions.Everyone,
 		EditedAt:            message.EditedAt,
 		CreatedAt:           message.CreatedAt,
@@ -325,13 +371,14 @@ func finalizeEvent(payload []byte, streamSequence int64, deliveryIndex int) ([]b
 }
 
 type reactionEventPayload struct {
-	GuildID     string `json:"guild_id,omitempty"`
-	UserID      string `json:"user_id,omitempty"`
-	ChannelID   string `json:"channel_id"`
-	MessageID   string `json:"message_id"`
-	ActorUserID string `json:"actor_user_id"`
-	Emoji       string `json:"emoji"`
-	Count       int32  `json:"count"`
+	GuildID         string `json:"guild_id,omitempty"`
+	UserID          string `json:"user_id,omitempty"`
+	ChannelID       string `json:"channel_id"`
+	ParentChannelID string `json:"parent_channel_id,omitempty"`
+	MessageID       string `json:"message_id"`
+	ActorUserID     string `json:"actor_user_id"`
+	Emoji           string `json:"emoji"`
+	Count           int32  `json:"count"`
 }
 
 func newReactionEvents(eventType string, channelID, messageID, actorUserID int64, emoji string, count int32, audience messageAudience, idempotencyKey int64) ([]messageEvent, error) {
@@ -344,6 +391,7 @@ func newReactionEvents(eventType string, channelID, messageID, actorUserID int64
 	}
 	if audience.guildID > 0 {
 		data.GuildID = strconv.FormatInt(audience.guildID, 10)
+		data.ParentChannelID = optionalIDString(audience.parentChannelID)
 		event, err := newEvent(eventType, channelID, data, idempotencyKey, 0)
 		return singleEvent(event, err)
 	}
@@ -363,12 +411,13 @@ func newReactionEvents(eventType string, channelID, messageID, actorUserID int64
 }
 
 type pinEventPayload struct {
-	GuildID        string `json:"guild_id,omitempty"`
-	UserID         string `json:"user_id,omitempty"`
-	ChannelID      string `json:"channel_id"`
-	MessageID      string `json:"message_id"`
-	PinnedByUserID string `json:"pinned_by_user_id,omitempty"`
-	PinnedAt       int64  `json:"pinned_at,omitempty"`
+	GuildID         string `json:"guild_id,omitempty"`
+	UserID          string `json:"user_id,omitempty"`
+	ChannelID       string `json:"channel_id"`
+	ParentChannelID string `json:"parent_channel_id,omitempty"`
+	MessageID       string `json:"message_id"`
+	PinnedByUserID  string `json:"pinned_by_user_id,omitempty"`
+	PinnedAt        int64  `json:"pinned_at,omitempty"`
 }
 
 func newPinEvents(eventType string, channelID, messageID, actorUserID, pinnedAt int64, audience messageAudience, idempotencyKey int64) ([]messageEvent, error) {
@@ -382,6 +431,7 @@ func newPinEvents(eventType string, channelID, messageID, actorUserID, pinnedAt 
 	}
 	if audience.guildID > 0 {
 		data.GuildID = strconv.FormatInt(audience.guildID, 10)
+		data.ParentChannelID = optionalIDString(audience.parentChannelID)
 		event, err := newEvent(eventType, channelID, data, idempotencyKey, 0)
 		return singleEvent(event, err)
 	}
@@ -432,6 +482,52 @@ func newNotificationSettingUpdatedEvent(setting *model.NotificationSetting, idem
 		idempotencyKey,
 		0,
 	)
+}
+
+func newMessageDeletedBulkEvent(
+	audience messageAudience,
+	messageIDs []int64,
+	lastMessageID, deletedAt, idempotencyKey int64,
+) (messageEvent, error) {
+	return newEvent(EventTypeMessageDeletedBulk, audience.channelID, messageDeletedBulkPayload{
+		GuildID:         strconv.FormatInt(audience.guildID, 10),
+		ChannelID:       strconv.FormatInt(audience.channelID, 10),
+		ParentChannelID: optionalIDString(audience.parentChannelID),
+		MessageIDs:      idStrings(messageIDs),
+		LastMessageID:   strconv.FormatInt(lastMessageID, 10),
+		DeletedAt:       deletedAt,
+	}, idempotencyKey, 0)
+}
+
+func newThreadEvent(eventType string, thread *model.Thread, idempotencyKey int64) (messageEvent, error) {
+	return newEvent(eventType, thread.ID, threadEventPayload{
+		ID:                         strconv.FormatInt(thread.ID, 10),
+		GuildID:                    strconv.FormatInt(thread.GuildID, 10),
+		ChannelID:                  strconv.FormatInt(thread.ID, 10),
+		ParentChannelID:            strconv.FormatInt(thread.ParentChannelID, 10),
+		StarterMessageID:           optionalIDString(thread.StarterMessageID),
+		CreatorUserID:              strconv.FormatInt(thread.CreatorUserID, 10),
+		Name:                       thread.Name,
+		Archived:                   thread.Archived,
+		Locked:                     thread.Locked,
+		AutoArchiveDurationMinutes: thread.AutoArchiveDurationMinutes,
+		MessageCount:               thread.MessageCount,
+		MemberCount:                thread.MemberCount,
+		LastMessageID:              optionalIDString(thread.LastMessageID),
+		LastActivityAt:             thread.LastActivityAt,
+		CreatedAt:                  thread.CreatedAt,
+		UpdatedAt:                  thread.UpdatedAt,
+	}, idempotencyKey, 0)
+}
+
+func newThreadDeletedEvent(thread *model.Thread, idempotencyKey int64) (messageEvent, error) {
+	return newEvent(EventTypeThreadDeleted, thread.ID, threadDeletedPayload{
+		ID:              strconv.FormatInt(thread.ID, 10),
+		GuildID:         strconv.FormatInt(thread.GuildID, 10),
+		ChannelID:       strconv.FormatInt(thread.ID, 10),
+		ParentChannelID: strconv.FormatInt(thread.ParentChannelID, 10),
+		DeletedAt:       thread.DeletedAt,
+	}, idempotencyKey, 0)
 }
 
 func attachmentsForEvent(attachments []model.Attachment) []attachmentJSON {

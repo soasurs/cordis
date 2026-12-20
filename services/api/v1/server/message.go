@@ -47,6 +47,9 @@ func (s *messageServer) CreateMessage(ctx context.Context, req *apiv1.CreateMess
 	if req.HasIdempotencyKey() {
 		svcReq.SetIdempotencyKey(req.GetIdempotencyKey())
 	}
+	if req.HasAllowedMentions() {
+		svcReq.SetAllowedMentions(allowedMentionsToService(req.GetAllowedMentions()))
+	}
 
 	svcResp, err := s.svcCtx.MessageClient.CreateMessage(ctx, svcReq)
 	if err != nil {
@@ -146,6 +149,9 @@ func (s *messageServer) UpdateMessage(ctx context.Context, req *apiv1.UpdateMess
 		attachments := new(messagev1.AttachmentList)
 		attachments.SetAttachments(attachmentsToMessageService(req.GetAttachments().GetAttachments()))
 		svcReq.SetAttachments(attachments)
+	}
+	if req.HasAllowedMentions() {
+		svcReq.SetAllowedMentions(allowedMentionsToService(req.GetAllowedMentions()))
 	}
 	svcResp, err := s.svcCtx.MessageClient.UpdateMessage(ctx, svcReq)
 	if err != nil {
@@ -265,6 +271,7 @@ func messageToAPI(message *messagev1.Message, author *userv1.UserProfile) *apiv1
 	resp.SetRevision(message.GetRevision())
 	resp.SetMentionUserIds(message.GetMentionUserIds())
 	resp.SetMentionRoleIds(message.GetMentionRoleIds())
+	resp.SetMentionChannelIds(message.GetMentionChannelIds())
 	resp.SetMentionEveryone(message.GetMentionEveryone())
 	resp.SetReactions(messageReactionsToAPI(message.GetReactions()))
 	resp.SetPinned(message.GetPinned())

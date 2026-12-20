@@ -52,6 +52,21 @@ func (s *guildServer) UpsertGuildChannelPermissionOverwrite(
 		if err != nil {
 			return err
 		}
+		if err := recordAuditLog(
+			ctx, txStore, channel.GuildID, req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_OVERWRITE_UPDATE,
+			"channel", channel.ID, "",
+			map[string]any{
+				"applies_to":    int32(req.GetAppliesTo()),
+				"applies_to_id": req.GetAppliesToId(),
+				"allow":         req.GetAllow(),
+				"deny":          req.GetDeny(),
+			},
+			changedAt,
+			s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
+			return err
+		}
 		return s.enqueueEvents(ctx, txStore, []guildEvent{event})
 	})
 	if err != nil {
@@ -96,6 +111,19 @@ func (s *guildServer) DeleteGuildChannelPermissionOverwrite(
 		}
 		event, err := newGuildChannelOverwriteDeletedEvent(guildID, req.GetChannelId(), int32(req.GetAppliesTo()), req.GetAppliesToId(), s.svcCtx.Snowflake.Generate().Int64())
 		if err != nil {
+			return err
+		}
+		if err := recordAuditLog(
+			ctx, txStore, guildID, req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_OVERWRITE_DELETE,
+			"channel", channel.ID, "",
+			map[string]any{
+				"applies_to":    int32(req.GetAppliesTo()),
+				"applies_to_id": req.GetAppliesToId(),
+			},
+			time.Now().UnixMilli(),
+			s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
 			return err
 		}
 		return s.enqueueEvents(ctx, txStore, []guildEvent{event})
@@ -158,6 +186,7 @@ func (s *guildServer) AuthorizeGuildChannel(ctx context.Context, req *guildv1.Au
 	resp.SetPermissions(permissions)
 	resp.SetAllowed(permissions&req.GetPermission() == req.GetPermission())
 	resp.SetChannelType(guildv1.GuildChannelType(channel.Type))
+	resp.SetRateLimitPerUser(channel.RateLimitPerUser)
 	return resp, nil
 }
 
@@ -177,7 +206,11 @@ func (s *guildServer) loadAuthorizedChannel(ctx context.Context, channelID, user
 	if err != nil {
 		return nil, 0, mapStoreError(err)
 	}
-	return channel, channelPermissions(authority, roles, overwrites, userID), nil
+	permissions := channelPermissions(authority, roles, overwrites, userID)
+	if authority.CommunicationDisabledUntil > time.Now().UnixMilli() {
+		permissions &= PermissionViewChannel
+	}
+	return channel, permissions, nil
 }
 
 func upsertDefaultEveryoneOverwrite(

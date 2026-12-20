@@ -122,6 +122,58 @@ func (x MessageFlag) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// MentionParseType selects which mention categories are parsed automatically from message content.
+type MentionParseType int32
+
+const (
+	// Zero value; invalid when explicitly included in AllowedMentions.parse.
+	MentionParseType_MENTION_PARSE_TYPE_UNSPECIFIED MentionParseType = 0
+	// Parse <@ID> user mentions from content.
+	MentionParseType_MENTION_PARSE_TYPE_USERS MentionParseType = 1
+	// Parse <@&ID> role mentions from content.
+	MentionParseType_MENTION_PARSE_TYPE_ROLES MentionParseType = 2
+	// Parse @everyone and @here mentions from content.
+	MentionParseType_MENTION_PARSE_TYPE_EVERYONE MentionParseType = 3
+)
+
+// Enum value maps for MentionParseType.
+var (
+	MentionParseType_name = map[int32]string{
+		0: "MENTION_PARSE_TYPE_UNSPECIFIED",
+		1: "MENTION_PARSE_TYPE_USERS",
+		2: "MENTION_PARSE_TYPE_ROLES",
+		3: "MENTION_PARSE_TYPE_EVERYONE",
+	}
+	MentionParseType_value = map[string]int32{
+		"MENTION_PARSE_TYPE_UNSPECIFIED": 0,
+		"MENTION_PARSE_TYPE_USERS":       1,
+		"MENTION_PARSE_TYPE_ROLES":       2,
+		"MENTION_PARSE_TYPE_EVERYONE":    3,
+	}
+)
+
+func (x MentionParseType) Enum() *MentionParseType {
+	p := new(MentionParseType)
+	*p = x
+	return p
+}
+
+func (x MentionParseType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MentionParseType) Descriptor() protoreflect.EnumDescriptor {
+	return file_message_v1_message_proto_enumTypes[2].Descriptor()
+}
+
+func (MentionParseType) Type() protoreflect.EnumType {
+	return &file_message_v1_message_proto_enumTypes[2]
+}
+
+func (x MentionParseType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // NotificationScopeType selects whether a notification override targets a Guild or channel.
 type NotificationScopeType int32
 
@@ -159,11 +211,11 @@ func (x NotificationScopeType) String() string {
 }
 
 func (NotificationScopeType) Descriptor() protoreflect.EnumDescriptor {
-	return file_message_v1_message_proto_enumTypes[2].Descriptor()
+	return file_message_v1_message_proto_enumTypes[3].Descriptor()
 }
 
 func (NotificationScopeType) Type() protoreflect.EnumType {
-	return &file_message_v1_message_proto_enumTypes[2]
+	return &file_message_v1_message_proto_enumTypes[3]
 }
 
 func (x NotificationScopeType) Number() protoreflect.EnumNumber {
@@ -215,11 +267,11 @@ func (x NotificationLevel) String() string {
 }
 
 func (NotificationLevel) Descriptor() protoreflect.EnumDescriptor {
-	return file_message_v1_message_proto_enumTypes[3].Descriptor()
+	return file_message_v1_message_proto_enumTypes[4].Descriptor()
 }
 
 func (NotificationLevel) Type() protoreflect.EnumType {
-	return &file_message_v1_message_proto_enumTypes[3]
+	return &file_message_v1_message_proto_enumTypes[4]
 }
 
 func (x NotificationLevel) Number() protoreflect.EnumNumber {
@@ -263,11 +315,11 @@ func (x ReadStateScopeType) String() string {
 }
 
 func (ReadStateScopeType) Descriptor() protoreflect.EnumDescriptor {
-	return file_message_v1_message_proto_enumTypes[4].Descriptor()
+	return file_message_v1_message_proto_enumTypes[5].Descriptor()
 }
 
 func (ReadStateScopeType) Type() protoreflect.EnumType {
-	return &file_message_v1_message_proto_enumTypes[4]
+	return &file_message_v1_message_proto_enumTypes[5]
 }
 
 func (x ReadStateScopeType) Number() protoreflect.EnumNumber {
@@ -501,6 +553,129 @@ func (b0 DmChannel_builder) Build() *DmChannel {
 	return m0
 }
 
+// AllowedMentions controls which parsed mentions trigger notifications and permission checks.
+type AllowedMentions struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Parse       []MentionParseType     `protobuf:"varint,1,rep,packed,name=parse,enum=message.v1.MentionParseType"`
+	xxx_hidden_Users       []int64                `protobuf:"varint,2,rep,packed,name=users"`
+	xxx_hidden_Roles       []int64                `protobuf:"varint,3,rep,packed,name=roles"`
+	xxx_hidden_RepliedUser bool                   `protobuf:"varint,4,opt,name=replied_user,json=repliedUser"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *AllowedMentions) Reset() {
+	*x = AllowedMentions{}
+	mi := &file_message_v1_message_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AllowedMentions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AllowedMentions) ProtoMessage() {}
+
+func (x *AllowedMentions) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *AllowedMentions) GetParse() []MentionParseType {
+	if x != nil {
+		return x.xxx_hidden_Parse
+	}
+	return nil
+}
+
+func (x *AllowedMentions) GetUsers() []int64 {
+	if x != nil {
+		return x.xxx_hidden_Users
+	}
+	return nil
+}
+
+func (x *AllowedMentions) GetRoles() []int64 {
+	if x != nil {
+		return x.xxx_hidden_Roles
+	}
+	return nil
+}
+
+func (x *AllowedMentions) GetRepliedUser() bool {
+	if x != nil {
+		return x.xxx_hidden_RepliedUser
+	}
+	return false
+}
+
+func (x *AllowedMentions) SetParse(v []MentionParseType) {
+	x.xxx_hidden_Parse = v
+}
+
+func (x *AllowedMentions) SetUsers(v []int64) {
+	x.xxx_hidden_Users = v
+}
+
+func (x *AllowedMentions) SetRoles(v []int64) {
+	x.xxx_hidden_Roles = v
+}
+
+func (x *AllowedMentions) SetRepliedUser(v bool) {
+	x.xxx_hidden_RepliedUser = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *AllowedMentions) HasRepliedUser() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *AllowedMentions) ClearRepliedUser() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_RepliedUser = false
+}
+
+type AllowedMentions_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Mention categories to parse from content. Cannot be combined with the
+	// corresponding explicit users or roles list.
+	Parse []MentionParseType
+	// Explicit allowlist of user IDs that may be mentioned.
+	Users []int64
+	// Explicit allowlist of role IDs that may be mentioned.
+	Roles []int64
+	// Whether to ping the author of the replied message.
+	RepliedUser *bool
+}
+
+func (b0 AllowedMentions_builder) Build() *AllowedMentions {
+	m0 := &AllowedMentions{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Parse = b.Parse
+	x.xxx_hidden_Users = b.Users
+	x.xxx_hidden_Roles = b.Roles
+	if b.RepliedUser != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_RepliedUser = *b.RepliedUser
+	}
+	return m0
+}
+
 // Message represents a single message in a channel or thread.
 type Message struct {
 	state                          protoimpl.MessageState `protogen:"opaque.v1"`
@@ -522,6 +697,7 @@ type Message struct {
 	xxx_hidden_MentionEveryone     bool                   `protobuf:"varint,17,opt,name=mention_everyone,json=mentionEveryone"`
 	xxx_hidden_Reactions           *[]*MessageReaction    `protobuf:"bytes,18,rep,name=reactions"`
 	xxx_hidden_Pinned              bool                   `protobuf:"varint,19,opt,name=pinned"`
+	xxx_hidden_MentionChannelIds   []int64                `protobuf:"varint,20,rep,packed,name=mention_channel_ids,json=mentionChannelIds"`
 	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
 	XXX_presence                   [1]uint32
 	unknownFields                  protoimpl.UnknownFields
@@ -530,7 +706,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_message_v1_message_proto_msgTypes[1]
+	mi := &file_message_v1_message_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -542,7 +718,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[1]
+	mi := &file_message_v1_message_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -688,39 +864,46 @@ func (x *Message) GetPinned() bool {
 	return false
 }
 
+func (x *Message) GetMentionChannelIds() []int64 {
+	if x != nil {
+		return x.xxx_hidden_MentionChannelIds
+	}
+	return nil
+}
+
 func (x *Message) SetId(v int64) {
 	x.xxx_hidden_Id = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 19)
 }
 
 func (x *Message) SetChannelId(v int64) {
 	x.xxx_hidden_ChannelId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 19)
 }
 
 func (x *Message) SetContent(v string) {
 	x.xxx_hidden_Content = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 19)
 }
 
 func (x *Message) SetType(v MessageType) {
 	x.xxx_hidden_Type = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 19)
 }
 
 func (x *Message) SetFlags(v int32) {
 	x.xxx_hidden_Flags = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 19)
 }
 
 func (x *Message) SetReferencedMessageId(v int64) {
 	x.xxx_hidden_ReferencedMessageId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 19)
 }
 
 func (x *Message) SetReferencedChannelId(v int64) {
 	x.xxx_hidden_ReferencedChannelId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 19)
 }
 
 func (x *Message) SetAttachments(v []*Attachment) {
@@ -729,27 +912,27 @@ func (x *Message) SetAttachments(v []*Attachment) {
 
 func (x *Message) SetEditedAt(v int64) {
 	x.xxx_hidden_EditedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 19)
 }
 
 func (x *Message) SetCreatedAt(v int64) {
 	x.xxx_hidden_CreatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 19)
 }
 
 func (x *Message) SetUpdatedAt(v int64) {
 	x.xxx_hidden_UpdatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 19)
 }
 
 func (x *Message) SetRevision(v int64) {
 	x.xxx_hidden_Revision = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 19)
 }
 
 func (x *Message) SetAuthorId(v int64) {
 	x.xxx_hidden_AuthorId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 19)
 }
 
 func (x *Message) SetMentionUserIds(v []int64) {
@@ -762,7 +945,7 @@ func (x *Message) SetMentionRoleIds(v []int64) {
 
 func (x *Message) SetMentionEveryone(v bool) {
 	x.xxx_hidden_MentionEveryone = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 19)
 }
 
 func (x *Message) SetReactions(v []*MessageReaction) {
@@ -771,7 +954,11 @@ func (x *Message) SetReactions(v []*MessageReaction) {
 
 func (x *Message) SetPinned(v bool) {
 	x.xxx_hidden_Pinned = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 19)
+}
+
+func (x *Message) SetMentionChannelIds(v []int64) {
+	x.xxx_hidden_MentionChannelIds = v
 }
 
 func (x *Message) HasId() bool {
@@ -980,6 +1167,8 @@ type Message_builder struct {
 	Reactions []*MessageReaction
 	// Whether this message is currently pinned in its channel.
 	Pinned *bool
+	// Channel IDs parsed from <#ID> mentions in content, in ascending order.
+	MentionChannelIds []int64
 }
 
 func (b0 Message_builder) Build() *Message {
@@ -987,65 +1176,66 @@ func (b0 Message_builder) Build() *Message {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 19)
 		x.xxx_hidden_Id = *b.Id
 	}
 	if b.ChannelId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 19)
 		x.xxx_hidden_ChannelId = *b.ChannelId
 	}
 	if b.Content != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 19)
 		x.xxx_hidden_Content = b.Content
 	}
 	if b.Type != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 19)
 		x.xxx_hidden_Type = *b.Type
 	}
 	if b.Flags != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 19)
 		x.xxx_hidden_Flags = *b.Flags
 	}
 	if b.ReferencedMessageId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 19)
 		x.xxx_hidden_ReferencedMessageId = *b.ReferencedMessageId
 	}
 	if b.ReferencedChannelId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 19)
 		x.xxx_hidden_ReferencedChannelId = *b.ReferencedChannelId
 	}
 	x.xxx_hidden_Attachments = &b.Attachments
 	if b.EditedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 19)
 		x.xxx_hidden_EditedAt = *b.EditedAt
 	}
 	if b.CreatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 19)
 		x.xxx_hidden_CreatedAt = *b.CreatedAt
 	}
 	if b.UpdatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 19)
 		x.xxx_hidden_UpdatedAt = *b.UpdatedAt
 	}
 	if b.Revision != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 19)
 		x.xxx_hidden_Revision = *b.Revision
 	}
 	if b.AuthorId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 19)
 		x.xxx_hidden_AuthorId = *b.AuthorId
 	}
 	x.xxx_hidden_MentionUserIds = b.MentionUserIds
 	x.xxx_hidden_MentionRoleIds = b.MentionRoleIds
 	if b.MentionEveryone != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 19)
 		x.xxx_hidden_MentionEveryone = *b.MentionEveryone
 	}
 	x.xxx_hidden_Reactions = &b.Reactions
 	if b.Pinned != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 19)
 		x.xxx_hidden_Pinned = *b.Pinned
 	}
+	x.xxx_hidden_MentionChannelIds = b.MentionChannelIds
 	return m0
 }
 
@@ -1063,7 +1253,7 @@ type MessageReaction struct {
 
 func (x *MessageReaction) Reset() {
 	*x = MessageReaction{}
-	mi := &file_message_v1_message_proto_msgTypes[2]
+	mi := &file_message_v1_message_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1075,7 +1265,7 @@ func (x *MessageReaction) String() string {
 func (*MessageReaction) ProtoMessage() {}
 
 func (x *MessageReaction) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[2]
+	mi := &file_message_v1_message_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1205,7 +1395,7 @@ type PinnedMessage struct {
 
 func (x *PinnedMessage) Reset() {
 	*x = PinnedMessage{}
-	mi := &file_message_v1_message_proto_msgTypes[3]
+	mi := &file_message_v1_message_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1217,7 +1407,7 @@ func (x *PinnedMessage) String() string {
 func (*PinnedMessage) ProtoMessage() {}
 
 func (x *PinnedMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[3]
+	mi := &file_message_v1_message_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1341,7 +1531,7 @@ type NotificationSetting struct {
 
 func (x *NotificationSetting) Reset() {
 	*x = NotificationSetting{}
-	mi := &file_message_v1_message_proto_msgTypes[4]
+	mi := &file_message_v1_message_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1353,7 +1543,7 @@ func (x *NotificationSetting) String() string {
 func (*NotificationSetting) ProtoMessage() {}
 
 func (x *NotificationSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[4]
+	mi := &file_message_v1_message_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1632,7 +1822,7 @@ type Attachment struct {
 
 func (x *Attachment) Reset() {
 	*x = Attachment{}
-	mi := &file_message_v1_message_proto_msgTypes[5]
+	mi := &file_message_v1_message_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1644,7 +1834,7 @@ func (x *Attachment) String() string {
 func (*Attachment) ProtoMessage() {}
 
 func (x *Attachment) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[5]
+	mi := &file_message_v1_message_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1970,7 +2160,7 @@ type CreateAttachmentUploadRequest struct {
 
 func (x *CreateAttachmentUploadRequest) Reset() {
 	*x = CreateAttachmentUploadRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[6]
+	mi := &file_message_v1_message_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1982,7 +2172,7 @@ func (x *CreateAttachmentUploadRequest) String() string {
 func (*CreateAttachmentUploadRequest) ProtoMessage() {}
 
 func (x *CreateAttachmentUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[6]
+	mi := &file_message_v1_message_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2213,7 +2403,7 @@ type CreateAttachmentUploadResponse struct {
 
 func (x *CreateAttachmentUploadResponse) Reset() {
 	*x = CreateAttachmentUploadResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[7]
+	mi := &file_message_v1_message_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2225,7 +2415,7 @@ func (x *CreateAttachmentUploadResponse) String() string {
 func (*CreateAttachmentUploadResponse) ProtoMessage() {}
 
 func (x *CreateAttachmentUploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[7]
+	mi := &file_message_v1_message_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2433,7 +2623,7 @@ type CompleteAttachmentUploadRequest struct {
 
 func (x *CompleteAttachmentUploadRequest) Reset() {
 	*x = CompleteAttachmentUploadRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[8]
+	mi := &file_message_v1_message_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2445,7 +2635,7 @@ func (x *CompleteAttachmentUploadRequest) String() string {
 func (*CompleteAttachmentUploadRequest) ProtoMessage() {}
 
 func (x *CompleteAttachmentUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[8]
+	mi := &file_message_v1_message_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2568,7 +2758,7 @@ type CompleteAttachmentUploadResponse struct {
 
 func (x *CompleteAttachmentUploadResponse) Reset() {
 	*x = CompleteAttachmentUploadResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[9]
+	mi := &file_message_v1_message_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2580,7 +2770,7 @@ func (x *CompleteAttachmentUploadResponse) String() string {
 func (*CompleteAttachmentUploadResponse) ProtoMessage() {}
 
 func (x *CompleteAttachmentUploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[9]
+	mi := &file_message_v1_message_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2641,7 +2831,7 @@ type AbortAttachmentUploadRequest struct {
 
 func (x *AbortAttachmentUploadRequest) Reset() {
 	*x = AbortAttachmentUploadRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[10]
+	mi := &file_message_v1_message_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2653,7 +2843,7 @@ func (x *AbortAttachmentUploadRequest) String() string {
 func (*AbortAttachmentUploadRequest) ProtoMessage() {}
 
 func (x *AbortAttachmentUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[10]
+	mi := &file_message_v1_message_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2774,7 +2964,7 @@ type AbortAttachmentUploadResponse struct {
 
 func (x *AbortAttachmentUploadResponse) Reset() {
 	*x = AbortAttachmentUploadResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[11]
+	mi := &file_message_v1_message_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2786,7 +2976,7 @@ func (x *AbortAttachmentUploadResponse) String() string {
 func (*AbortAttachmentUploadResponse) ProtoMessage() {}
 
 func (x *AbortAttachmentUploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[11]
+	mi := &file_message_v1_message_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2820,7 +3010,7 @@ type AttachmentList struct {
 
 func (x *AttachmentList) Reset() {
 	*x = AttachmentList{}
-	mi := &file_message_v1_message_proto_msgTypes[12]
+	mi := &file_message_v1_message_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2832,7 +3022,7 @@ func (x *AttachmentList) String() string {
 func (*AttachmentList) ProtoMessage() {}
 
 func (x *AttachmentList) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[12]
+	mi := &file_message_v1_message_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2883,6 +3073,7 @@ type CreateMessageRequest struct {
 	xxx_hidden_ReferencedChannelId int64                  `protobuf:"varint,7,opt,name=referenced_channel_id,json=referencedChannelId"`
 	xxx_hidden_Attachments         *[]*Attachment         `protobuf:"bytes,8,rep,name=attachments"`
 	xxx_hidden_IdempotencyKey      *string                `protobuf:"bytes,10,opt,name=idempotency_key,json=idempotencyKey"`
+	xxx_hidden_AllowedMentions     *AllowedMentions       `protobuf:"bytes,11,opt,name=allowed_mentions,json=allowedMentions"`
 	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
 	XXX_presence                   [1]uint32
 	unknownFields                  protoimpl.UnknownFields
@@ -2891,7 +3082,7 @@ type CreateMessageRequest struct {
 
 func (x *CreateMessageRequest) Reset() {
 	*x = CreateMessageRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[13]
+	mi := &file_message_v1_message_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2903,7 +3094,7 @@ func (x *CreateMessageRequest) String() string {
 func (*CreateMessageRequest) ProtoMessage() {}
 
 func (x *CreateMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[13]
+	mi := &file_message_v1_message_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2987,39 +3178,46 @@ func (x *CreateMessageRequest) GetIdempotencyKey() string {
 	return ""
 }
 
+func (x *CreateMessageRequest) GetAllowedMentions() *AllowedMentions {
+	if x != nil {
+		return x.xxx_hidden_AllowedMentions
+	}
+	return nil
+}
+
 func (x *CreateMessageRequest) SetChannelId(v int64) {
 	x.xxx_hidden_ChannelId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 10)
 }
 
 func (x *CreateMessageRequest) SetAuthorId(v int64) {
 	x.xxx_hidden_AuthorId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 10)
 }
 
 func (x *CreateMessageRequest) SetContent(v string) {
 	x.xxx_hidden_Content = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 10)
 }
 
 func (x *CreateMessageRequest) SetType(v MessageType) {
 	x.xxx_hidden_Type = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 10)
 }
 
 func (x *CreateMessageRequest) SetFlags(v int32) {
 	x.xxx_hidden_Flags = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 10)
 }
 
 func (x *CreateMessageRequest) SetReferencedMessageId(v int64) {
 	x.xxx_hidden_ReferencedMessageId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 10)
 }
 
 func (x *CreateMessageRequest) SetReferencedChannelId(v int64) {
 	x.xxx_hidden_ReferencedChannelId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
 }
 
 func (x *CreateMessageRequest) SetAttachments(v []*Attachment) {
@@ -3028,7 +3226,11 @@ func (x *CreateMessageRequest) SetAttachments(v []*Attachment) {
 
 func (x *CreateMessageRequest) SetIdempotencyKey(v string) {
 	x.xxx_hidden_IdempotencyKey = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 10)
+}
+
+func (x *CreateMessageRequest) SetAllowedMentions(v *AllowedMentions) {
+	x.xxx_hidden_AllowedMentions = v
 }
 
 func (x *CreateMessageRequest) HasChannelId() bool {
@@ -3087,6 +3289,13 @@ func (x *CreateMessageRequest) HasIdempotencyKey() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
 }
 
+func (x *CreateMessageRequest) HasAllowedMentions() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_AllowedMentions != nil
+}
+
 func (x *CreateMessageRequest) ClearChannelId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_ChannelId = 0
@@ -3127,6 +3336,10 @@ func (x *CreateMessageRequest) ClearIdempotencyKey() {
 	x.xxx_hidden_IdempotencyKey = nil
 }
 
+func (x *CreateMessageRequest) ClearAllowedMentions() {
+	x.xxx_hidden_AllowedMentions = nil
+}
+
 type CreateMessageRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -3148,6 +3361,8 @@ type CreateMessageRequest_builder struct {
 	Attachments []*Attachment
 	// Optional opaque key identifying one client-side message creation intent.
 	IdempotencyKey *string
+	// Optional mention suppression and allowlist rules for this message.
+	AllowedMentions *AllowedMentions
 }
 
 func (b0 CreateMessageRequest_builder) Build() *CreateMessageRequest {
@@ -3155,38 +3370,39 @@ func (b0 CreateMessageRequest_builder) Build() *CreateMessageRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.ChannelId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 10)
 		x.xxx_hidden_ChannelId = *b.ChannelId
 	}
 	if b.AuthorId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 10)
 		x.xxx_hidden_AuthorId = *b.AuthorId
 	}
 	if b.Content != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 10)
 		x.xxx_hidden_Content = b.Content
 	}
 	if b.Type != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 10)
 		x.xxx_hidden_Type = *b.Type
 	}
 	if b.Flags != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 10)
 		x.xxx_hidden_Flags = *b.Flags
 	}
 	if b.ReferencedMessageId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 10)
 		x.xxx_hidden_ReferencedMessageId = *b.ReferencedMessageId
 	}
 	if b.ReferencedChannelId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
 		x.xxx_hidden_ReferencedChannelId = *b.ReferencedChannelId
 	}
 	x.xxx_hidden_Attachments = &b.Attachments
 	if b.IdempotencyKey != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 10)
 		x.xxx_hidden_IdempotencyKey = b.IdempotencyKey
 	}
+	x.xxx_hidden_AllowedMentions = b.AllowedMentions
 	return m0
 }
 
@@ -3201,7 +3417,7 @@ type CreateMessageResponse struct {
 
 func (x *CreateMessageResponse) Reset() {
 	*x = CreateMessageResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[14]
+	mi := &file_message_v1_message_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3213,7 +3429,7 @@ func (x *CreateMessageResponse) String() string {
 func (*CreateMessageResponse) ProtoMessage() {}
 
 func (x *CreateMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[14]
+	mi := &file_message_v1_message_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3287,21 +3503,22 @@ func (b0 CreateMessageResponse_builder) Build() *CreateMessageResponse {
 
 // UpdateMessageRequest edits present fields of one message.
 type UpdateMessageRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_MessageId   int64                  `protobuf:"varint,1,opt,name=message_id,json=messageId"`
-	xxx_hidden_Content     *string                `protobuf:"bytes,2,opt,name=content"`
-	xxx_hidden_ActorUserId int64                  `protobuf:"varint,3,opt,name=actor_user_id,json=actorUserId"`
-	xxx_hidden_Flags       int32                  `protobuf:"varint,4,opt,name=flags"`
-	xxx_hidden_Attachments *AttachmentList        `protobuf:"bytes,5,opt,name=attachments"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_MessageId       int64                  `protobuf:"varint,1,opt,name=message_id,json=messageId"`
+	xxx_hidden_Content         *string                `protobuf:"bytes,2,opt,name=content"`
+	xxx_hidden_ActorUserId     int64                  `protobuf:"varint,3,opt,name=actor_user_id,json=actorUserId"`
+	xxx_hidden_Flags           int32                  `protobuf:"varint,4,opt,name=flags"`
+	xxx_hidden_Attachments     *AttachmentList        `protobuf:"bytes,5,opt,name=attachments"`
+	xxx_hidden_AllowedMentions *AllowedMentions       `protobuf:"bytes,7,opt,name=allowed_mentions,json=allowedMentions"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *UpdateMessageRequest) Reset() {
 	*x = UpdateMessageRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[15]
+	mi := &file_message_v1_message_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3313,7 +3530,7 @@ func (x *UpdateMessageRequest) String() string {
 func (*UpdateMessageRequest) ProtoMessage() {}
 
 func (x *UpdateMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[15]
+	mi := &file_message_v1_message_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3362,28 +3579,39 @@ func (x *UpdateMessageRequest) GetAttachments() *AttachmentList {
 	return nil
 }
 
+func (x *UpdateMessageRequest) GetAllowedMentions() *AllowedMentions {
+	if x != nil {
+		return x.xxx_hidden_AllowedMentions
+	}
+	return nil
+}
+
 func (x *UpdateMessageRequest) SetMessageId(v int64) {
 	x.xxx_hidden_MessageId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
 }
 
 func (x *UpdateMessageRequest) SetContent(v string) {
 	x.xxx_hidden_Content = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
 }
 
 func (x *UpdateMessageRequest) SetActorUserId(v int64) {
 	x.xxx_hidden_ActorUserId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
 }
 
 func (x *UpdateMessageRequest) SetFlags(v int32) {
 	x.xxx_hidden_Flags = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
 }
 
 func (x *UpdateMessageRequest) SetAttachments(v *AttachmentList) {
 	x.xxx_hidden_Attachments = v
+}
+
+func (x *UpdateMessageRequest) SetAllowedMentions(v *AllowedMentions) {
+	x.xxx_hidden_AllowedMentions = v
 }
 
 func (x *UpdateMessageRequest) HasMessageId() bool {
@@ -3421,6 +3649,13 @@ func (x *UpdateMessageRequest) HasAttachments() bool {
 	return x.xxx_hidden_Attachments != nil
 }
 
+func (x *UpdateMessageRequest) HasAllowedMentions() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_AllowedMentions != nil
+}
+
 func (x *UpdateMessageRequest) ClearMessageId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_MessageId = 0
@@ -3445,6 +3680,10 @@ func (x *UpdateMessageRequest) ClearAttachments() {
 	x.xxx_hidden_Attachments = nil
 }
 
+func (x *UpdateMessageRequest) ClearAllowedMentions() {
+	x.xxx_hidden_AllowedMentions = nil
+}
+
 type UpdateMessageRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -3458,6 +3697,8 @@ type UpdateMessageRequest_builder struct {
 	Flags *int32
 	// If present, replaces the attachment list with this complete list.
 	Attachments *AttachmentList
+	// Optional mention suppression and allowlist rules applied when content changes.
+	AllowedMentions *AllowedMentions
 }
 
 func (b0 UpdateMessageRequest_builder) Build() *UpdateMessageRequest {
@@ -3465,22 +3706,23 @@ func (b0 UpdateMessageRequest_builder) Build() *UpdateMessageRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.MessageId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
 		x.xxx_hidden_MessageId = *b.MessageId
 	}
 	if b.Content != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
 		x.xxx_hidden_Content = b.Content
 	}
 	if b.ActorUserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
 		x.xxx_hidden_ActorUserId = *b.ActorUserId
 	}
 	if b.Flags != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
 		x.xxx_hidden_Flags = *b.Flags
 	}
 	x.xxx_hidden_Attachments = b.Attachments
+	x.xxx_hidden_AllowedMentions = b.AllowedMentions
 	return m0
 }
 
@@ -3495,7 +3737,7 @@ type UpdateMessageResponse struct {
 
 func (x *UpdateMessageResponse) Reset() {
 	*x = UpdateMessageResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[16]
+	mi := &file_message_v1_message_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3507,7 +3749,7 @@ func (x *UpdateMessageResponse) String() string {
 func (*UpdateMessageResponse) ProtoMessage() {}
 
 func (x *UpdateMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[16]
+	mi := &file_message_v1_message_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3592,7 +3834,7 @@ type DeleteMessageRequest struct {
 
 func (x *DeleteMessageRequest) Reset() {
 	*x = DeleteMessageRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[17]
+	mi := &file_message_v1_message_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3604,7 +3846,7 @@ func (x *DeleteMessageRequest) String() string {
 func (*DeleteMessageRequest) ProtoMessage() {}
 
 func (x *DeleteMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[17]
+	mi := &file_message_v1_message_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3699,7 +3941,7 @@ type DeleteMessageResponse struct {
 
 func (x *DeleteMessageResponse) Reset() {
 	*x = DeleteMessageResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[18]
+	mi := &file_message_v1_message_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3711,7 +3953,7 @@ func (x *DeleteMessageResponse) String() string {
 func (*DeleteMessageResponse) ProtoMessage() {}
 
 func (x *DeleteMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[18]
+	mi := &file_message_v1_message_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3776,7 +4018,7 @@ type GetMessageRequest struct {
 
 func (x *GetMessageRequest) Reset() {
 	*x = GetMessageRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[19]
+	mi := &file_message_v1_message_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3788,7 +4030,7 @@ func (x *GetMessageRequest) String() string {
 func (*GetMessageRequest) ProtoMessage() {}
 
 func (x *GetMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[19]
+	mi := &file_message_v1_message_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3882,7 +4124,7 @@ type GetMessageResponse struct {
 
 func (x *GetMessageResponse) Reset() {
 	*x = GetMessageResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[20]
+	mi := &file_message_v1_message_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3894,7 +4136,7 @@ func (x *GetMessageResponse) String() string {
 func (*GetMessageResponse) ProtoMessage() {}
 
 func (x *GetMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[20]
+	mi := &file_message_v1_message_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3980,7 +4222,7 @@ type ListMessagesRequest struct {
 
 func (x *ListMessagesRequest) Reset() {
 	*x = ListMessagesRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[21]
+	mi := &file_message_v1_message_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3992,7 +4234,7 @@ func (x *ListMessagesRequest) String() string {
 func (*ListMessagesRequest) ProtoMessage() {}
 
 func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[21]
+	mi := &file_message_v1_message_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4240,7 +4482,7 @@ func (b0 ListMessagesRequest_builder) Build() *ListMessagesRequest {
 type case_ListMessagesRequest_Cursor protoreflect.FieldNumber
 
 func (x case_ListMessagesRequest_Cursor) String() string {
-	md := file_message_v1_message_proto_msgTypes[21].Descriptor()
+	md := file_message_v1_message_proto_msgTypes[22].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -4286,7 +4528,7 @@ type ListMessagesResponse struct {
 
 func (x *ListMessagesResponse) Reset() {
 	*x = ListMessagesResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[22]
+	mi := &file_message_v1_message_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4298,7 +4540,7 @@ func (x *ListMessagesResponse) String() string {
 func (*ListMessagesResponse) ProtoMessage() {}
 
 func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[22]
+	mi := &file_message_v1_message_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4411,7 +4653,7 @@ type CreateDmChannelRequest struct {
 
 func (x *CreateDmChannelRequest) Reset() {
 	*x = CreateDmChannelRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[23]
+	mi := &file_message_v1_message_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4423,7 +4665,7 @@ func (x *CreateDmChannelRequest) String() string {
 func (*CreateDmChannelRequest) ProtoMessage() {}
 
 func (x *CreateDmChannelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[23]
+	mi := &file_message_v1_message_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4516,7 +4758,7 @@ type CreateDmChannelResponse struct {
 
 func (x *CreateDmChannelResponse) Reset() {
 	*x = CreateDmChannelResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[24]
+	mi := &file_message_v1_message_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4528,7 +4770,7 @@ func (x *CreateDmChannelResponse) String() string {
 func (*CreateDmChannelResponse) ProtoMessage() {}
 
 func (x *CreateDmChannelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[24]
+	mi := &file_message_v1_message_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4589,7 +4831,7 @@ type ListDmChannelsRequest struct {
 
 func (x *ListDmChannelsRequest) Reset() {
 	*x = ListDmChannelsRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[25]
+	mi := &file_message_v1_message_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4601,7 +4843,7 @@ func (x *ListDmChannelsRequest) String() string {
 func (*ListDmChannelsRequest) ProtoMessage() {}
 
 func (x *ListDmChannelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[25]
+	mi := &file_message_v1_message_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4732,7 +4974,7 @@ type ListDmChannelsResponse struct {
 
 func (x *ListDmChannelsResponse) Reset() {
 	*x = ListDmChannelsResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[26]
+	mi := &file_message_v1_message_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4744,7 +4986,7 @@ func (x *ListDmChannelsResponse) String() string {
 func (*ListDmChannelsResponse) ProtoMessage() {}
 
 func (x *ListDmChannelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[26]
+	mi := &file_message_v1_message_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4832,7 +5074,7 @@ type AckMessageRequest struct {
 
 func (x *AckMessageRequest) Reset() {
 	*x = AckMessageRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[27]
+	mi := &file_message_v1_message_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4844,7 +5086,7 @@ func (x *AckMessageRequest) String() string {
 func (*AckMessageRequest) ProtoMessage() {}
 
 func (x *AckMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[27]
+	mi := &file_message_v1_message_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4968,7 +5210,7 @@ type AckMessageResponse struct {
 
 func (x *AckMessageResponse) Reset() {
 	*x = AckMessageResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[28]
+	mi := &file_message_v1_message_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4980,7 +5222,7 @@ func (x *AckMessageResponse) String() string {
 func (*AckMessageResponse) ProtoMessage() {}
 
 func (x *AckMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[28]
+	mi := &file_message_v1_message_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5040,7 +5282,7 @@ type GetUserReadyStateRequest struct {
 
 func (x *GetUserReadyStateRequest) Reset() {
 	*x = GetUserReadyStateRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[29]
+	mi := &file_message_v1_message_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5052,7 +5294,7 @@ func (x *GetUserReadyStateRequest) String() string {
 func (*GetUserReadyStateRequest) ProtoMessage() {}
 
 func (x *GetUserReadyStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[29]
+	mi := &file_message_v1_message_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5134,7 +5376,7 @@ type ChannelReadState struct {
 
 func (x *ChannelReadState) Reset() {
 	*x = ChannelReadState{}
-	mi := &file_message_v1_message_proto_msgTypes[30]
+	mi := &file_message_v1_message_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5146,7 +5388,7 @@ func (x *ChannelReadState) String() string {
 func (*ChannelReadState) ProtoMessage() {}
 
 func (x *ChannelReadState) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[30]
+	mi := &file_message_v1_message_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5301,7 +5543,7 @@ type GetUserReadyStateResponse struct {
 
 func (x *GetUserReadyStateResponse) Reset() {
 	*x = GetUserReadyStateResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[31]
+	mi := &file_message_v1_message_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5313,7 +5555,7 @@ func (x *GetUserReadyStateResponse) String() string {
 func (*GetUserReadyStateResponse) ProtoMessage() {}
 
 func (x *GetUserReadyStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[31]
+	mi := &file_message_v1_message_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5395,7 +5637,7 @@ type GetReadStatesRequest struct {
 
 func (x *GetReadStatesRequest) Reset() {
 	*x = GetReadStatesRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[32]
+	mi := &file_message_v1_message_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5407,7 +5649,7 @@ func (x *GetReadStatesRequest) String() string {
 func (*GetReadStatesRequest) ProtoMessage() {}
 
 func (x *GetReadStatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[32]
+	mi := &file_message_v1_message_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5533,7 +5775,7 @@ type GetReadStatesResponse struct {
 
 func (x *GetReadStatesResponse) Reset() {
 	*x = GetReadStatesResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[33]
+	mi := &file_message_v1_message_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5545,7 +5787,7 @@ func (x *GetReadStatesResponse) String() string {
 func (*GetReadStatesResponse) ProtoMessage() {}
 
 func (x *GetReadStatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[33]
+	mi := &file_message_v1_message_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5614,7 +5856,7 @@ type AddReactionRequest struct {
 
 func (x *AddReactionRequest) Reset() {
 	*x = AddReactionRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[34]
+	mi := &file_message_v1_message_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5626,7 +5868,7 @@ func (x *AddReactionRequest) String() string {
 func (*AddReactionRequest) ProtoMessage() {}
 
 func (x *AddReactionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[34]
+	mi := &file_message_v1_message_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5778,7 +6020,7 @@ type AddReactionResponse struct {
 
 func (x *AddReactionResponse) Reset() {
 	*x = AddReactionResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[35]
+	mi := &file_message_v1_message_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5790,7 +6032,7 @@ func (x *AddReactionResponse) String() string {
 func (*AddReactionResponse) ProtoMessage() {}
 
 func (x *AddReactionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[35]
+	mi := &file_message_v1_message_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5853,7 +6095,7 @@ type RemoveReactionRequest struct {
 
 func (x *RemoveReactionRequest) Reset() {
 	*x = RemoveReactionRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[36]
+	mi := &file_message_v1_message_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5865,7 +6107,7 @@ func (x *RemoveReactionRequest) String() string {
 func (*RemoveReactionRequest) ProtoMessage() {}
 
 func (x *RemoveReactionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[36]
+	mi := &file_message_v1_message_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6046,7 +6288,7 @@ type RemoveReactionResponse struct {
 
 func (x *RemoveReactionResponse) Reset() {
 	*x = RemoveReactionResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[37]
+	mi := &file_message_v1_message_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6058,7 +6300,7 @@ func (x *RemoveReactionResponse) String() string {
 func (*RemoveReactionResponse) ProtoMessage() {}
 
 func (x *RemoveReactionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[37]
+	mi := &file_message_v1_message_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6122,7 +6364,7 @@ type ListReactionUsersRequest struct {
 
 func (x *ListReactionUsersRequest) Reset() {
 	*x = ListReactionUsersRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[38]
+	mi := &file_message_v1_message_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6134,7 +6376,7 @@ func (x *ListReactionUsersRequest) String() string {
 func (*ListReactionUsersRequest) ProtoMessage() {}
 
 func (x *ListReactionUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[38]
+	mi := &file_message_v1_message_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6350,7 +6592,7 @@ type ListReactionUsersResponse struct {
 
 func (x *ListReactionUsersResponse) Reset() {
 	*x = ListReactionUsersResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[39]
+	mi := &file_message_v1_message_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6362,7 +6604,7 @@ func (x *ListReactionUsersResponse) String() string {
 func (*ListReactionUsersResponse) ProtoMessage() {}
 
 func (x *ListReactionUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[39]
+	mi := &file_message_v1_message_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6444,7 +6686,7 @@ type PinMessageRequest struct {
 
 func (x *PinMessageRequest) Reset() {
 	*x = PinMessageRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[40]
+	mi := &file_message_v1_message_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6456,7 +6698,7 @@ func (x *PinMessageRequest) String() string {
 func (*PinMessageRequest) ProtoMessage() {}
 
 func (x *PinMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[40]
+	mi := &file_message_v1_message_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6579,7 +6821,7 @@ type PinMessageResponse struct {
 
 func (x *PinMessageResponse) Reset() {
 	*x = PinMessageResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[41]
+	mi := &file_message_v1_message_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6591,7 +6833,7 @@ func (x *PinMessageResponse) String() string {
 func (*PinMessageResponse) ProtoMessage() {}
 
 func (x *PinMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[41]
+	mi := &file_message_v1_message_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6686,7 +6928,7 @@ type UnpinMessageRequest struct {
 
 func (x *UnpinMessageRequest) Reset() {
 	*x = UnpinMessageRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[42]
+	mi := &file_message_v1_message_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6698,7 +6940,7 @@ func (x *UnpinMessageRequest) String() string {
 func (*UnpinMessageRequest) ProtoMessage() {}
 
 func (x *UnpinMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[42]
+	mi := &file_message_v1_message_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6820,7 +7062,7 @@ type UnpinMessageResponse struct {
 
 func (x *UnpinMessageResponse) Reset() {
 	*x = UnpinMessageResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[43]
+	mi := &file_message_v1_message_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6832,7 +7074,7 @@ func (x *UnpinMessageResponse) String() string {
 func (*UnpinMessageResponse) ProtoMessage() {}
 
 func (x *UnpinMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[43]
+	mi := &file_message_v1_message_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6897,7 +7139,7 @@ type ListPinnedMessagesRequest struct {
 
 func (x *ListPinnedMessagesRequest) Reset() {
 	*x = ListPinnedMessagesRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[44]
+	mi := &file_message_v1_message_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6909,7 +7151,7 @@ func (x *ListPinnedMessagesRequest) String() string {
 func (*ListPinnedMessagesRequest) ProtoMessage() {}
 
 func (x *ListPinnedMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[44]
+	mi := &file_message_v1_message_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7001,7 +7243,7 @@ type ListPinnedMessagesResponse struct {
 
 func (x *ListPinnedMessagesResponse) Reset() {
 	*x = ListPinnedMessagesResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[45]
+	mi := &file_message_v1_message_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7013,7 +7255,7 @@ func (x *ListPinnedMessagesResponse) String() string {
 func (*ListPinnedMessagesResponse) ProtoMessage() {}
 
 func (x *ListPinnedMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[45]
+	mi := &file_message_v1_message_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7079,7 +7321,7 @@ type TriggerTypingRequest struct {
 
 func (x *TriggerTypingRequest) Reset() {
 	*x = TriggerTypingRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[46]
+	mi := &file_message_v1_message_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7091,7 +7333,7 @@ func (x *TriggerTypingRequest) String() string {
 func (*TriggerTypingRequest) ProtoMessage() {}
 
 func (x *TriggerTypingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[46]
+	mi := &file_message_v1_message_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7184,7 +7426,7 @@ type TriggerTypingResponse struct {
 
 func (x *TriggerTypingResponse) Reset() {
 	*x = TriggerTypingResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[47]
+	mi := &file_message_v1_message_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7196,7 +7438,7 @@ func (x *TriggerTypingResponse) String() string {
 func (*TriggerTypingResponse) ProtoMessage() {}
 
 func (x *TriggerTypingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[47]
+	mi := &file_message_v1_message_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7260,7 +7502,7 @@ type ListNotificationSettingsRequest struct {
 
 func (x *ListNotificationSettingsRequest) Reset() {
 	*x = ListNotificationSettingsRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[48]
+	mi := &file_message_v1_message_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7272,7 +7514,7 @@ func (x *ListNotificationSettingsRequest) String() string {
 func (*ListNotificationSettingsRequest) ProtoMessage() {}
 
 func (x *ListNotificationSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[48]
+	mi := &file_message_v1_message_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7334,7 +7576,7 @@ type ListNotificationSettingsResponse struct {
 
 func (x *ListNotificationSettingsResponse) Reset() {
 	*x = ListNotificationSettingsResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[49]
+	mi := &file_message_v1_message_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7346,7 +7588,7 @@ func (x *ListNotificationSettingsResponse) String() string {
 func (*ListNotificationSettingsResponse) ProtoMessage() {}
 
 func (x *ListNotificationSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[49]
+	mi := &file_message_v1_message_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7403,7 +7645,7 @@ type UpdateNotificationSettingRequest struct {
 
 func (x *UpdateNotificationSettingRequest) Reset() {
 	*x = UpdateNotificationSettingRequest{}
-	mi := &file_message_v1_message_proto_msgTypes[50]
+	mi := &file_message_v1_message_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7415,7 +7657,7 @@ func (x *UpdateNotificationSettingRequest) String() string {
 func (*UpdateNotificationSettingRequest) ProtoMessage() {}
 
 func (x *UpdateNotificationSettingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[50]
+	mi := &file_message_v1_message_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7684,7 +7926,7 @@ type UpdateNotificationSettingResponse struct {
 
 func (x *UpdateNotificationSettingResponse) Reset() {
 	*x = UpdateNotificationSettingResponse{}
-	mi := &file_message_v1_message_proto_msgTypes[51]
+	mi := &file_message_v1_message_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7696,7 +7938,7 @@ func (x *UpdateNotificationSettingResponse) String() string {
 func (*UpdateNotificationSettingResponse) ProtoMessage() {}
 
 func (x *UpdateNotificationSettingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_message_v1_message_proto_msgTypes[51]
+	mi := &file_message_v1_message_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7743,6 +7985,2760 @@ func (b0 UpdateNotificationSettingResponse_builder) Build() *UpdateNotificationS
 	return m0
 }
 
+// BulkDeleteMessagesRequest deletes multiple messages in one Guild channel or thread.
+type BulkDeleteMessagesRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ChannelId   int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId"`
+	xxx_hidden_ActorUserId int64                  `protobuf:"varint,2,opt,name=actor_user_id,json=actorUserId"`
+	xxx_hidden_MessageIds  []int64                `protobuf:"varint,3,rep,packed,name=message_ids,json=messageIds"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *BulkDeleteMessagesRequest) Reset() {
+	*x = BulkDeleteMessagesRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BulkDeleteMessagesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BulkDeleteMessagesRequest) ProtoMessage() {}
+
+func (x *BulkDeleteMessagesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *BulkDeleteMessagesRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ChannelId
+	}
+	return 0
+}
+
+func (x *BulkDeleteMessagesRequest) GetActorUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ActorUserId
+	}
+	return 0
+}
+
+func (x *BulkDeleteMessagesRequest) GetMessageIds() []int64 {
+	if x != nil {
+		return x.xxx_hidden_MessageIds
+	}
+	return nil
+}
+
+func (x *BulkDeleteMessagesRequest) SetChannelId(v int64) {
+	x.xxx_hidden_ChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *BulkDeleteMessagesRequest) SetActorUserId(v int64) {
+	x.xxx_hidden_ActorUserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *BulkDeleteMessagesRequest) SetMessageIds(v []int64) {
+	x.xxx_hidden_MessageIds = v
+}
+
+func (x *BulkDeleteMessagesRequest) HasChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *BulkDeleteMessagesRequest) HasActorUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *BulkDeleteMessagesRequest) ClearChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ChannelId = 0
+}
+
+func (x *BulkDeleteMessagesRequest) ClearActorUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ActorUserId = 0
+}
+
+type BulkDeleteMessagesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Channel or thread containing the messages.
+	ChannelId *int64
+	// User performing the bulk deletion; requires MANAGE_MESSAGES.
+	ActorUserId *int64
+	// Between 2 and 100 message IDs to delete.
+	MessageIds []int64
+}
+
+func (b0 BulkDeleteMessagesRequest_builder) Build() *BulkDeleteMessagesRequest {
+	m0 := &BulkDeleteMessagesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_ChannelId = *b.ChannelId
+	}
+	if b.ActorUserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_ActorUserId = *b.ActorUserId
+	}
+	x.xxx_hidden_MessageIds = b.MessageIds
+	return m0
+}
+
+// BulkDeleteMessagesResponse returns the message IDs that were deleted.
+type BulkDeleteMessagesResponse struct {
+	state                        protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_DeletedMessageIds []int64                `protobuf:"varint,1,rep,packed,name=deleted_message_ids,json=deletedMessageIds"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
+}
+
+func (x *BulkDeleteMessagesResponse) Reset() {
+	*x = BulkDeleteMessagesResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BulkDeleteMessagesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BulkDeleteMessagesResponse) ProtoMessage() {}
+
+func (x *BulkDeleteMessagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *BulkDeleteMessagesResponse) GetDeletedMessageIds() []int64 {
+	if x != nil {
+		return x.xxx_hidden_DeletedMessageIds
+	}
+	return nil
+}
+
+func (x *BulkDeleteMessagesResponse) SetDeletedMessageIds(v []int64) {
+	x.xxx_hidden_DeletedMessageIds = v
+}
+
+type BulkDeleteMessagesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// IDs of messages that were soft-deleted by this request.
+	DeletedMessageIds []int64
+}
+
+func (b0 BulkDeleteMessagesResponse_builder) Build() *BulkDeleteMessagesResponse {
+	m0 := &BulkDeleteMessagesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_DeletedMessageIds = b.DeletedMessageIds
+	return m0
+}
+
+// SearchMessagesRequest searches messages across visible Guild channels or one channel.
+type SearchMessagesRequest struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_UserId         int64                  `protobuf:"varint,1,opt,name=user_id,json=userId"`
+	xxx_hidden_GuildId        int64                  `protobuf:"varint,2,opt,name=guild_id,json=guildId"`
+	xxx_hidden_ChannelId      int64                  `protobuf:"varint,3,opt,name=channel_id,json=channelId"`
+	xxx_hidden_Query          *string                `protobuf:"bytes,4,opt,name=query"`
+	xxx_hidden_AuthorId       int64                  `protobuf:"varint,5,opt,name=author_id,json=authorId"`
+	xxx_hidden_HasAttachments bool                   `protobuf:"varint,6,opt,name=has_attachments,json=hasAttachments"`
+	xxx_hidden_Cursor         *string                `protobuf:"bytes,7,opt,name=cursor"`
+	xxx_hidden_Limit          int32                  `protobuf:"varint,8,opt,name=limit"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *SearchMessagesRequest) Reset() {
+	*x = SearchMessagesRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchMessagesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchMessagesRequest) ProtoMessage() {}
+
+func (x *SearchMessagesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SearchMessagesRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *SearchMessagesRequest) GetGuildId() int64 {
+	if x != nil {
+		return x.xxx_hidden_GuildId
+	}
+	return 0
+}
+
+func (x *SearchMessagesRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ChannelId
+	}
+	return 0
+}
+
+func (x *SearchMessagesRequest) GetQuery() string {
+	if x != nil {
+		if x.xxx_hidden_Query != nil {
+			return *x.xxx_hidden_Query
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SearchMessagesRequest) GetAuthorId() int64 {
+	if x != nil {
+		return x.xxx_hidden_AuthorId
+	}
+	return 0
+}
+
+func (x *SearchMessagesRequest) GetHasAttachments() bool {
+	if x != nil {
+		return x.xxx_hidden_HasAttachments
+	}
+	return false
+}
+
+func (x *SearchMessagesRequest) GetCursor() string {
+	if x != nil {
+		if x.xxx_hidden_Cursor != nil {
+			return *x.xxx_hidden_Cursor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SearchMessagesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *SearchMessagesRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
+}
+
+func (x *SearchMessagesRequest) SetGuildId(v int64) {
+	x.xxx_hidden_GuildId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
+}
+
+func (x *SearchMessagesRequest) SetChannelId(v int64) {
+	x.xxx_hidden_ChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+}
+
+func (x *SearchMessagesRequest) SetQuery(v string) {
+	x.xxx_hidden_Query = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+}
+
+func (x *SearchMessagesRequest) SetAuthorId(v int64) {
+	x.xxx_hidden_AuthorId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+}
+
+func (x *SearchMessagesRequest) SetHasAttachments(v bool) {
+	x.xxx_hidden_HasAttachments = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *SearchMessagesRequest) SetCursor(v string) {
+	x.xxx_hidden_Cursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *SearchMessagesRequest) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
+}
+
+func (x *SearchMessagesRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SearchMessagesRequest) HasGuildId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *SearchMessagesRequest) HasChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *SearchMessagesRequest) HasQuery() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *SearchMessagesRequest) HasAuthorId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *SearchMessagesRequest) HasHasAttachments() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *SearchMessagesRequest) HasCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *SearchMessagesRequest) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *SearchMessagesRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_UserId = 0
+}
+
+func (x *SearchMessagesRequest) ClearGuildId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_GuildId = 0
+}
+
+func (x *SearchMessagesRequest) ClearChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_ChannelId = 0
+}
+
+func (x *SearchMessagesRequest) ClearQuery() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Query = nil
+}
+
+func (x *SearchMessagesRequest) ClearAuthorId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_AuthorId = 0
+}
+
+func (x *SearchMessagesRequest) ClearHasAttachments() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_HasAttachments = false
+}
+
+func (x *SearchMessagesRequest) ClearCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Cursor = nil
+}
+
+func (x *SearchMessagesRequest) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_Limit = 0
+}
+
+type SearchMessagesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Authenticated user performing the search.
+	UserId *int64
+	// Optional Guild ID scope. Required when channel_id is unset.
+	GuildId *int64
+	// Optional channel or thread ID scope.
+	ChannelId *int64
+	// Search query string.
+	Query *string
+	// Optional author user ID filter. Zero disables the filter.
+	AuthorId *int64
+	// Optional filter requiring messages with attachments.
+	HasAttachments *bool
+	// Opaque continuation cursor from SearchMessagesResponse.next_cursor.
+	Cursor *string
+	// Maximum results per page. Zero uses the default of 25; maximum is 50.
+	Limit *int32
+}
+
+func (b0 SearchMessagesRequest_builder) Build() *SearchMessagesRequest {
+	m0 := &SearchMessagesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	if b.GuildId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
+		x.xxx_hidden_GuildId = *b.GuildId
+	}
+	if b.ChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		x.xxx_hidden_ChannelId = *b.ChannelId
+	}
+	if b.Query != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		x.xxx_hidden_Query = b.Query
+	}
+	if b.AuthorId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		x.xxx_hidden_AuthorId = *b.AuthorId
+	}
+	if b.HasAttachments != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		x.xxx_hidden_HasAttachments = *b.HasAttachments
+	}
+	if b.Cursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_Cursor = b.Cursor
+	}
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	return m0
+}
+
+// SearchMessagesResponse returns a page of matching messages and their authors.
+type SearchMessagesResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Messages    *[]*Message            `protobuf:"bytes,1,rep,name=messages"`
+	xxx_hidden_Authors     *[]*v11.UserProfile    `protobuf:"bytes,2,rep,name=authors"`
+	xxx_hidden_NextCursor  *string                `protobuf:"bytes,3,opt,name=next_cursor,json=nextCursor"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SearchMessagesResponse) Reset() {
+	*x = SearchMessagesResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchMessagesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchMessagesResponse) ProtoMessage() {}
+
+func (x *SearchMessagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SearchMessagesResponse) GetMessages() []*Message {
+	if x != nil {
+		if x.xxx_hidden_Messages != nil {
+			return *x.xxx_hidden_Messages
+		}
+	}
+	return nil
+}
+
+func (x *SearchMessagesResponse) GetAuthors() []*v11.UserProfile {
+	if x != nil {
+		if x.xxx_hidden_Authors != nil {
+			return *x.xxx_hidden_Authors
+		}
+	}
+	return nil
+}
+
+func (x *SearchMessagesResponse) GetNextCursor() string {
+	if x != nil {
+		if x.xxx_hidden_NextCursor != nil {
+			return *x.xxx_hidden_NextCursor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SearchMessagesResponse) SetMessages(v []*Message) {
+	x.xxx_hidden_Messages = &v
+}
+
+func (x *SearchMessagesResponse) SetAuthors(v []*v11.UserProfile) {
+	x.xxx_hidden_Authors = &v
+}
+
+func (x *SearchMessagesResponse) SetNextCursor(v string) {
+	x.xxx_hidden_NextCursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *SearchMessagesResponse) HasNextCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *SearchMessagesResponse) ClearNextCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_NextCursor = nil
+}
+
+type SearchMessagesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Matching messages ordered newest first.
+	Messages []*Message
+	// Unique author profiles for the returned messages.
+	Authors []*v11.UserProfile
+	// Opaque cursor for the next page, omitted when no more results remain.
+	NextCursor *string
+}
+
+func (b0 SearchMessagesResponse_builder) Build() *SearchMessagesResponse {
+	m0 := &SearchMessagesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Messages = &b.Messages
+	x.xxx_hidden_Authors = &b.Authors
+	if b.NextCursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_NextCursor = b.NextCursor
+	}
+	return m0
+}
+
+// Thread represents a conversation thread attached to a Guild text channel.
+type Thread struct {
+	state                                 protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id                         int64                  `protobuf:"varint,1,opt,name=id"`
+	xxx_hidden_GuildId                    int64                  `protobuf:"varint,2,opt,name=guild_id,json=guildId"`
+	xxx_hidden_ParentChannelId            int64                  `protobuf:"varint,3,opt,name=parent_channel_id,json=parentChannelId"`
+	xxx_hidden_StarterMessageId           int64                  `protobuf:"varint,4,opt,name=starter_message_id,json=starterMessageId"`
+	xxx_hidden_CreatorUserId              int64                  `protobuf:"varint,5,opt,name=creator_user_id,json=creatorUserId"`
+	xxx_hidden_Name                       *string                `protobuf:"bytes,6,opt,name=name"`
+	xxx_hidden_Archived                   bool                   `protobuf:"varint,7,opt,name=archived"`
+	xxx_hidden_Locked                     bool                   `protobuf:"varint,8,opt,name=locked"`
+	xxx_hidden_AutoArchiveDurationMinutes int32                  `protobuf:"varint,9,opt,name=auto_archive_duration_minutes,json=autoArchiveDurationMinutes"`
+	xxx_hidden_MessageCount               int32                  `protobuf:"varint,10,opt,name=message_count,json=messageCount"`
+	xxx_hidden_MemberCount                int32                  `protobuf:"varint,11,opt,name=member_count,json=memberCount"`
+	xxx_hidden_LastMessageId              int64                  `protobuf:"varint,12,opt,name=last_message_id,json=lastMessageId"`
+	xxx_hidden_LastActivityAt             int64                  `protobuf:"varint,13,opt,name=last_activity_at,json=lastActivityAt"`
+	xxx_hidden_CreatedAt                  int64                  `protobuf:"varint,14,opt,name=created_at,json=createdAt"`
+	xxx_hidden_UpdatedAt                  int64                  `protobuf:"varint,15,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_Joined                     bool                   `protobuf:"varint,16,opt,name=joined"`
+	XXX_raceDetectHookData                protoimpl.RaceDetectHookData
+	XXX_presence                          [1]uint32
+	unknownFields                         protoimpl.UnknownFields
+	sizeCache                             protoimpl.SizeCache
+}
+
+func (x *Thread) Reset() {
+	*x = Thread{}
+	mi := &file_message_v1_message_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Thread) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Thread) ProtoMessage() {}
+
+func (x *Thread) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *Thread) GetId() int64 {
+	if x != nil {
+		return x.xxx_hidden_Id
+	}
+	return 0
+}
+
+func (x *Thread) GetGuildId() int64 {
+	if x != nil {
+		return x.xxx_hidden_GuildId
+	}
+	return 0
+}
+
+func (x *Thread) GetParentChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ParentChannelId
+	}
+	return 0
+}
+
+func (x *Thread) GetStarterMessageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_StarterMessageId
+	}
+	return 0
+}
+
+func (x *Thread) GetCreatorUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_CreatorUserId
+	}
+	return 0
+}
+
+func (x *Thread) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *Thread) GetArchived() bool {
+	if x != nil {
+		return x.xxx_hidden_Archived
+	}
+	return false
+}
+
+func (x *Thread) GetLocked() bool {
+	if x != nil {
+		return x.xxx_hidden_Locked
+	}
+	return false
+}
+
+func (x *Thread) GetAutoArchiveDurationMinutes() int32 {
+	if x != nil {
+		return x.xxx_hidden_AutoArchiveDurationMinutes
+	}
+	return 0
+}
+
+func (x *Thread) GetMessageCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_MessageCount
+	}
+	return 0
+}
+
+func (x *Thread) GetMemberCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_MemberCount
+	}
+	return 0
+}
+
+func (x *Thread) GetLastMessageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_LastMessageId
+	}
+	return 0
+}
+
+func (x *Thread) GetLastActivityAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_LastActivityAt
+	}
+	return 0
+}
+
+func (x *Thread) GetCreatedAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_CreatedAt
+	}
+	return 0
+}
+
+func (x *Thread) GetUpdatedAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_UpdatedAt
+	}
+	return 0
+}
+
+func (x *Thread) GetJoined() bool {
+	if x != nil {
+		return x.xxx_hidden_Joined
+	}
+	return false
+}
+
+func (x *Thread) SetId(v int64) {
+	x.xxx_hidden_Id = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 16)
+}
+
+func (x *Thread) SetGuildId(v int64) {
+	x.xxx_hidden_GuildId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 16)
+}
+
+func (x *Thread) SetParentChannelId(v int64) {
+	x.xxx_hidden_ParentChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 16)
+}
+
+func (x *Thread) SetStarterMessageId(v int64) {
+	x.xxx_hidden_StarterMessageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 16)
+}
+
+func (x *Thread) SetCreatorUserId(v int64) {
+	x.xxx_hidden_CreatorUserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 16)
+}
+
+func (x *Thread) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 16)
+}
+
+func (x *Thread) SetArchived(v bool) {
+	x.xxx_hidden_Archived = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 16)
+}
+
+func (x *Thread) SetLocked(v bool) {
+	x.xxx_hidden_Locked = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 16)
+}
+
+func (x *Thread) SetAutoArchiveDurationMinutes(v int32) {
+	x.xxx_hidden_AutoArchiveDurationMinutes = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 16)
+}
+
+func (x *Thread) SetMessageCount(v int32) {
+	x.xxx_hidden_MessageCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 16)
+}
+
+func (x *Thread) SetMemberCount(v int32) {
+	x.xxx_hidden_MemberCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 16)
+}
+
+func (x *Thread) SetLastMessageId(v int64) {
+	x.xxx_hidden_LastMessageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 16)
+}
+
+func (x *Thread) SetLastActivityAt(v int64) {
+	x.xxx_hidden_LastActivityAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 16)
+}
+
+func (x *Thread) SetCreatedAt(v int64) {
+	x.xxx_hidden_CreatedAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 16)
+}
+
+func (x *Thread) SetUpdatedAt(v int64) {
+	x.xxx_hidden_UpdatedAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 16)
+}
+
+func (x *Thread) SetJoined(v bool) {
+	x.xxx_hidden_Joined = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 16)
+}
+
+func (x *Thread) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *Thread) HasGuildId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *Thread) HasParentChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *Thread) HasStarterMessageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *Thread) HasCreatorUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *Thread) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *Thread) HasArchived() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *Thread) HasLocked() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *Thread) HasAutoArchiveDurationMinutes() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *Thread) HasMessageCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *Thread) HasMemberCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *Thread) HasLastMessageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
+func (x *Thread) HasLastActivityAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
+func (x *Thread) HasCreatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 13)
+}
+
+func (x *Thread) HasUpdatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
+}
+
+func (x *Thread) HasJoined() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
+}
+
+func (x *Thread) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = 0
+}
+
+func (x *Thread) ClearGuildId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_GuildId = 0
+}
+
+func (x *Thread) ClearParentChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_ParentChannelId = 0
+}
+
+func (x *Thread) ClearStarterMessageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_StarterMessageId = 0
+}
+
+func (x *Thread) ClearCreatorUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_CreatorUserId = 0
+}
+
+func (x *Thread) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *Thread) ClearArchived() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Archived = false
+}
+
+func (x *Thread) ClearLocked() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_Locked = false
+}
+
+func (x *Thread) ClearAutoArchiveDurationMinutes() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_AutoArchiveDurationMinutes = 0
+}
+
+func (x *Thread) ClearMessageCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_MessageCount = 0
+}
+
+func (x *Thread) ClearMemberCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_MemberCount = 0
+}
+
+func (x *Thread) ClearLastMessageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_LastMessageId = 0
+}
+
+func (x *Thread) ClearLastActivityAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_LastActivityAt = 0
+}
+
+func (x *Thread) ClearCreatedAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 13)
+	x.xxx_hidden_CreatedAt = 0
+}
+
+func (x *Thread) ClearUpdatedAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
+	x.xxx_hidden_UpdatedAt = 0
+}
+
+func (x *Thread) ClearJoined() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 15)
+	x.xxx_hidden_Joined = false
+}
+
+type Thread_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Unique thread ID, also used as channel_id for thread messages.
+	Id *int64
+	// Guild owning the parent channel and thread.
+	GuildId *int64
+	// Parent Guild text channel ID.
+	ParentChannelId *int64
+	// Starter message ID in the parent channel, or zero for standalone threads.
+	StarterMessageId *int64
+	// User who created the thread.
+	CreatorUserId *int64
+	// Display name of the thread.
+	Name *string
+	// Whether the thread is archived and read-only.
+	Archived *bool
+	// Whether only moderators with MANAGE_THREADS may post in the thread.
+	Locked *bool
+	// Inactivity timeout before auto-archiving in minutes.
+	AutoArchiveDurationMinutes *int32
+	// Number of non-starter messages currently in the thread.
+	MessageCount *int32
+	// Number of users who have joined the thread.
+	MemberCount *int32
+	// Newest non-deleted message ID in the thread, or zero when empty.
+	LastMessageId *int64
+	// Timestamp of the latest message activity in Unix milliseconds.
+	LastActivityAt *int64
+	// Creation timestamp in Unix milliseconds.
+	CreatedAt *int64
+	// Last update timestamp in Unix milliseconds.
+	UpdatedAt *int64
+	// True when the requesting user has joined the thread.
+	Joined *bool
+}
+
+func (b0 Thread_builder) Build() *Thread {
+	m0 := &Thread{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 16)
+		x.xxx_hidden_Id = *b.Id
+	}
+	if b.GuildId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 16)
+		x.xxx_hidden_GuildId = *b.GuildId
+	}
+	if b.ParentChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 16)
+		x.xxx_hidden_ParentChannelId = *b.ParentChannelId
+	}
+	if b.StarterMessageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 16)
+		x.xxx_hidden_StarterMessageId = *b.StarterMessageId
+	}
+	if b.CreatorUserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 16)
+		x.xxx_hidden_CreatorUserId = *b.CreatorUserId
+	}
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 16)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.Archived != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 16)
+		x.xxx_hidden_Archived = *b.Archived
+	}
+	if b.Locked != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 16)
+		x.xxx_hidden_Locked = *b.Locked
+	}
+	if b.AutoArchiveDurationMinutes != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 16)
+		x.xxx_hidden_AutoArchiveDurationMinutes = *b.AutoArchiveDurationMinutes
+	}
+	if b.MessageCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 16)
+		x.xxx_hidden_MessageCount = *b.MessageCount
+	}
+	if b.MemberCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 16)
+		x.xxx_hidden_MemberCount = *b.MemberCount
+	}
+	if b.LastMessageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 16)
+		x.xxx_hidden_LastMessageId = *b.LastMessageId
+	}
+	if b.LastActivityAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 16)
+		x.xxx_hidden_LastActivityAt = *b.LastActivityAt
+	}
+	if b.CreatedAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 16)
+		x.xxx_hidden_CreatedAt = *b.CreatedAt
+	}
+	if b.UpdatedAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 16)
+		x.xxx_hidden_UpdatedAt = *b.UpdatedAt
+	}
+	if b.Joined != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 16)
+		x.xxx_hidden_Joined = *b.Joined
+	}
+	return m0
+}
+
+// CreateThreadRequest starts a thread in one Guild text channel.
+type CreateThreadRequest struct {
+	state                                 protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ParentChannelId            int64                  `protobuf:"varint,1,opt,name=parent_channel_id,json=parentChannelId"`
+	xxx_hidden_ActorUserId                int64                  `protobuf:"varint,2,opt,name=actor_user_id,json=actorUserId"`
+	xxx_hidden_StarterMessageId           int64                  `protobuf:"varint,3,opt,name=starter_message_id,json=starterMessageId"`
+	xxx_hidden_Name                       *string                `protobuf:"bytes,4,opt,name=name"`
+	xxx_hidden_AutoArchiveDurationMinutes int32                  `protobuf:"varint,5,opt,name=auto_archive_duration_minutes,json=autoArchiveDurationMinutes"`
+	XXX_raceDetectHookData                protoimpl.RaceDetectHookData
+	XXX_presence                          [1]uint32
+	unknownFields                         protoimpl.UnknownFields
+	sizeCache                             protoimpl.SizeCache
+}
+
+func (x *CreateThreadRequest) Reset() {
+	*x = CreateThreadRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateThreadRequest) ProtoMessage() {}
+
+func (x *CreateThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateThreadRequest) GetParentChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ParentChannelId
+	}
+	return 0
+}
+
+func (x *CreateThreadRequest) GetActorUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ActorUserId
+	}
+	return 0
+}
+
+func (x *CreateThreadRequest) GetStarterMessageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_StarterMessageId
+	}
+	return 0
+}
+
+func (x *CreateThreadRequest) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *CreateThreadRequest) GetAutoArchiveDurationMinutes() int32 {
+	if x != nil {
+		return x.xxx_hidden_AutoArchiveDurationMinutes
+	}
+	return 0
+}
+
+func (x *CreateThreadRequest) SetParentChannelId(v int64) {
+	x.xxx_hidden_ParentChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *CreateThreadRequest) SetActorUserId(v int64) {
+	x.xxx_hidden_ActorUserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *CreateThreadRequest) SetStarterMessageId(v int64) {
+	x.xxx_hidden_StarterMessageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *CreateThreadRequest) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *CreateThreadRequest) SetAutoArchiveDurationMinutes(v int32) {
+	x.xxx_hidden_AutoArchiveDurationMinutes = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *CreateThreadRequest) HasParentChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *CreateThreadRequest) HasActorUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *CreateThreadRequest) HasStarterMessageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *CreateThreadRequest) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *CreateThreadRequest) HasAutoArchiveDurationMinutes() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *CreateThreadRequest) ClearParentChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ParentChannelId = 0
+}
+
+func (x *CreateThreadRequest) ClearActorUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ActorUserId = 0
+}
+
+func (x *CreateThreadRequest) ClearStarterMessageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_StarterMessageId = 0
+}
+
+func (x *CreateThreadRequest) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *CreateThreadRequest) ClearAutoArchiveDurationMinutes() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_AutoArchiveDurationMinutes = 0
+}
+
+type CreateThreadRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Parent Guild text channel ID.
+	ParentChannelId *int64
+	// User creating the thread.
+	ActorUserId *int64
+	// Optional message ID in parent_channel_id to anchor this thread to.
+	StarterMessageId *int64
+	// Thread display name (1-100 runes).
+	Name *string
+	// Optional auto-archive timeout (60, 1440, 4320, or 10080 minutes). Defaults to 1440.
+	AutoArchiveDurationMinutes *int32
+}
+
+func (b0 CreateThreadRequest_builder) Build() *CreateThreadRequest {
+	m0 := &CreateThreadRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ParentChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_ParentChannelId = *b.ParentChannelId
+	}
+	if b.ActorUserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_ActorUserId = *b.ActorUserId
+	}
+	if b.StarterMessageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_StarterMessageId = *b.StarterMessageId
+	}
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.AutoArchiveDurationMinutes != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_AutoArchiveDurationMinutes = *b.AutoArchiveDurationMinutes
+	}
+	return m0
+}
+
+// CreateThreadResponse returns the created thread.
+type CreateThreadResponse struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Thread *Thread                `protobuf:"bytes,1,opt,name=thread"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *CreateThreadResponse) Reset() {
+	*x = CreateThreadResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateThreadResponse) ProtoMessage() {}
+
+func (x *CreateThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateThreadResponse) GetThread() *Thread {
+	if x != nil {
+		return x.xxx_hidden_Thread
+	}
+	return nil
+}
+
+func (x *CreateThreadResponse) SetThread(v *Thread) {
+	x.xxx_hidden_Thread = v
+}
+
+func (x *CreateThreadResponse) HasThread() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Thread != nil
+}
+
+func (x *CreateThreadResponse) ClearThread() {
+	x.xxx_hidden_Thread = nil
+}
+
+type CreateThreadResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Newly created thread.
+	Thread *Thread
+}
+
+func (b0 CreateThreadResponse_builder) Build() *CreateThreadResponse {
+	m0 := &CreateThreadResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Thread = b.Thread
+	return m0
+}
+
+// GetThreadRequest fetches one thread by ID.
+type GetThreadRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ThreadId    int64                  `protobuf:"varint,1,opt,name=thread_id,json=threadId"`
+	xxx_hidden_UserId      int64                  `protobuf:"varint,2,opt,name=user_id,json=userId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetThreadRequest) Reset() {
+	*x = GetThreadRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetThreadRequest) ProtoMessage() {}
+
+func (x *GetThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetThreadRequest) GetThreadId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ThreadId
+	}
+	return 0
+}
+
+func (x *GetThreadRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *GetThreadRequest) SetThreadId(v int64) {
+	x.xxx_hidden_ThreadId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *GetThreadRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *GetThreadRequest) HasThreadId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetThreadRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetThreadRequest) ClearThreadId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ThreadId = 0
+}
+
+func (x *GetThreadRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_UserId = 0
+}
+
+type GetThreadRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Thread ID to fetch.
+	ThreadId *int64
+	// User whose visibility is checked.
+	UserId *int64
+}
+
+func (b0 GetThreadRequest_builder) Build() *GetThreadRequest {
+	m0 := &GetThreadRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ThreadId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_ThreadId = *b.ThreadId
+	}
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	return m0
+}
+
+// GetThreadResponse returns the requested thread.
+type GetThreadResponse struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Thread *Thread                `protobuf:"bytes,1,opt,name=thread"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *GetThreadResponse) Reset() {
+	*x = GetThreadResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetThreadResponse) ProtoMessage() {}
+
+func (x *GetThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetThreadResponse) GetThread() *Thread {
+	if x != nil {
+		return x.xxx_hidden_Thread
+	}
+	return nil
+}
+
+func (x *GetThreadResponse) SetThread(v *Thread) {
+	x.xxx_hidden_Thread = v
+}
+
+func (x *GetThreadResponse) HasThread() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Thread != nil
+}
+
+func (x *GetThreadResponse) ClearThread() {
+	x.xxx_hidden_Thread = nil
+}
+
+type GetThreadResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Requested thread.
+	Thread *Thread
+}
+
+func (b0 GetThreadResponse_builder) Build() *GetThreadResponse {
+	m0 := &GetThreadResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Thread = b.Thread
+	return m0
+}
+
+// ListThreadsRequest pages threads belonging to a parent Guild text channel.
+type ListThreadsRequest struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ParentChannelId int64                  `protobuf:"varint,1,opt,name=parent_channel_id,json=parentChannelId"`
+	xxx_hidden_UserId          int64                  `protobuf:"varint,2,opt,name=user_id,json=userId"`
+	xxx_hidden_Archived        bool                   `protobuf:"varint,3,opt,name=archived"`
+	xxx_hidden_Cursor          *string                `protobuf:"bytes,4,opt,name=cursor"`
+	xxx_hidden_Limit           int32                  `protobuf:"varint,5,opt,name=limit"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *ListThreadsRequest) Reset() {
+	*x = ListThreadsRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListThreadsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListThreadsRequest) ProtoMessage() {}
+
+func (x *ListThreadsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListThreadsRequest) GetParentChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ParentChannelId
+	}
+	return 0
+}
+
+func (x *ListThreadsRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *ListThreadsRequest) GetArchived() bool {
+	if x != nil {
+		return x.xxx_hidden_Archived
+	}
+	return false
+}
+
+func (x *ListThreadsRequest) GetCursor() string {
+	if x != nil {
+		if x.xxx_hidden_Cursor != nil {
+			return *x.xxx_hidden_Cursor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListThreadsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *ListThreadsRequest) SetParentChannelId(v int64) {
+	x.xxx_hidden_ParentChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *ListThreadsRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *ListThreadsRequest) SetArchived(v bool) {
+	x.xxx_hidden_Archived = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *ListThreadsRequest) SetCursor(v string) {
+	x.xxx_hidden_Cursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *ListThreadsRequest) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *ListThreadsRequest) HasParentChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListThreadsRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListThreadsRequest) HasArchived() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *ListThreadsRequest) HasCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *ListThreadsRequest) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *ListThreadsRequest) ClearParentChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ParentChannelId = 0
+}
+
+func (x *ListThreadsRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_UserId = 0
+}
+
+func (x *ListThreadsRequest) ClearArchived() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Archived = false
+}
+
+func (x *ListThreadsRequest) ClearCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Cursor = nil
+}
+
+func (x *ListThreadsRequest) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Limit = 0
+}
+
+type ListThreadsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Parent Guild text channel ID.
+	ParentChannelId *int64
+	// User whose visibility is checked.
+	UserId *int64
+	// False lists active threads; true lists archived threads.
+	Archived *bool
+	// Opaque continuation cursor from ListThreadsResponse.next_cursor.
+	Cursor *string
+	// Maximum results per page. Zero uses the default of 50; maximum is 100.
+	Limit *int32
+}
+
+func (b0 ListThreadsRequest_builder) Build() *ListThreadsRequest {
+	m0 := &ListThreadsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ParentChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_ParentChannelId = *b.ParentChannelId
+	}
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	if b.Archived != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_Archived = *b.Archived
+	}
+	if b.Cursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_Cursor = b.Cursor
+	}
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	return m0
+}
+
+// ListThreadsResponse returns a page of threads.
+type ListThreadsResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Threads     *[]*Thread             `protobuf:"bytes,1,rep,name=threads"`
+	xxx_hidden_NextCursor  *string                `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListThreadsResponse) Reset() {
+	*x = ListThreadsResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListThreadsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListThreadsResponse) ProtoMessage() {}
+
+func (x *ListThreadsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListThreadsResponse) GetThreads() []*Thread {
+	if x != nil {
+		if x.xxx_hidden_Threads != nil {
+			return *x.xxx_hidden_Threads
+		}
+	}
+	return nil
+}
+
+func (x *ListThreadsResponse) GetNextCursor() string {
+	if x != nil {
+		if x.xxx_hidden_NextCursor != nil {
+			return *x.xxx_hidden_NextCursor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListThreadsResponse) SetThreads(v []*Thread) {
+	x.xxx_hidden_Threads = &v
+}
+
+func (x *ListThreadsResponse) SetNextCursor(v string) {
+	x.xxx_hidden_NextCursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ListThreadsResponse) HasNextCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListThreadsResponse) ClearNextCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_NextCursor = nil
+}
+
+type ListThreadsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Matching threads ordered by last_activity_at descending then id descending.
+	Threads []*Thread
+	// Opaque cursor for the next page, omitted when no more threads remain.
+	NextCursor *string
+}
+
+func (b0 ListThreadsResponse_builder) Build() *ListThreadsResponse {
+	m0 := &ListThreadsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Threads = &b.Threads
+	if b.NextCursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_NextCursor = b.NextCursor
+	}
+	return m0
+}
+
+// UpdateThreadRequest partially updates one thread.
+type UpdateThreadRequest struct {
+	state                                 protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ThreadId                   int64                  `protobuf:"varint,1,opt,name=thread_id,json=threadId"`
+	xxx_hidden_ActorUserId                int64                  `protobuf:"varint,2,opt,name=actor_user_id,json=actorUserId"`
+	xxx_hidden_Name                       *string                `protobuf:"bytes,3,opt,name=name"`
+	xxx_hidden_Archived                   bool                   `protobuf:"varint,4,opt,name=archived"`
+	xxx_hidden_Locked                     bool                   `protobuf:"varint,5,opt,name=locked"`
+	xxx_hidden_AutoArchiveDurationMinutes int32                  `protobuf:"varint,6,opt,name=auto_archive_duration_minutes,json=autoArchiveDurationMinutes"`
+	XXX_raceDetectHookData                protoimpl.RaceDetectHookData
+	XXX_presence                          [1]uint32
+	unknownFields                         protoimpl.UnknownFields
+	sizeCache                             protoimpl.SizeCache
+}
+
+func (x *UpdateThreadRequest) Reset() {
+	*x = UpdateThreadRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateThreadRequest) ProtoMessage() {}
+
+func (x *UpdateThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateThreadRequest) GetThreadId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ThreadId
+	}
+	return 0
+}
+
+func (x *UpdateThreadRequest) GetActorUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ActorUserId
+	}
+	return 0
+}
+
+func (x *UpdateThreadRequest) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpdateThreadRequest) GetArchived() bool {
+	if x != nil {
+		return x.xxx_hidden_Archived
+	}
+	return false
+}
+
+func (x *UpdateThreadRequest) GetLocked() bool {
+	if x != nil {
+		return x.xxx_hidden_Locked
+	}
+	return false
+}
+
+func (x *UpdateThreadRequest) GetAutoArchiveDurationMinutes() int32 {
+	if x != nil {
+		return x.xxx_hidden_AutoArchiveDurationMinutes
+	}
+	return 0
+}
+
+func (x *UpdateThreadRequest) SetThreadId(v int64) {
+	x.xxx_hidden_ThreadId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+}
+
+func (x *UpdateThreadRequest) SetActorUserId(v int64) {
+	x.xxx_hidden_ActorUserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+}
+
+func (x *UpdateThreadRequest) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+}
+
+func (x *UpdateThreadRequest) SetArchived(v bool) {
+	x.xxx_hidden_Archived = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *UpdateThreadRequest) SetLocked(v bool) {
+	x.xxx_hidden_Locked = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *UpdateThreadRequest) SetAutoArchiveDurationMinutes(v int32) {
+	x.xxx_hidden_AutoArchiveDurationMinutes = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+}
+
+func (x *UpdateThreadRequest) HasThreadId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UpdateThreadRequest) HasActorUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *UpdateThreadRequest) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *UpdateThreadRequest) HasArchived() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *UpdateThreadRequest) HasLocked() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *UpdateThreadRequest) HasAutoArchiveDurationMinutes() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *UpdateThreadRequest) ClearThreadId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ThreadId = 0
+}
+
+func (x *UpdateThreadRequest) ClearActorUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ActorUserId = 0
+}
+
+func (x *UpdateThreadRequest) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *UpdateThreadRequest) ClearArchived() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Archived = false
+}
+
+func (x *UpdateThreadRequest) ClearLocked() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Locked = false
+}
+
+func (x *UpdateThreadRequest) ClearAutoArchiveDurationMinutes() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_AutoArchiveDurationMinutes = 0
+}
+
+type UpdateThreadRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Thread ID to update.
+	ThreadId *int64
+	// User performing the update.
+	ActorUserId *int64
+	// Optional new display name.
+	Name *string
+	// Optional archived state.
+	Archived *bool
+	// Optional locked state (requires MANAGE_THREADS).
+	Locked *bool
+	// Optional auto-archive duration in minutes.
+	AutoArchiveDurationMinutes *int32
+}
+
+func (b0 UpdateThreadRequest_builder) Build() *UpdateThreadRequest {
+	m0 := &UpdateThreadRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ThreadId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		x.xxx_hidden_ThreadId = *b.ThreadId
+	}
+	if b.ActorUserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		x.xxx_hidden_ActorUserId = *b.ActorUserId
+	}
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.Archived != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		x.xxx_hidden_Archived = *b.Archived
+	}
+	if b.Locked != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_Locked = *b.Locked
+	}
+	if b.AutoArchiveDurationMinutes != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_AutoArchiveDurationMinutes = *b.AutoArchiveDurationMinutes
+	}
+	return m0
+}
+
+// UpdateThreadResponse returns the updated thread.
+type UpdateThreadResponse struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Thread *Thread                `protobuf:"bytes,1,opt,name=thread"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *UpdateThreadResponse) Reset() {
+	*x = UpdateThreadResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateThreadResponse) ProtoMessage() {}
+
+func (x *UpdateThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateThreadResponse) GetThread() *Thread {
+	if x != nil {
+		return x.xxx_hidden_Thread
+	}
+	return nil
+}
+
+func (x *UpdateThreadResponse) SetThread(v *Thread) {
+	x.xxx_hidden_Thread = v
+}
+
+func (x *UpdateThreadResponse) HasThread() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Thread != nil
+}
+
+func (x *UpdateThreadResponse) ClearThread() {
+	x.xxx_hidden_Thread = nil
+}
+
+type UpdateThreadResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Updated thread.
+	Thread *Thread
+}
+
+func (b0 UpdateThreadResponse_builder) Build() *UpdateThreadResponse {
+	m0 := &UpdateThreadResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Thread = b.Thread
+	return m0
+}
+
+// DeleteThreadRequest soft-deletes one thread.
+type DeleteThreadRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ThreadId    int64                  `protobuf:"varint,1,opt,name=thread_id,json=threadId"`
+	xxx_hidden_ActorUserId int64                  `protobuf:"varint,2,opt,name=actor_user_id,json=actorUserId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DeleteThreadRequest) Reset() {
+	*x = DeleteThreadRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteThreadRequest) ProtoMessage() {}
+
+func (x *DeleteThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeleteThreadRequest) GetThreadId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ThreadId
+	}
+	return 0
+}
+
+func (x *DeleteThreadRequest) GetActorUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ActorUserId
+	}
+	return 0
+}
+
+func (x *DeleteThreadRequest) SetThreadId(v int64) {
+	x.xxx_hidden_ThreadId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *DeleteThreadRequest) SetActorUserId(v int64) {
+	x.xxx_hidden_ActorUserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *DeleteThreadRequest) HasThreadId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeleteThreadRequest) HasActorUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *DeleteThreadRequest) ClearThreadId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ThreadId = 0
+}
+
+func (x *DeleteThreadRequest) ClearActorUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ActorUserId = 0
+}
+
+type DeleteThreadRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Thread ID to delete.
+	ThreadId *int64
+	// User performing the deletion.
+	ActorUserId *int64
+}
+
+func (b0 DeleteThreadRequest_builder) Build() *DeleteThreadRequest {
+	m0 := &DeleteThreadRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ThreadId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_ThreadId = *b.ThreadId
+	}
+	if b.ActorUserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_ActorUserId = *b.ActorUserId
+	}
+	return m0
+}
+
+// DeleteThreadResponse confirms thread deletion.
+type DeleteThreadResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Ok          bool                   `protobuf:"varint,1,opt,name=ok"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DeleteThreadResponse) Reset() {
+	*x = DeleteThreadResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteThreadResponse) ProtoMessage() {}
+
+func (x *DeleteThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeleteThreadResponse) GetOk() bool {
+	if x != nil {
+		return x.xxx_hidden_Ok
+	}
+	return false
+}
+
+func (x *DeleteThreadResponse) SetOk(v bool) {
+	x.xxx_hidden_Ok = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *DeleteThreadResponse) HasOk() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeleteThreadResponse) ClearOk() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Ok = false
+}
+
+type DeleteThreadResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// True when the thread was deleted.
+	Ok *bool
+}
+
+func (b0 DeleteThreadResponse_builder) Build() *DeleteThreadResponse {
+	m0 := &DeleteThreadResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Ok != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Ok = *b.Ok
+	}
+	return m0
+}
+
+// JoinThreadRequest adds a user to one thread.
+type JoinThreadRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ThreadId    int64                  `protobuf:"varint,1,opt,name=thread_id,json=threadId"`
+	xxx_hidden_UserId      int64                  `protobuf:"varint,2,opt,name=user_id,json=userId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *JoinThreadRequest) Reset() {
+	*x = JoinThreadRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JoinThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JoinThreadRequest) ProtoMessage() {}
+
+func (x *JoinThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *JoinThreadRequest) GetThreadId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ThreadId
+	}
+	return 0
+}
+
+func (x *JoinThreadRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *JoinThreadRequest) SetThreadId(v int64) {
+	x.xxx_hidden_ThreadId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *JoinThreadRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *JoinThreadRequest) HasThreadId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *JoinThreadRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *JoinThreadRequest) ClearThreadId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ThreadId = 0
+}
+
+func (x *JoinThreadRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_UserId = 0
+}
+
+type JoinThreadRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Thread ID to join.
+	ThreadId *int64
+	// User joining the thread.
+	UserId *int64
+}
+
+func (b0 JoinThreadRequest_builder) Build() *JoinThreadRequest {
+	m0 := &JoinThreadRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ThreadId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_ThreadId = *b.ThreadId
+	}
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	return m0
+}
+
+// JoinThreadResponse confirms thread membership.
+type JoinThreadResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Ok          bool                   `protobuf:"varint,1,opt,name=ok"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *JoinThreadResponse) Reset() {
+	*x = JoinThreadResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JoinThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JoinThreadResponse) ProtoMessage() {}
+
+func (x *JoinThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *JoinThreadResponse) GetOk() bool {
+	if x != nil {
+		return x.xxx_hidden_Ok
+	}
+	return false
+}
+
+func (x *JoinThreadResponse) SetOk(v bool) {
+	x.xxx_hidden_Ok = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *JoinThreadResponse) HasOk() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *JoinThreadResponse) ClearOk() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Ok = false
+}
+
+type JoinThreadResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// True when the user is now a member of the thread.
+	Ok *bool
+}
+
+func (b0 JoinThreadResponse_builder) Build() *JoinThreadResponse {
+	m0 := &JoinThreadResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Ok != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Ok = *b.Ok
+	}
+	return m0
+}
+
+// LeaveThreadRequest removes a user from one thread.
+type LeaveThreadRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ThreadId    int64                  `protobuf:"varint,1,opt,name=thread_id,json=threadId"`
+	xxx_hidden_UserId      int64                  `protobuf:"varint,2,opt,name=user_id,json=userId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *LeaveThreadRequest) Reset() {
+	*x = LeaveThreadRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveThreadRequest) ProtoMessage() {}
+
+func (x *LeaveThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LeaveThreadRequest) GetThreadId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ThreadId
+	}
+	return 0
+}
+
+func (x *LeaveThreadRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *LeaveThreadRequest) SetThreadId(v int64) {
+	x.xxx_hidden_ThreadId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *LeaveThreadRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *LeaveThreadRequest) HasThreadId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *LeaveThreadRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *LeaveThreadRequest) ClearThreadId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ThreadId = 0
+}
+
+func (x *LeaveThreadRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_UserId = 0
+}
+
+type LeaveThreadRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Thread ID to leave.
+	ThreadId *int64
+	// User leaving the thread.
+	UserId *int64
+}
+
+func (b0 LeaveThreadRequest_builder) Build() *LeaveThreadRequest {
+	m0 := &LeaveThreadRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ThreadId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_ThreadId = *b.ThreadId
+	}
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	return m0
+}
+
+// LeaveThreadResponse confirms departure from the thread.
+type LeaveThreadResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Ok          bool                   `protobuf:"varint,1,opt,name=ok"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *LeaveThreadResponse) Reset() {
+	*x = LeaveThreadResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveThreadResponse) ProtoMessage() {}
+
+func (x *LeaveThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LeaveThreadResponse) GetOk() bool {
+	if x != nil {
+		return x.xxx_hidden_Ok
+	}
+	return false
+}
+
+func (x *LeaveThreadResponse) SetOk(v bool) {
+	x.xxx_hidden_Ok = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *LeaveThreadResponse) HasOk() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *LeaveThreadResponse) ClearOk() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Ok = false
+}
+
+type LeaveThreadResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// True when the user is no longer a member of the thread.
+	Ok *bool
+}
+
+func (b0 LeaveThreadResponse_builder) Build() *LeaveThreadResponse {
+	m0 := &LeaveThreadResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Ok != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Ok = *b.Ok
+	}
+	return m0
+}
+
 var File_message_v1_message_proto protoreflect.FileDescriptor
 
 const file_message_v1_message_proto_rawDesc = "" +
@@ -7756,7 +10752,12 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x04 \x01(\x03R\tcreatedAt\x12&\n" +
 	"\x0flast_message_id\x18\x05 \x01(\x03R\rlastMessageId\x12(\n" +
-	"\x10last_activity_at\x18\x06 \x01(\x03R\x0elastActivityAt\"\xab\x05\n" +
+	"\x10last_activity_at\x18\x06 \x01(\x03R\x0elastActivityAt\"\x94\x01\n" +
+	"\x0fAllowedMentions\x122\n" +
+	"\x05parse\x18\x01 \x03(\x0e2\x1c.message.v1.MentionParseTypeR\x05parse\x12\x14\n" +
+	"\x05users\x18\x02 \x03(\x03R\x05users\x12\x14\n" +
+	"\x05roles\x18\x03 \x03(\x03R\x05roles\x12!\n" +
+	"\freplied_user\x18\x04 \x01(\bR\vrepliedUser\"\xdb\x05\n" +
 	"\aMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
 	"\n" +
@@ -7779,7 +10780,8 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\x10mention_role_ids\x18\x10 \x03(\x03R\x0ementionRoleIds\x12)\n" +
 	"\x10mention_everyone\x18\x11 \x01(\bR\x0fmentionEveryone\x129\n" +
 	"\treactions\x18\x12 \x03(\v2\x1b.message.v1.MessageReactionR\treactions\x12\x16\n" +
-	"\x06pinned\x18\x13 \x01(\bR\x06pinnedJ\x04\b\x03\x10\x04R\x06author\"M\n" +
+	"\x06pinned\x18\x13 \x01(\bR\x06pinned\x12.\n" +
+	"\x13mention_channel_ids\x18\x14 \x03(\x03R\x11mentionChannelIdsJ\x04\b\x03\x10\x04R\x06author\"M\n" +
 	"\x0fMessageReaction\x12\x14\n" +
 	"\x05emoji\x18\x01 \x01(\tR\x05emoji\x12\x14\n" +
 	"\x05count\x18\x02 \x01(\x05R\x05count\x12\x0e\n" +
@@ -7846,7 +10848,7 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\tupload_id\x18\x03 \x01(\x03R\buploadId\"\x1f\n" +
 	"\x1dAbortAttachmentUploadResponse\"J\n" +
 	"\x0eAttachmentList\x128\n" +
-	"\vattachments\x18\x01 \x03(\v2\x16.message.v1.AttachmentR\vattachments\"\x80\x03\n" +
+	"\vattachments\x18\x01 \x03(\v2\x16.message.v1.AttachmentR\vattachments\"\xc8\x03\n" +
 	"\x14CreateMessageRequest\x12\x1d\n" +
 	"\n" +
 	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x1b\n" +
@@ -7858,18 +10860,20 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\x15referenced_channel_id\x18\a \x01(\x03R\x13referencedChannelId\x128\n" +
 	"\vattachments\x18\b \x03(\v2\x16.message.v1.AttachmentR\vattachments\x12'\n" +
 	"\x0fidempotency_key\x18\n" +
-	" \x01(\tR\x0eidempotencyKeyJ\x04\b\t\x10\n" +
+	" \x01(\tR\x0eidempotencyKey\x12F\n" +
+	"\x10allowed_mentions\x18\v \x01(\v2\x1b.message.v1.AllowedMentionsR\x0fallowedMentionsJ\x04\b\t\x10\n" +
 	"\"t\n" +
 	"\x15CreateMessageResponse\x12-\n" +
 	"\amessage\x18\x01 \x01(\v2\x13.message.v1.MessageR\amessage\x12,\n" +
-	"\x06author\x18\x02 \x01(\v2\x14.user.v1.UserProfileR\x06author\"\xcd\x01\n" +
+	"\x06author\x18\x02 \x01(\v2\x14.user.v1.UserProfileR\x06author\"\x95\x02\n" +
 	"\x14UpdateMessageRequest\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\x03R\tmessageId\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12\"\n" +
 	"\ractor_user_id\x18\x03 \x01(\x03R\vactorUserId\x12\x14\n" +
 	"\x05flags\x18\x04 \x01(\x05R\x05flags\x12<\n" +
-	"\vattachments\x18\x05 \x01(\v2\x1a.message.v1.AttachmentListR\vattachmentsJ\x04\b\x06\x10\a\"t\n" +
+	"\vattachments\x18\x05 \x01(\v2\x1a.message.v1.AttachmentListR\vattachments\x12F\n" +
+	"\x10allowed_mentions\x18\a \x01(\v2\x1b.message.v1.AllowedMentionsR\x0fallowedMentionsJ\x04\b\x06\x10\a\"t\n" +
 	"\x15UpdateMessageResponse\x12-\n" +
 	"\amessage\x18\x01 \x01(\v2\x13.message.v1.MessageR\amessage\x12,\n" +
 	"\x06author\x18\x02 \x01(\v2\x14.user.v1.UserProfileR\x06author\"Y\n" +
@@ -8024,7 +11028,97 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\x11suppress_everyone\x18\a \x01(\bR\x10suppressEveryone\x12%\n" +
 	"\x0esuppress_roles\x18\b \x01(\bR\rsuppressRoles\"^\n" +
 	"!UpdateNotificationSettingResponse\x129\n" +
-	"\asetting\x18\x01 \x01(\v2\x1f.message.v1.NotificationSettingR\asetting*~\n" +
+	"\asetting\x18\x01 \x01(\v2\x1f.message.v1.NotificationSettingR\asetting\"\x7f\n" +
+	"\x19BulkDeleteMessagesRequest\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\"\n" +
+	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\x12\x1f\n" +
+	"\vmessage_ids\x18\x03 \x03(\x03R\n" +
+	"messageIds\"L\n" +
+	"\x1aBulkDeleteMessagesResponse\x12.\n" +
+	"\x13deleted_message_ids\x18\x01 \x03(\x03R\x11deletedMessageIds\"\xf4\x01\n" +
+	"\x15SearchMessagesRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x19\n" +
+	"\bguild_id\x18\x02 \x01(\x03R\aguildId\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x03 \x01(\x03R\tchannelId\x12\x14\n" +
+	"\x05query\x18\x04 \x01(\tR\x05query\x12\x1b\n" +
+	"\tauthor_id\x18\x05 \x01(\x03R\bauthorId\x12'\n" +
+	"\x0fhas_attachments\x18\x06 \x01(\bR\x0ehasAttachments\x12\x16\n" +
+	"\x06cursor\x18\a \x01(\tR\x06cursor\x12\x14\n" +
+	"\x05limit\x18\b \x01(\x05R\x05limit\"\x9a\x01\n" +
+	"\x16SearchMessagesResponse\x12/\n" +
+	"\bmessages\x18\x01 \x03(\v2\x13.message.v1.MessageR\bmessages\x12.\n" +
+	"\aauthors\x18\x02 \x03(\v2\x14.user.v1.UserProfileR\aauthors\x12\x1f\n" +
+	"\vnext_cursor\x18\x03 \x01(\tR\n" +
+	"nextCursor\"\xb0\x04\n" +
+	"\x06Thread\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
+	"\bguild_id\x18\x02 \x01(\x03R\aguildId\x12*\n" +
+	"\x11parent_channel_id\x18\x03 \x01(\x03R\x0fparentChannelId\x12,\n" +
+	"\x12starter_message_id\x18\x04 \x01(\x03R\x10starterMessageId\x12&\n" +
+	"\x0fcreator_user_id\x18\x05 \x01(\x03R\rcreatorUserId\x12\x12\n" +
+	"\x04name\x18\x06 \x01(\tR\x04name\x12\x1a\n" +
+	"\barchived\x18\a \x01(\bR\barchived\x12\x16\n" +
+	"\x06locked\x18\b \x01(\bR\x06locked\x12A\n" +
+	"\x1dauto_archive_duration_minutes\x18\t \x01(\x05R\x1aautoArchiveDurationMinutes\x12#\n" +
+	"\rmessage_count\x18\n" +
+	" \x01(\x05R\fmessageCount\x12!\n" +
+	"\fmember_count\x18\v \x01(\x05R\vmemberCount\x12&\n" +
+	"\x0flast_message_id\x18\f \x01(\x03R\rlastMessageId\x12(\n" +
+	"\x10last_activity_at\x18\r \x01(\x03R\x0elastActivityAt\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\x0e \x01(\x03R\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\x0f \x01(\x03R\tupdatedAt\x12\x16\n" +
+	"\x06joined\x18\x10 \x01(\bR\x06joined\"\xea\x01\n" +
+	"\x13CreateThreadRequest\x12*\n" +
+	"\x11parent_channel_id\x18\x01 \x01(\x03R\x0fparentChannelId\x12\"\n" +
+	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\x12,\n" +
+	"\x12starter_message_id\x18\x03 \x01(\x03R\x10starterMessageId\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12A\n" +
+	"\x1dauto_archive_duration_minutes\x18\x05 \x01(\x05R\x1aautoArchiveDurationMinutes\"B\n" +
+	"\x14CreateThreadResponse\x12*\n" +
+	"\x06thread\x18\x01 \x01(\v2\x12.message.v1.ThreadR\x06thread\"H\n" +
+	"\x10GetThreadRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\"?\n" +
+	"\x11GetThreadResponse\x12*\n" +
+	"\x06thread\x18\x01 \x01(\v2\x12.message.v1.ThreadR\x06thread\"\xa3\x01\n" +
+	"\x12ListThreadsRequest\x12*\n" +
+	"\x11parent_channel_id\x18\x01 \x01(\x03R\x0fparentChannelId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\x12\x1a\n" +
+	"\barchived\x18\x03 \x01(\bR\barchived\x12\x16\n" +
+	"\x06cursor\x18\x04 \x01(\tR\x06cursor\x12\x14\n" +
+	"\x05limit\x18\x05 \x01(\x05R\x05limit\"d\n" +
+	"\x13ListThreadsResponse\x12,\n" +
+	"\athreads\x18\x01 \x03(\v2\x12.message.v1.ThreadR\athreads\x12\x1f\n" +
+	"\vnext_cursor\x18\x02 \x01(\tR\n" +
+	"nextCursor\"\xe1\x01\n" +
+	"\x13UpdateThreadRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\"\n" +
+	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1a\n" +
+	"\barchived\x18\x04 \x01(\bR\barchived\x12\x16\n" +
+	"\x06locked\x18\x05 \x01(\bR\x06locked\x12A\n" +
+	"\x1dauto_archive_duration_minutes\x18\x06 \x01(\x05R\x1aautoArchiveDurationMinutes\"B\n" +
+	"\x14UpdateThreadResponse\x12*\n" +
+	"\x06thread\x18\x01 \x01(\v2\x12.message.v1.ThreadR\x06thread\"V\n" +
+	"\x13DeleteThreadRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\"\n" +
+	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\"&\n" +
+	"\x14DeleteThreadResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\"I\n" +
+	"\x11JoinThreadRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\"$\n" +
+	"\x12JoinThreadResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\"J\n" +
+	"\x12LeaveThreadRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\"%\n" +
+	"\x13LeaveThreadResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok*~\n" +
 	"\vMessageType\x12\x1c\n" +
 	"\x18MESSAGE_TYPE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14MESSAGE_TYPE_DEFAULT\x10\x01\x12\x16\n" +
@@ -8033,7 +11127,12 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\vMessageFlag\x12\x1c\n" +
 	"\x18MESSAGE_FLAG_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MESSAGE_FLAG_HAS_THREAD\x10 \x12(\n" +
-	"#MESSAGE_FLAG_SUPPRESS_NOTIFICATIONS\x10\x80 *\x88\x01\n" +
+	"#MESSAGE_FLAG_SUPPRESS_NOTIFICATIONS\x10\x80 *\x93\x01\n" +
+	"\x10MentionParseType\x12\"\n" +
+	"\x1eMENTION_PARSE_TYPE_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18MENTION_PARSE_TYPE_USERS\x10\x01\x12\x1c\n" +
+	"\x18MENTION_PARSE_TYPE_ROLES\x10\x02\x12\x1f\n" +
+	"\x1bMENTION_PARSE_TYPE_EVERYONE\x10\x03*\x88\x01\n" +
 	"\x15NotificationScopeType\x12'\n" +
 	"#NOTIFICATION_SCOPE_TYPE_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dNOTIFICATION_SCOPE_TYPE_GUILD\x10\x01\x12#\n" +
@@ -8047,7 +11146,7 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\x12ReadStateScopeType\x12%\n" +
 	"!READ_STATE_SCOPE_TYPE_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bREAD_STATE_SCOPE_TYPE_GUILD\x10\x01\x12!\n" +
-	"\x1dREAD_STATE_SCOPE_TYPE_ALL_DMS\x10\x022\x99\x10\n" +
+	"\x1dREAD_STATE_SCOPE_TYPE_ALL_DMS\x10\x022\x87\x16\n" +
 	"\x0eMessageService\x12T\n" +
 	"\rCreateMessage\x12 .message.v1.CreateMessageRequest\x1a!.message.v1.CreateMessageResponse\x12T\n" +
 	"\rUpdateMessage\x12 .message.v1.UpdateMessageRequest\x1a!.message.v1.UpdateMessageResponse\x12T\n" +
@@ -8073,162 +11172,220 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\x12ListPinnedMessages\x12%.message.v1.ListPinnedMessagesRequest\x1a&.message.v1.ListPinnedMessagesResponse\x12T\n" +
 	"\rTriggerTyping\x12 .message.v1.TriggerTypingRequest\x1a!.message.v1.TriggerTypingResponse\x12u\n" +
 	"\x18ListNotificationSettings\x12+.message.v1.ListNotificationSettingsRequest\x1a,.message.v1.ListNotificationSettingsResponse\x12x\n" +
-	"\x19UpdateNotificationSetting\x12,.message.v1.UpdateNotificationSettingRequest\x1a-.message.v1.UpdateNotificationSettingResponseB\x9b\x01\n" +
+	"\x19UpdateNotificationSetting\x12,.message.v1.UpdateNotificationSettingRequest\x1a-.message.v1.UpdateNotificationSettingResponse\x12c\n" +
+	"\x12BulkDeleteMessages\x12%.message.v1.BulkDeleteMessagesRequest\x1a&.message.v1.BulkDeleteMessagesResponse\x12W\n" +
+	"\x0eSearchMessages\x12!.message.v1.SearchMessagesRequest\x1a\".message.v1.SearchMessagesResponse\x12Q\n" +
+	"\fCreateThread\x12\x1f.message.v1.CreateThreadRequest\x1a .message.v1.CreateThreadResponse\x12H\n" +
+	"\tGetThread\x12\x1c.message.v1.GetThreadRequest\x1a\x1d.message.v1.GetThreadResponse\x12N\n" +
+	"\vListThreads\x12\x1e.message.v1.ListThreadsRequest\x1a\x1f.message.v1.ListThreadsResponse\x12Q\n" +
+	"\fUpdateThread\x12\x1f.message.v1.UpdateThreadRequest\x1a .message.v1.UpdateThreadResponse\x12Q\n" +
+	"\fDeleteThread\x12\x1f.message.v1.DeleteThreadRequest\x1a .message.v1.DeleteThreadResponse\x12K\n" +
+	"\n" +
+	"JoinThread\x12\x1d.message.v1.JoinThreadRequest\x1a\x1e.message.v1.JoinThreadResponse\x12N\n" +
+	"\vLeaveThread\x12\x1e.message.v1.LeaveThreadRequest\x1a\x1f.message.v1.LeaveThreadResponseB\x9b\x01\n" +
 	"\x0ecom.message.v1B\fMessageProtoP\x01Z2github.com/soasurs/cordis/gen/message/v1;messagev1\xa2\x02\x03MXX\xaa\x02\n" +
 	"Message.V1\xca\x02\n" +
 	"Message\\V1\xe2\x02\x16Message\\V1\\GPBMetadata\xea\x02\vMessage::V1b\beditionsp\xe8\a"
 
-var file_message_v1_message_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_message_v1_message_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
+var file_message_v1_message_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_message_v1_message_proto_msgTypes = make([]protoimpl.MessageInfo, 73)
 var file_message_v1_message_proto_goTypes = []any{
 	(MessageType)(0),                          // 0: message.v1.MessageType
 	(MessageFlag)(0),                          // 1: message.v1.MessageFlag
-	(NotificationScopeType)(0),                // 2: message.v1.NotificationScopeType
-	(NotificationLevel)(0),                    // 3: message.v1.NotificationLevel
-	(ReadStateScopeType)(0),                   // 4: message.v1.ReadStateScopeType
-	(*DmChannel)(nil),                         // 5: message.v1.DmChannel
-	(*Message)(nil),                           // 6: message.v1.Message
-	(*MessageReaction)(nil),                   // 7: message.v1.MessageReaction
-	(*PinnedMessage)(nil),                     // 8: message.v1.PinnedMessage
-	(*NotificationSetting)(nil),               // 9: message.v1.NotificationSetting
-	(*Attachment)(nil),                        // 10: message.v1.Attachment
-	(*CreateAttachmentUploadRequest)(nil),     // 11: message.v1.CreateAttachmentUploadRequest
-	(*CreateAttachmentUploadResponse)(nil),    // 12: message.v1.CreateAttachmentUploadResponse
-	(*CompleteAttachmentUploadRequest)(nil),   // 13: message.v1.CompleteAttachmentUploadRequest
-	(*CompleteAttachmentUploadResponse)(nil),  // 14: message.v1.CompleteAttachmentUploadResponse
-	(*AbortAttachmentUploadRequest)(nil),      // 15: message.v1.AbortAttachmentUploadRequest
-	(*AbortAttachmentUploadResponse)(nil),     // 16: message.v1.AbortAttachmentUploadResponse
-	(*AttachmentList)(nil),                    // 17: message.v1.AttachmentList
-	(*CreateMessageRequest)(nil),              // 18: message.v1.CreateMessageRequest
-	(*CreateMessageResponse)(nil),             // 19: message.v1.CreateMessageResponse
-	(*UpdateMessageRequest)(nil),              // 20: message.v1.UpdateMessageRequest
-	(*UpdateMessageResponse)(nil),             // 21: message.v1.UpdateMessageResponse
-	(*DeleteMessageRequest)(nil),              // 22: message.v1.DeleteMessageRequest
-	(*DeleteMessageResponse)(nil),             // 23: message.v1.DeleteMessageResponse
-	(*GetMessageRequest)(nil),                 // 24: message.v1.GetMessageRequest
-	(*GetMessageResponse)(nil),                // 25: message.v1.GetMessageResponse
-	(*ListMessagesRequest)(nil),               // 26: message.v1.ListMessagesRequest
-	(*ListMessagesResponse)(nil),              // 27: message.v1.ListMessagesResponse
-	(*CreateDmChannelRequest)(nil),            // 28: message.v1.CreateDmChannelRequest
-	(*CreateDmChannelResponse)(nil),           // 29: message.v1.CreateDmChannelResponse
-	(*ListDmChannelsRequest)(nil),             // 30: message.v1.ListDmChannelsRequest
-	(*ListDmChannelsResponse)(nil),            // 31: message.v1.ListDmChannelsResponse
-	(*AckMessageRequest)(nil),                 // 32: message.v1.AckMessageRequest
-	(*AckMessageResponse)(nil),                // 33: message.v1.AckMessageResponse
-	(*GetUserReadyStateRequest)(nil),          // 34: message.v1.GetUserReadyStateRequest
-	(*ChannelReadState)(nil),                  // 35: message.v1.ChannelReadState
-	(*GetUserReadyStateResponse)(nil),         // 36: message.v1.GetUserReadyStateResponse
-	(*GetReadStatesRequest)(nil),              // 37: message.v1.GetReadStatesRequest
-	(*GetReadStatesResponse)(nil),             // 38: message.v1.GetReadStatesResponse
-	(*AddReactionRequest)(nil),                // 39: message.v1.AddReactionRequest
-	(*AddReactionResponse)(nil),               // 40: message.v1.AddReactionResponse
-	(*RemoveReactionRequest)(nil),             // 41: message.v1.RemoveReactionRequest
-	(*RemoveReactionResponse)(nil),            // 42: message.v1.RemoveReactionResponse
-	(*ListReactionUsersRequest)(nil),          // 43: message.v1.ListReactionUsersRequest
-	(*ListReactionUsersResponse)(nil),         // 44: message.v1.ListReactionUsersResponse
-	(*PinMessageRequest)(nil),                 // 45: message.v1.PinMessageRequest
-	(*PinMessageResponse)(nil),                // 46: message.v1.PinMessageResponse
-	(*UnpinMessageRequest)(nil),               // 47: message.v1.UnpinMessageRequest
-	(*UnpinMessageResponse)(nil),              // 48: message.v1.UnpinMessageResponse
-	(*ListPinnedMessagesRequest)(nil),         // 49: message.v1.ListPinnedMessagesRequest
-	(*ListPinnedMessagesResponse)(nil),        // 50: message.v1.ListPinnedMessagesResponse
-	(*TriggerTypingRequest)(nil),              // 51: message.v1.TriggerTypingRequest
-	(*TriggerTypingResponse)(nil),             // 52: message.v1.TriggerTypingResponse
-	(*ListNotificationSettingsRequest)(nil),   // 53: message.v1.ListNotificationSettingsRequest
-	(*ListNotificationSettingsResponse)(nil),  // 54: message.v1.ListNotificationSettingsResponse
-	(*UpdateNotificationSettingRequest)(nil),  // 55: message.v1.UpdateNotificationSettingRequest
-	(*UpdateNotificationSettingResponse)(nil), // 56: message.v1.UpdateNotificationSettingResponse
-	nil,                     // 57: message.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
-	(v1.AssetStatus)(0),     // 58: media.v1.AssetStatus
-	(*v11.UserProfile)(nil), // 59: user.v1.UserProfile
+	(MentionParseType)(0),                     // 2: message.v1.MentionParseType
+	(NotificationScopeType)(0),                // 3: message.v1.NotificationScopeType
+	(NotificationLevel)(0),                    // 4: message.v1.NotificationLevel
+	(ReadStateScopeType)(0),                   // 5: message.v1.ReadStateScopeType
+	(*DmChannel)(nil),                         // 6: message.v1.DmChannel
+	(*AllowedMentions)(nil),                   // 7: message.v1.AllowedMentions
+	(*Message)(nil),                           // 8: message.v1.Message
+	(*MessageReaction)(nil),                   // 9: message.v1.MessageReaction
+	(*PinnedMessage)(nil),                     // 10: message.v1.PinnedMessage
+	(*NotificationSetting)(nil),               // 11: message.v1.NotificationSetting
+	(*Attachment)(nil),                        // 12: message.v1.Attachment
+	(*CreateAttachmentUploadRequest)(nil),     // 13: message.v1.CreateAttachmentUploadRequest
+	(*CreateAttachmentUploadResponse)(nil),    // 14: message.v1.CreateAttachmentUploadResponse
+	(*CompleteAttachmentUploadRequest)(nil),   // 15: message.v1.CompleteAttachmentUploadRequest
+	(*CompleteAttachmentUploadResponse)(nil),  // 16: message.v1.CompleteAttachmentUploadResponse
+	(*AbortAttachmentUploadRequest)(nil),      // 17: message.v1.AbortAttachmentUploadRequest
+	(*AbortAttachmentUploadResponse)(nil),     // 18: message.v1.AbortAttachmentUploadResponse
+	(*AttachmentList)(nil),                    // 19: message.v1.AttachmentList
+	(*CreateMessageRequest)(nil),              // 20: message.v1.CreateMessageRequest
+	(*CreateMessageResponse)(nil),             // 21: message.v1.CreateMessageResponse
+	(*UpdateMessageRequest)(nil),              // 22: message.v1.UpdateMessageRequest
+	(*UpdateMessageResponse)(nil),             // 23: message.v1.UpdateMessageResponse
+	(*DeleteMessageRequest)(nil),              // 24: message.v1.DeleteMessageRequest
+	(*DeleteMessageResponse)(nil),             // 25: message.v1.DeleteMessageResponse
+	(*GetMessageRequest)(nil),                 // 26: message.v1.GetMessageRequest
+	(*GetMessageResponse)(nil),                // 27: message.v1.GetMessageResponse
+	(*ListMessagesRequest)(nil),               // 28: message.v1.ListMessagesRequest
+	(*ListMessagesResponse)(nil),              // 29: message.v1.ListMessagesResponse
+	(*CreateDmChannelRequest)(nil),            // 30: message.v1.CreateDmChannelRequest
+	(*CreateDmChannelResponse)(nil),           // 31: message.v1.CreateDmChannelResponse
+	(*ListDmChannelsRequest)(nil),             // 32: message.v1.ListDmChannelsRequest
+	(*ListDmChannelsResponse)(nil),            // 33: message.v1.ListDmChannelsResponse
+	(*AckMessageRequest)(nil),                 // 34: message.v1.AckMessageRequest
+	(*AckMessageResponse)(nil),                // 35: message.v1.AckMessageResponse
+	(*GetUserReadyStateRequest)(nil),          // 36: message.v1.GetUserReadyStateRequest
+	(*ChannelReadState)(nil),                  // 37: message.v1.ChannelReadState
+	(*GetUserReadyStateResponse)(nil),         // 38: message.v1.GetUserReadyStateResponse
+	(*GetReadStatesRequest)(nil),              // 39: message.v1.GetReadStatesRequest
+	(*GetReadStatesResponse)(nil),             // 40: message.v1.GetReadStatesResponse
+	(*AddReactionRequest)(nil),                // 41: message.v1.AddReactionRequest
+	(*AddReactionResponse)(nil),               // 42: message.v1.AddReactionResponse
+	(*RemoveReactionRequest)(nil),             // 43: message.v1.RemoveReactionRequest
+	(*RemoveReactionResponse)(nil),            // 44: message.v1.RemoveReactionResponse
+	(*ListReactionUsersRequest)(nil),          // 45: message.v1.ListReactionUsersRequest
+	(*ListReactionUsersResponse)(nil),         // 46: message.v1.ListReactionUsersResponse
+	(*PinMessageRequest)(nil),                 // 47: message.v1.PinMessageRequest
+	(*PinMessageResponse)(nil),                // 48: message.v1.PinMessageResponse
+	(*UnpinMessageRequest)(nil),               // 49: message.v1.UnpinMessageRequest
+	(*UnpinMessageResponse)(nil),              // 50: message.v1.UnpinMessageResponse
+	(*ListPinnedMessagesRequest)(nil),         // 51: message.v1.ListPinnedMessagesRequest
+	(*ListPinnedMessagesResponse)(nil),        // 52: message.v1.ListPinnedMessagesResponse
+	(*TriggerTypingRequest)(nil),              // 53: message.v1.TriggerTypingRequest
+	(*TriggerTypingResponse)(nil),             // 54: message.v1.TriggerTypingResponse
+	(*ListNotificationSettingsRequest)(nil),   // 55: message.v1.ListNotificationSettingsRequest
+	(*ListNotificationSettingsResponse)(nil),  // 56: message.v1.ListNotificationSettingsResponse
+	(*UpdateNotificationSettingRequest)(nil),  // 57: message.v1.UpdateNotificationSettingRequest
+	(*UpdateNotificationSettingResponse)(nil), // 58: message.v1.UpdateNotificationSettingResponse
+	(*BulkDeleteMessagesRequest)(nil),         // 59: message.v1.BulkDeleteMessagesRequest
+	(*BulkDeleteMessagesResponse)(nil),        // 60: message.v1.BulkDeleteMessagesResponse
+	(*SearchMessagesRequest)(nil),             // 61: message.v1.SearchMessagesRequest
+	(*SearchMessagesResponse)(nil),            // 62: message.v1.SearchMessagesResponse
+	(*Thread)(nil),                            // 63: message.v1.Thread
+	(*CreateThreadRequest)(nil),               // 64: message.v1.CreateThreadRequest
+	(*CreateThreadResponse)(nil),              // 65: message.v1.CreateThreadResponse
+	(*GetThreadRequest)(nil),                  // 66: message.v1.GetThreadRequest
+	(*GetThreadResponse)(nil),                 // 67: message.v1.GetThreadResponse
+	(*ListThreadsRequest)(nil),                // 68: message.v1.ListThreadsRequest
+	(*ListThreadsResponse)(nil),               // 69: message.v1.ListThreadsResponse
+	(*UpdateThreadRequest)(nil),               // 70: message.v1.UpdateThreadRequest
+	(*UpdateThreadResponse)(nil),              // 71: message.v1.UpdateThreadResponse
+	(*DeleteThreadRequest)(nil),               // 72: message.v1.DeleteThreadRequest
+	(*DeleteThreadResponse)(nil),              // 73: message.v1.DeleteThreadResponse
+	(*JoinThreadRequest)(nil),                 // 74: message.v1.JoinThreadRequest
+	(*JoinThreadResponse)(nil),                // 75: message.v1.JoinThreadResponse
+	(*LeaveThreadRequest)(nil),                // 76: message.v1.LeaveThreadRequest
+	(*LeaveThreadResponse)(nil),               // 77: message.v1.LeaveThreadResponse
+	nil,                                       // 78: message.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
+	(v1.AssetStatus)(0),                       // 79: media.v1.AssetStatus
+	(*v11.UserProfile)(nil),                   // 80: user.v1.UserProfile
 }
 var file_message_v1_message_proto_depIdxs = []int32{
-	0,  // 0: message.v1.Message.type:type_name -> message.v1.MessageType
-	10, // 1: message.v1.Message.attachments:type_name -> message.v1.Attachment
-	7,  // 2: message.v1.Message.reactions:type_name -> message.v1.MessageReaction
-	6,  // 3: message.v1.PinnedMessage.message:type_name -> message.v1.Message
-	2,  // 4: message.v1.NotificationSetting.scope_type:type_name -> message.v1.NotificationScopeType
-	3,  // 5: message.v1.NotificationSetting.notification_level:type_name -> message.v1.NotificationLevel
-	57, // 6: message.v1.CreateAttachmentUploadResponse.request_headers:type_name -> message.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
-	58, // 7: message.v1.CreateAttachmentUploadResponse.status:type_name -> media.v1.AssetStatus
-	10, // 8: message.v1.CompleteAttachmentUploadResponse.attachment:type_name -> message.v1.Attachment
-	10, // 9: message.v1.AttachmentList.attachments:type_name -> message.v1.Attachment
-	0,  // 10: message.v1.CreateMessageRequest.type:type_name -> message.v1.MessageType
-	10, // 11: message.v1.CreateMessageRequest.attachments:type_name -> message.v1.Attachment
-	6,  // 12: message.v1.CreateMessageResponse.message:type_name -> message.v1.Message
-	59, // 13: message.v1.CreateMessageResponse.author:type_name -> user.v1.UserProfile
-	17, // 14: message.v1.UpdateMessageRequest.attachments:type_name -> message.v1.AttachmentList
-	6,  // 15: message.v1.UpdateMessageResponse.message:type_name -> message.v1.Message
-	59, // 16: message.v1.UpdateMessageResponse.author:type_name -> user.v1.UserProfile
-	6,  // 17: message.v1.GetMessageResponse.message:type_name -> message.v1.Message
-	59, // 18: message.v1.GetMessageResponse.author:type_name -> user.v1.UserProfile
-	6,  // 19: message.v1.ListMessagesResponse.messages:type_name -> message.v1.Message
-	5,  // 20: message.v1.CreateDmChannelResponse.channel:type_name -> message.v1.DmChannel
-	5,  // 21: message.v1.ListDmChannelsResponse.channels:type_name -> message.v1.DmChannel
-	35, // 22: message.v1.AckMessageResponse.read_state:type_name -> message.v1.ChannelReadState
-	5,  // 23: message.v1.GetUserReadyStateResponse.dm_channels:type_name -> message.v1.DmChannel
-	35, // 24: message.v1.GetUserReadyStateResponse.read_states:type_name -> message.v1.ChannelReadState
-	9,  // 25: message.v1.GetUserReadyStateResponse.notification_settings:type_name -> message.v1.NotificationSetting
-	4,  // 26: message.v1.GetReadStatesRequest.scope:type_name -> message.v1.ReadStateScopeType
-	5,  // 27: message.v1.GetReadStatesResponse.dm_channels:type_name -> message.v1.DmChannel
-	35, // 28: message.v1.GetReadStatesResponse.read_states:type_name -> message.v1.ChannelReadState
-	7,  // 29: message.v1.AddReactionResponse.reaction:type_name -> message.v1.MessageReaction
-	7,  // 30: message.v1.RemoveReactionResponse.reaction:type_name -> message.v1.MessageReaction
-	8,  // 31: message.v1.ListPinnedMessagesResponse.items:type_name -> message.v1.PinnedMessage
-	59, // 32: message.v1.ListPinnedMessagesResponse.authors:type_name -> user.v1.UserProfile
-	9,  // 33: message.v1.ListNotificationSettingsResponse.settings:type_name -> message.v1.NotificationSetting
-	2,  // 34: message.v1.UpdateNotificationSettingRequest.scope_type:type_name -> message.v1.NotificationScopeType
-	3,  // 35: message.v1.UpdateNotificationSettingRequest.notification_level:type_name -> message.v1.NotificationLevel
-	9,  // 36: message.v1.UpdateNotificationSettingResponse.setting:type_name -> message.v1.NotificationSetting
-	18, // 37: message.v1.MessageService.CreateMessage:input_type -> message.v1.CreateMessageRequest
-	20, // 38: message.v1.MessageService.UpdateMessage:input_type -> message.v1.UpdateMessageRequest
-	22, // 39: message.v1.MessageService.DeleteMessage:input_type -> message.v1.DeleteMessageRequest
-	24, // 40: message.v1.MessageService.GetMessage:input_type -> message.v1.GetMessageRequest
-	26, // 41: message.v1.MessageService.ListMessages:input_type -> message.v1.ListMessagesRequest
-	11, // 42: message.v1.MessageService.CreateAttachmentUpload:input_type -> message.v1.CreateAttachmentUploadRequest
-	13, // 43: message.v1.MessageService.CompleteAttachmentUpload:input_type -> message.v1.CompleteAttachmentUploadRequest
-	15, // 44: message.v1.MessageService.AbortAttachmentUpload:input_type -> message.v1.AbortAttachmentUploadRequest
-	28, // 45: message.v1.MessageService.CreateDmChannel:input_type -> message.v1.CreateDmChannelRequest
-	30, // 46: message.v1.MessageService.ListDmChannels:input_type -> message.v1.ListDmChannelsRequest
-	32, // 47: message.v1.MessageService.AckMessage:input_type -> message.v1.AckMessageRequest
-	34, // 48: message.v1.MessageService.GetUserReadyState:input_type -> message.v1.GetUserReadyStateRequest
-	37, // 49: message.v1.MessageService.GetReadStates:input_type -> message.v1.GetReadStatesRequest
-	39, // 50: message.v1.MessageService.AddReaction:input_type -> message.v1.AddReactionRequest
-	41, // 51: message.v1.MessageService.RemoveReaction:input_type -> message.v1.RemoveReactionRequest
-	43, // 52: message.v1.MessageService.ListReactionUsers:input_type -> message.v1.ListReactionUsersRequest
-	45, // 53: message.v1.MessageService.PinMessage:input_type -> message.v1.PinMessageRequest
-	47, // 54: message.v1.MessageService.UnpinMessage:input_type -> message.v1.UnpinMessageRequest
-	49, // 55: message.v1.MessageService.ListPinnedMessages:input_type -> message.v1.ListPinnedMessagesRequest
-	51, // 56: message.v1.MessageService.TriggerTyping:input_type -> message.v1.TriggerTypingRequest
-	53, // 57: message.v1.MessageService.ListNotificationSettings:input_type -> message.v1.ListNotificationSettingsRequest
-	55, // 58: message.v1.MessageService.UpdateNotificationSetting:input_type -> message.v1.UpdateNotificationSettingRequest
-	19, // 59: message.v1.MessageService.CreateMessage:output_type -> message.v1.CreateMessageResponse
-	21, // 60: message.v1.MessageService.UpdateMessage:output_type -> message.v1.UpdateMessageResponse
-	23, // 61: message.v1.MessageService.DeleteMessage:output_type -> message.v1.DeleteMessageResponse
-	25, // 62: message.v1.MessageService.GetMessage:output_type -> message.v1.GetMessageResponse
-	27, // 63: message.v1.MessageService.ListMessages:output_type -> message.v1.ListMessagesResponse
-	12, // 64: message.v1.MessageService.CreateAttachmentUpload:output_type -> message.v1.CreateAttachmentUploadResponse
-	14, // 65: message.v1.MessageService.CompleteAttachmentUpload:output_type -> message.v1.CompleteAttachmentUploadResponse
-	16, // 66: message.v1.MessageService.AbortAttachmentUpload:output_type -> message.v1.AbortAttachmentUploadResponse
-	29, // 67: message.v1.MessageService.CreateDmChannel:output_type -> message.v1.CreateDmChannelResponse
-	31, // 68: message.v1.MessageService.ListDmChannels:output_type -> message.v1.ListDmChannelsResponse
-	33, // 69: message.v1.MessageService.AckMessage:output_type -> message.v1.AckMessageResponse
-	36, // 70: message.v1.MessageService.GetUserReadyState:output_type -> message.v1.GetUserReadyStateResponse
-	38, // 71: message.v1.MessageService.GetReadStates:output_type -> message.v1.GetReadStatesResponse
-	40, // 72: message.v1.MessageService.AddReaction:output_type -> message.v1.AddReactionResponse
-	42, // 73: message.v1.MessageService.RemoveReaction:output_type -> message.v1.RemoveReactionResponse
-	44, // 74: message.v1.MessageService.ListReactionUsers:output_type -> message.v1.ListReactionUsersResponse
-	46, // 75: message.v1.MessageService.PinMessage:output_type -> message.v1.PinMessageResponse
-	48, // 76: message.v1.MessageService.UnpinMessage:output_type -> message.v1.UnpinMessageResponse
-	50, // 77: message.v1.MessageService.ListPinnedMessages:output_type -> message.v1.ListPinnedMessagesResponse
-	52, // 78: message.v1.MessageService.TriggerTyping:output_type -> message.v1.TriggerTypingResponse
-	54, // 79: message.v1.MessageService.ListNotificationSettings:output_type -> message.v1.ListNotificationSettingsResponse
-	56, // 80: message.v1.MessageService.UpdateNotificationSetting:output_type -> message.v1.UpdateNotificationSettingResponse
-	59, // [59:81] is the sub-list for method output_type
-	37, // [37:59] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	2,  // 0: message.v1.AllowedMentions.parse:type_name -> message.v1.MentionParseType
+	0,  // 1: message.v1.Message.type:type_name -> message.v1.MessageType
+	12, // 2: message.v1.Message.attachments:type_name -> message.v1.Attachment
+	9,  // 3: message.v1.Message.reactions:type_name -> message.v1.MessageReaction
+	8,  // 4: message.v1.PinnedMessage.message:type_name -> message.v1.Message
+	3,  // 5: message.v1.NotificationSetting.scope_type:type_name -> message.v1.NotificationScopeType
+	4,  // 6: message.v1.NotificationSetting.notification_level:type_name -> message.v1.NotificationLevel
+	78, // 7: message.v1.CreateAttachmentUploadResponse.request_headers:type_name -> message.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
+	79, // 8: message.v1.CreateAttachmentUploadResponse.status:type_name -> media.v1.AssetStatus
+	12, // 9: message.v1.CompleteAttachmentUploadResponse.attachment:type_name -> message.v1.Attachment
+	12, // 10: message.v1.AttachmentList.attachments:type_name -> message.v1.Attachment
+	0,  // 11: message.v1.CreateMessageRequest.type:type_name -> message.v1.MessageType
+	12, // 12: message.v1.CreateMessageRequest.attachments:type_name -> message.v1.Attachment
+	7,  // 13: message.v1.CreateMessageRequest.allowed_mentions:type_name -> message.v1.AllowedMentions
+	8,  // 14: message.v1.CreateMessageResponse.message:type_name -> message.v1.Message
+	80, // 15: message.v1.CreateMessageResponse.author:type_name -> user.v1.UserProfile
+	19, // 16: message.v1.UpdateMessageRequest.attachments:type_name -> message.v1.AttachmentList
+	7,  // 17: message.v1.UpdateMessageRequest.allowed_mentions:type_name -> message.v1.AllowedMentions
+	8,  // 18: message.v1.UpdateMessageResponse.message:type_name -> message.v1.Message
+	80, // 19: message.v1.UpdateMessageResponse.author:type_name -> user.v1.UserProfile
+	8,  // 20: message.v1.GetMessageResponse.message:type_name -> message.v1.Message
+	80, // 21: message.v1.GetMessageResponse.author:type_name -> user.v1.UserProfile
+	8,  // 22: message.v1.ListMessagesResponse.messages:type_name -> message.v1.Message
+	6,  // 23: message.v1.CreateDmChannelResponse.channel:type_name -> message.v1.DmChannel
+	6,  // 24: message.v1.ListDmChannelsResponse.channels:type_name -> message.v1.DmChannel
+	37, // 25: message.v1.AckMessageResponse.read_state:type_name -> message.v1.ChannelReadState
+	6,  // 26: message.v1.GetUserReadyStateResponse.dm_channels:type_name -> message.v1.DmChannel
+	37, // 27: message.v1.GetUserReadyStateResponse.read_states:type_name -> message.v1.ChannelReadState
+	11, // 28: message.v1.GetUserReadyStateResponse.notification_settings:type_name -> message.v1.NotificationSetting
+	5,  // 29: message.v1.GetReadStatesRequest.scope:type_name -> message.v1.ReadStateScopeType
+	6,  // 30: message.v1.GetReadStatesResponse.dm_channels:type_name -> message.v1.DmChannel
+	37, // 31: message.v1.GetReadStatesResponse.read_states:type_name -> message.v1.ChannelReadState
+	9,  // 32: message.v1.AddReactionResponse.reaction:type_name -> message.v1.MessageReaction
+	9,  // 33: message.v1.RemoveReactionResponse.reaction:type_name -> message.v1.MessageReaction
+	10, // 34: message.v1.ListPinnedMessagesResponse.items:type_name -> message.v1.PinnedMessage
+	80, // 35: message.v1.ListPinnedMessagesResponse.authors:type_name -> user.v1.UserProfile
+	11, // 36: message.v1.ListNotificationSettingsResponse.settings:type_name -> message.v1.NotificationSetting
+	3,  // 37: message.v1.UpdateNotificationSettingRequest.scope_type:type_name -> message.v1.NotificationScopeType
+	4,  // 38: message.v1.UpdateNotificationSettingRequest.notification_level:type_name -> message.v1.NotificationLevel
+	11, // 39: message.v1.UpdateNotificationSettingResponse.setting:type_name -> message.v1.NotificationSetting
+	8,  // 40: message.v1.SearchMessagesResponse.messages:type_name -> message.v1.Message
+	80, // 41: message.v1.SearchMessagesResponse.authors:type_name -> user.v1.UserProfile
+	63, // 42: message.v1.CreateThreadResponse.thread:type_name -> message.v1.Thread
+	63, // 43: message.v1.GetThreadResponse.thread:type_name -> message.v1.Thread
+	63, // 44: message.v1.ListThreadsResponse.threads:type_name -> message.v1.Thread
+	63, // 45: message.v1.UpdateThreadResponse.thread:type_name -> message.v1.Thread
+	20, // 46: message.v1.MessageService.CreateMessage:input_type -> message.v1.CreateMessageRequest
+	22, // 47: message.v1.MessageService.UpdateMessage:input_type -> message.v1.UpdateMessageRequest
+	24, // 48: message.v1.MessageService.DeleteMessage:input_type -> message.v1.DeleteMessageRequest
+	26, // 49: message.v1.MessageService.GetMessage:input_type -> message.v1.GetMessageRequest
+	28, // 50: message.v1.MessageService.ListMessages:input_type -> message.v1.ListMessagesRequest
+	13, // 51: message.v1.MessageService.CreateAttachmentUpload:input_type -> message.v1.CreateAttachmentUploadRequest
+	15, // 52: message.v1.MessageService.CompleteAttachmentUpload:input_type -> message.v1.CompleteAttachmentUploadRequest
+	17, // 53: message.v1.MessageService.AbortAttachmentUpload:input_type -> message.v1.AbortAttachmentUploadRequest
+	30, // 54: message.v1.MessageService.CreateDmChannel:input_type -> message.v1.CreateDmChannelRequest
+	32, // 55: message.v1.MessageService.ListDmChannels:input_type -> message.v1.ListDmChannelsRequest
+	34, // 56: message.v1.MessageService.AckMessage:input_type -> message.v1.AckMessageRequest
+	36, // 57: message.v1.MessageService.GetUserReadyState:input_type -> message.v1.GetUserReadyStateRequest
+	39, // 58: message.v1.MessageService.GetReadStates:input_type -> message.v1.GetReadStatesRequest
+	41, // 59: message.v1.MessageService.AddReaction:input_type -> message.v1.AddReactionRequest
+	43, // 60: message.v1.MessageService.RemoveReaction:input_type -> message.v1.RemoveReactionRequest
+	45, // 61: message.v1.MessageService.ListReactionUsers:input_type -> message.v1.ListReactionUsersRequest
+	47, // 62: message.v1.MessageService.PinMessage:input_type -> message.v1.PinMessageRequest
+	49, // 63: message.v1.MessageService.UnpinMessage:input_type -> message.v1.UnpinMessageRequest
+	51, // 64: message.v1.MessageService.ListPinnedMessages:input_type -> message.v1.ListPinnedMessagesRequest
+	53, // 65: message.v1.MessageService.TriggerTyping:input_type -> message.v1.TriggerTypingRequest
+	55, // 66: message.v1.MessageService.ListNotificationSettings:input_type -> message.v1.ListNotificationSettingsRequest
+	57, // 67: message.v1.MessageService.UpdateNotificationSetting:input_type -> message.v1.UpdateNotificationSettingRequest
+	59, // 68: message.v1.MessageService.BulkDeleteMessages:input_type -> message.v1.BulkDeleteMessagesRequest
+	61, // 69: message.v1.MessageService.SearchMessages:input_type -> message.v1.SearchMessagesRequest
+	64, // 70: message.v1.MessageService.CreateThread:input_type -> message.v1.CreateThreadRequest
+	66, // 71: message.v1.MessageService.GetThread:input_type -> message.v1.GetThreadRequest
+	68, // 72: message.v1.MessageService.ListThreads:input_type -> message.v1.ListThreadsRequest
+	70, // 73: message.v1.MessageService.UpdateThread:input_type -> message.v1.UpdateThreadRequest
+	72, // 74: message.v1.MessageService.DeleteThread:input_type -> message.v1.DeleteThreadRequest
+	74, // 75: message.v1.MessageService.JoinThread:input_type -> message.v1.JoinThreadRequest
+	76, // 76: message.v1.MessageService.LeaveThread:input_type -> message.v1.LeaveThreadRequest
+	21, // 77: message.v1.MessageService.CreateMessage:output_type -> message.v1.CreateMessageResponse
+	23, // 78: message.v1.MessageService.UpdateMessage:output_type -> message.v1.UpdateMessageResponse
+	25, // 79: message.v1.MessageService.DeleteMessage:output_type -> message.v1.DeleteMessageResponse
+	27, // 80: message.v1.MessageService.GetMessage:output_type -> message.v1.GetMessageResponse
+	29, // 81: message.v1.MessageService.ListMessages:output_type -> message.v1.ListMessagesResponse
+	14, // 82: message.v1.MessageService.CreateAttachmentUpload:output_type -> message.v1.CreateAttachmentUploadResponse
+	16, // 83: message.v1.MessageService.CompleteAttachmentUpload:output_type -> message.v1.CompleteAttachmentUploadResponse
+	18, // 84: message.v1.MessageService.AbortAttachmentUpload:output_type -> message.v1.AbortAttachmentUploadResponse
+	31, // 85: message.v1.MessageService.CreateDmChannel:output_type -> message.v1.CreateDmChannelResponse
+	33, // 86: message.v1.MessageService.ListDmChannels:output_type -> message.v1.ListDmChannelsResponse
+	35, // 87: message.v1.MessageService.AckMessage:output_type -> message.v1.AckMessageResponse
+	38, // 88: message.v1.MessageService.GetUserReadyState:output_type -> message.v1.GetUserReadyStateResponse
+	40, // 89: message.v1.MessageService.GetReadStates:output_type -> message.v1.GetReadStatesResponse
+	42, // 90: message.v1.MessageService.AddReaction:output_type -> message.v1.AddReactionResponse
+	44, // 91: message.v1.MessageService.RemoveReaction:output_type -> message.v1.RemoveReactionResponse
+	46, // 92: message.v1.MessageService.ListReactionUsers:output_type -> message.v1.ListReactionUsersResponse
+	48, // 93: message.v1.MessageService.PinMessage:output_type -> message.v1.PinMessageResponse
+	50, // 94: message.v1.MessageService.UnpinMessage:output_type -> message.v1.UnpinMessageResponse
+	52, // 95: message.v1.MessageService.ListPinnedMessages:output_type -> message.v1.ListPinnedMessagesResponse
+	54, // 96: message.v1.MessageService.TriggerTyping:output_type -> message.v1.TriggerTypingResponse
+	56, // 97: message.v1.MessageService.ListNotificationSettings:output_type -> message.v1.ListNotificationSettingsResponse
+	58, // 98: message.v1.MessageService.UpdateNotificationSetting:output_type -> message.v1.UpdateNotificationSettingResponse
+	60, // 99: message.v1.MessageService.BulkDeleteMessages:output_type -> message.v1.BulkDeleteMessagesResponse
+	62, // 100: message.v1.MessageService.SearchMessages:output_type -> message.v1.SearchMessagesResponse
+	65, // 101: message.v1.MessageService.CreateThread:output_type -> message.v1.CreateThreadResponse
+	67, // 102: message.v1.MessageService.GetThread:output_type -> message.v1.GetThreadResponse
+	69, // 103: message.v1.MessageService.ListThreads:output_type -> message.v1.ListThreadsResponse
+	71, // 104: message.v1.MessageService.UpdateThread:output_type -> message.v1.UpdateThreadResponse
+	73, // 105: message.v1.MessageService.DeleteThread:output_type -> message.v1.DeleteThreadResponse
+	75, // 106: message.v1.MessageService.JoinThread:output_type -> message.v1.JoinThreadResponse
+	77, // 107: message.v1.MessageService.LeaveThread:output_type -> message.v1.LeaveThreadResponse
+	77, // [77:108] is the sub-list for method output_type
+	46, // [46:77] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_message_v1_message_proto_init() }
@@ -8236,7 +11393,7 @@ func file_message_v1_message_proto_init() {
 	if File_message_v1_message_proto != nil {
 		return
 	}
-	file_message_v1_message_proto_msgTypes[21].OneofWrappers = []any{
+	file_message_v1_message_proto_msgTypes[22].OneofWrappers = []any{
 		(*listMessagesRequest_Before)(nil),
 		(*listMessagesRequest_After)(nil),
 		(*listMessagesRequest_Around)(nil),
@@ -8246,8 +11403,8 @@ func file_message_v1_message_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_message_v1_message_proto_rawDesc), len(file_message_v1_message_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   53,
+			NumEnums:      6,
+			NumMessages:   73,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

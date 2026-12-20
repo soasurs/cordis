@@ -51,24 +51,36 @@ const (
 	GuildPermission_GUILD_PERMISSION_CREATE_INVITE GuildPermission = 1024
 	// Allows the message author to mention roles and @everyone in a channel.
 	GuildPermission_GUILD_PERMISSION_MENTION_EVERYONE GuildPermission = 2048
+	// Allows viewing the Guild audit log.
+	GuildPermission_GUILD_PERMISSION_VIEW_AUDIT_LOG GuildPermission = 4096
+	// Allows editing other members' Guild nicknames.
+	GuildPermission_GUILD_PERMISSION_MANAGE_NICKNAMES GuildPermission = 8192
+	// Allows timing out members and removing timeouts.
+	GuildPermission_GUILD_PERMISSION_MODERATE_MEMBERS GuildPermission = 16384
+	// Allows managing and archiving threads in a channel.
+	GuildPermission_GUILD_PERMISSION_MANAGE_THREADS GuildPermission = 32768
 )
 
 // Enum value maps for GuildPermission.
 var (
 	GuildPermission_name = map[int32]string{
-		0:    "GUILD_PERMISSION_UNSPECIFIED",
-		1:    "GUILD_PERMISSION_ADMINISTRATOR",
-		2:    "GUILD_PERMISSION_MANAGE_GUILD",
-		4:    "GUILD_PERMISSION_MANAGE_ROLES",
-		8:    "GUILD_PERMISSION_MANAGE_MEMBERS",
-		16:   "GUILD_PERMISSION_KICK_MEMBERS",
-		32:   "GUILD_PERMISSION_VIEW_CHANNEL",
-		64:   "GUILD_PERMISSION_SEND_MESSAGES",
-		128:  "GUILD_PERMISSION_MANAGE_CHANNELS",
-		256:  "GUILD_PERMISSION_MANAGE_MESSAGES",
-		512:  "GUILD_PERMISSION_BAN_MEMBERS",
-		1024: "GUILD_PERMISSION_CREATE_INVITE",
-		2048: "GUILD_PERMISSION_MENTION_EVERYONE",
+		0:     "GUILD_PERMISSION_UNSPECIFIED",
+		1:     "GUILD_PERMISSION_ADMINISTRATOR",
+		2:     "GUILD_PERMISSION_MANAGE_GUILD",
+		4:     "GUILD_PERMISSION_MANAGE_ROLES",
+		8:     "GUILD_PERMISSION_MANAGE_MEMBERS",
+		16:    "GUILD_PERMISSION_KICK_MEMBERS",
+		32:    "GUILD_PERMISSION_VIEW_CHANNEL",
+		64:    "GUILD_PERMISSION_SEND_MESSAGES",
+		128:   "GUILD_PERMISSION_MANAGE_CHANNELS",
+		256:   "GUILD_PERMISSION_MANAGE_MESSAGES",
+		512:   "GUILD_PERMISSION_BAN_MEMBERS",
+		1024:  "GUILD_PERMISSION_CREATE_INVITE",
+		2048:  "GUILD_PERMISSION_MENTION_EVERYONE",
+		4096:  "GUILD_PERMISSION_VIEW_AUDIT_LOG",
+		8192:  "GUILD_PERMISSION_MANAGE_NICKNAMES",
+		16384: "GUILD_PERMISSION_MODERATE_MEMBERS",
+		32768: "GUILD_PERMISSION_MANAGE_THREADS",
 	}
 	GuildPermission_value = map[string]int32{
 		"GUILD_PERMISSION_UNSPECIFIED":      0,
@@ -84,6 +96,10 @@ var (
 		"GUILD_PERMISSION_BAN_MEMBERS":      512,
 		"GUILD_PERMISSION_CREATE_INVITE":    1024,
 		"GUILD_PERMISSION_MENTION_EVERYONE": 2048,
+		"GUILD_PERMISSION_VIEW_AUDIT_LOG":   4096,
+		"GUILD_PERMISSION_MANAGE_NICKNAMES": 8192,
+		"GUILD_PERMISSION_MODERATE_MEMBERS": 16384,
+		"GUILD_PERMISSION_MANAGE_THREADS":   32768,
 	}
 )
 
@@ -510,18 +526,19 @@ func (b0 Guild_builder) Build() *Guild {
 // GuildMember is a user's membership in one guild.
 // All timestamps are Unix time in milliseconds.
 type GuildMember struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_GuildId     int64                  `protobuf:"varint,1,opt,name=guild_id,json=guildId"`
-	xxx_hidden_UserId      int64                  `protobuf:"varint,2,opt,name=user_id,json=userId"`
-	xxx_hidden_Nickname    *string                `protobuf:"bytes,3,opt,name=nickname"`
-	xxx_hidden_Revision    int64                  `protobuf:"varint,4,opt,name=revision"`
-	xxx_hidden_JoinedAt    int64                  `protobuf:"varint,5,opt,name=joined_at,json=joinedAt"`
-	xxx_hidden_UpdatedAt   int64                  `protobuf:"varint,6,opt,name=updated_at,json=updatedAt"`
-	xxx_hidden_Profile     *UserProfile           `protobuf:"bytes,7,opt,name=profile"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                                 protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_GuildId                    int64                  `protobuf:"varint,1,opt,name=guild_id,json=guildId"`
+	xxx_hidden_UserId                     int64                  `protobuf:"varint,2,opt,name=user_id,json=userId"`
+	xxx_hidden_Nickname                   *string                `protobuf:"bytes,3,opt,name=nickname"`
+	xxx_hidden_Revision                   int64                  `protobuf:"varint,4,opt,name=revision"`
+	xxx_hidden_JoinedAt                   int64                  `protobuf:"varint,5,opt,name=joined_at,json=joinedAt"`
+	xxx_hidden_UpdatedAt                  int64                  `protobuf:"varint,6,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_Profile                    *UserProfile           `protobuf:"bytes,7,opt,name=profile"`
+	xxx_hidden_CommunicationDisabledUntil int64                  `protobuf:"varint,8,opt,name=communication_disabled_until,json=communicationDisabledUntil"`
+	XXX_raceDetectHookData                protoimpl.RaceDetectHookData
+	XXX_presence                          [1]uint32
+	unknownFields                         protoimpl.UnknownFields
+	sizeCache                             protoimpl.SizeCache
 }
 
 func (x *GuildMember) Reset() {
@@ -601,38 +618,50 @@ func (x *GuildMember) GetProfile() *UserProfile {
 	return nil
 }
 
+func (x *GuildMember) GetCommunicationDisabledUntil() int64 {
+	if x != nil {
+		return x.xxx_hidden_CommunicationDisabledUntil
+	}
+	return 0
+}
+
 func (x *GuildMember) SetGuildId(v int64) {
 	x.xxx_hidden_GuildId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
 }
 
 func (x *GuildMember) SetUserId(v int64) {
 	x.xxx_hidden_UserId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
 }
 
 func (x *GuildMember) SetNickname(v string) {
 	x.xxx_hidden_Nickname = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
 }
 
 func (x *GuildMember) SetRevision(v int64) {
 	x.xxx_hidden_Revision = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
 }
 
 func (x *GuildMember) SetJoinedAt(v int64) {
 	x.xxx_hidden_JoinedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
 }
 
 func (x *GuildMember) SetUpdatedAt(v int64) {
 	x.xxx_hidden_UpdatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
 }
 
 func (x *GuildMember) SetProfile(v *UserProfile) {
 	x.xxx_hidden_Profile = v
+}
+
+func (x *GuildMember) SetCommunicationDisabledUntil(v int64) {
+	x.xxx_hidden_CommunicationDisabledUntil = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
 }
 
 func (x *GuildMember) HasGuildId() bool {
@@ -684,6 +713,13 @@ func (x *GuildMember) HasProfile() bool {
 	return x.xxx_hidden_Profile != nil
 }
 
+func (x *GuildMember) HasCommunicationDisabledUntil() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
 func (x *GuildMember) ClearGuildId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_GuildId = 0
@@ -718,6 +754,11 @@ func (x *GuildMember) ClearProfile() {
 	x.xxx_hidden_Profile = nil
 }
 
+func (x *GuildMember) ClearCommunicationDisabledUntil() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_CommunicationDisabledUntil = 0
+}
+
 type GuildMember_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -730,6 +771,9 @@ type GuildMember_builder struct {
 	UpdatedAt *int64
 	// Current public profile of this member.
 	Profile *UserProfile
+	// Unix timestamp in milliseconds until which this member is timed out; zero
+	// means not timed out.
+	CommunicationDisabledUntil *int64
 }
 
 func (b0 GuildMember_builder) Build() *GuildMember {
@@ -737,30 +781,34 @@ func (b0 GuildMember_builder) Build() *GuildMember {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.GuildId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
 		x.xxx_hidden_GuildId = *b.GuildId
 	}
 	if b.UserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
 		x.xxx_hidden_UserId = *b.UserId
 	}
 	if b.Nickname != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
 		x.xxx_hidden_Nickname = b.Nickname
 	}
 	if b.Revision != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
 		x.xxx_hidden_Revision = *b.Revision
 	}
 	if b.JoinedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
 		x.xxx_hidden_JoinedAt = *b.JoinedAt
 	}
 	if b.UpdatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
 		x.xxx_hidden_UpdatedAt = *b.UpdatedAt
 	}
 	x.xxx_hidden_Profile = b.Profile
+	if b.CommunicationDisabledUntil != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_CommunicationDisabledUntil = *b.CommunicationDisabledUntil
+	}
 	return m0
 }
 
@@ -1030,6 +1078,9 @@ type GuildRole struct {
 	xxx_hidden_Revision    int64                  `protobuf:"varint,7,opt,name=revision"`
 	xxx_hidden_CreatedAt   int64                  `protobuf:"varint,8,opt,name=created_at,json=createdAt"`
 	xxx_hidden_UpdatedAt   int64                  `protobuf:"varint,9,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_Color       uint32                 `protobuf:"varint,10,opt,name=color"`
+	xxx_hidden_Hoist       bool                   `protobuf:"varint,11,opt,name=hoist"`
+	xxx_hidden_Mentionable bool                   `protobuf:"varint,12,opt,name=mentionable"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -1127,49 +1178,85 @@ func (x *GuildRole) GetUpdatedAt() int64 {
 	return 0
 }
 
+func (x *GuildRole) GetColor() uint32 {
+	if x != nil {
+		return x.xxx_hidden_Color
+	}
+	return 0
+}
+
+func (x *GuildRole) GetHoist() bool {
+	if x != nil {
+		return x.xxx_hidden_Hoist
+	}
+	return false
+}
+
+func (x *GuildRole) GetMentionable() bool {
+	if x != nil {
+		return x.xxx_hidden_Mentionable
+	}
+	return false
+}
+
 func (x *GuildRole) SetId(v int64) {
 	x.xxx_hidden_Id = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 12)
 }
 
 func (x *GuildRole) SetGuildId(v int64) {
 	x.xxx_hidden_GuildId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
 }
 
 func (x *GuildRole) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 12)
 }
 
 func (x *GuildRole) SetPermissions(v uint64) {
 	x.xxx_hidden_Permissions = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 12)
 }
 
 func (x *GuildRole) SetPosition(v int32) {
 	x.xxx_hidden_Position = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 12)
 }
 
 func (x *GuildRole) SetIsDefault(v bool) {
 	x.xxx_hidden_IsDefault = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 12)
 }
 
 func (x *GuildRole) SetRevision(v int64) {
 	x.xxx_hidden_Revision = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 12)
 }
 
 func (x *GuildRole) SetCreatedAt(v int64) {
 	x.xxx_hidden_CreatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 12)
 }
 
 func (x *GuildRole) SetUpdatedAt(v int64) {
 	x.xxx_hidden_UpdatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 12)
+}
+
+func (x *GuildRole) SetColor(v uint32) {
+	x.xxx_hidden_Color = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 12)
+}
+
+func (x *GuildRole) SetHoist(v bool) {
+	x.xxx_hidden_Hoist = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 12)
+}
+
+func (x *GuildRole) SetMentionable(v bool) {
+	x.xxx_hidden_Mentionable = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 12)
 }
 
 func (x *GuildRole) HasId() bool {
@@ -1235,6 +1322,27 @@ func (x *GuildRole) HasUpdatedAt() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
 }
 
+func (x *GuildRole) HasColor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *GuildRole) HasHoist() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *GuildRole) HasMentionable() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
 func (x *GuildRole) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = 0
@@ -1280,6 +1388,21 @@ func (x *GuildRole) ClearUpdatedAt() {
 	x.xxx_hidden_UpdatedAt = 0
 }
 
+func (x *GuildRole) ClearColor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_Color = 0
+}
+
+func (x *GuildRole) ClearHoist() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_Hoist = false
+}
+
+func (x *GuildRole) ClearMentionable() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_Mentionable = false
+}
+
 type GuildRole_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1297,6 +1420,12 @@ type GuildRole_builder struct {
 	Revision  *int64
 	CreatedAt *int64
 	UpdatedAt *int64
+	// 24-bit RGB color (0x000000 to 0xFFFFFF). Zero uses the default color.
+	Color *uint32
+	// Whether members with this role are displayed separately in member lists.
+	Hoist *bool
+	// Whether anyone may mention this role without MENTION_EVERYONE.
+	Mentionable *bool
 }
 
 func (b0 GuildRole_builder) Build() *GuildRole {
@@ -1304,40 +1433,52 @@ func (b0 GuildRole_builder) Build() *GuildRole {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 12)
 		x.xxx_hidden_Id = *b.Id
 	}
 	if b.GuildId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
 		x.xxx_hidden_GuildId = *b.GuildId
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 12)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Permissions != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 12)
 		x.xxx_hidden_Permissions = *b.Permissions
 	}
 	if b.Position != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 12)
 		x.xxx_hidden_Position = *b.Position
 	}
 	if b.IsDefault != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 12)
 		x.xxx_hidden_IsDefault = *b.IsDefault
 	}
 	if b.Revision != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 12)
 		x.xxx_hidden_Revision = *b.Revision
 	}
 	if b.CreatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 12)
 		x.xxx_hidden_CreatedAt = *b.CreatedAt
 	}
 	if b.UpdatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 12)
 		x.xxx_hidden_UpdatedAt = *b.UpdatedAt
+	}
+	if b.Color != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 12)
+		x.xxx_hidden_Color = *b.Color
+	}
+	if b.Hoist != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 12)
+		x.xxx_hidden_Hoist = *b.Hoist
+	}
+	if b.Mentionable != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 12)
+		x.xxx_hidden_Mentionable = *b.Mentionable
 	}
 	return m0
 }
@@ -1992,21 +2133,23 @@ func (b0 SearchGuildMentionRolesResponse_builder) Build() *SearchGuildMentionRol
 // GuildChannel is a text, category, or voice channel within one Guild.
 // All timestamps are Unix time in milliseconds.
 type GuildChannel struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id          int64                  `protobuf:"varint,1,opt,name=id"`
-	xxx_hidden_GuildId     int64                  `protobuf:"varint,2,opt,name=guild_id,json=guildId"`
-	xxx_hidden_Name        *string                `protobuf:"bytes,3,opt,name=name"`
-	xxx_hidden_Type        GuildChannelType       `protobuf:"varint,4,opt,name=type,enum=api.v1.GuildChannelType"`
-	xxx_hidden_Position    int32                  `protobuf:"varint,5,opt,name=position"`
-	xxx_hidden_Topic       *string                `protobuf:"bytes,6,opt,name=topic"`
-	xxx_hidden_Revision    int64                  `protobuf:"varint,7,opt,name=revision"`
-	xxx_hidden_CreatedAt   int64                  `protobuf:"varint,8,opt,name=created_at,json=createdAt"`
-	xxx_hidden_UpdatedAt   int64                  `protobuf:"varint,9,opt,name=updated_at,json=updatedAt"`
-	xxx_hidden_ParentId    int64                  `protobuf:"varint,10,opt,name=parent_id,json=parentId"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id               int64                  `protobuf:"varint,1,opt,name=id"`
+	xxx_hidden_GuildId          int64                  `protobuf:"varint,2,opt,name=guild_id,json=guildId"`
+	xxx_hidden_Name             *string                `protobuf:"bytes,3,opt,name=name"`
+	xxx_hidden_Type             GuildChannelType       `protobuf:"varint,4,opt,name=type,enum=api.v1.GuildChannelType"`
+	xxx_hidden_Position         int32                  `protobuf:"varint,5,opt,name=position"`
+	xxx_hidden_Topic            *string                `protobuf:"bytes,6,opt,name=topic"`
+	xxx_hidden_Revision         int64                  `protobuf:"varint,7,opt,name=revision"`
+	xxx_hidden_CreatedAt        int64                  `protobuf:"varint,8,opt,name=created_at,json=createdAt"`
+	xxx_hidden_UpdatedAt        int64                  `protobuf:"varint,9,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_ParentId         int64                  `protobuf:"varint,10,opt,name=parent_id,json=parentId"`
+	xxx_hidden_RateLimitPerUser int32                  `protobuf:"varint,11,opt,name=rate_limit_per_user,json=rateLimitPerUser"`
+	xxx_hidden_Nsfw             bool                   `protobuf:"varint,12,opt,name=nsfw"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *GuildChannel) Reset() {
@@ -2112,54 +2255,78 @@ func (x *GuildChannel) GetParentId() int64 {
 	return 0
 }
 
+func (x *GuildChannel) GetRateLimitPerUser() int32 {
+	if x != nil {
+		return x.xxx_hidden_RateLimitPerUser
+	}
+	return 0
+}
+
+func (x *GuildChannel) GetNsfw() bool {
+	if x != nil {
+		return x.xxx_hidden_Nsfw
+	}
+	return false
+}
+
 func (x *GuildChannel) SetId(v int64) {
 	x.xxx_hidden_Id = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 12)
 }
 
 func (x *GuildChannel) SetGuildId(v int64) {
 	x.xxx_hidden_GuildId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
 }
 
 func (x *GuildChannel) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 12)
 }
 
 func (x *GuildChannel) SetType(v GuildChannelType) {
 	x.xxx_hidden_Type = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 12)
 }
 
 func (x *GuildChannel) SetPosition(v int32) {
 	x.xxx_hidden_Position = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 12)
 }
 
 func (x *GuildChannel) SetTopic(v string) {
 	x.xxx_hidden_Topic = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 12)
 }
 
 func (x *GuildChannel) SetRevision(v int64) {
 	x.xxx_hidden_Revision = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 12)
 }
 
 func (x *GuildChannel) SetCreatedAt(v int64) {
 	x.xxx_hidden_CreatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 12)
 }
 
 func (x *GuildChannel) SetUpdatedAt(v int64) {
 	x.xxx_hidden_UpdatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 12)
 }
 
 func (x *GuildChannel) SetParentId(v int64) {
 	x.xxx_hidden_ParentId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 12)
+}
+
+func (x *GuildChannel) SetRateLimitPerUser(v int32) {
+	x.xxx_hidden_RateLimitPerUser = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 12)
+}
+
+func (x *GuildChannel) SetNsfw(v bool) {
+	x.xxx_hidden_Nsfw = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 12)
 }
 
 func (x *GuildChannel) HasId() bool {
@@ -2232,6 +2399,20 @@ func (x *GuildChannel) HasParentId() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
 }
 
+func (x *GuildChannel) HasRateLimitPerUser() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *GuildChannel) HasNsfw() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
 func (x *GuildChannel) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = 0
@@ -2282,6 +2463,16 @@ func (x *GuildChannel) ClearParentId() {
 	x.xxx_hidden_ParentId = 0
 }
 
+func (x *GuildChannel) ClearRateLimitPerUser() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_RateLimitPerUser = 0
+}
+
+func (x *GuildChannel) ClearNsfw() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_Nsfw = false
+}
+
 type GuildChannel_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2299,6 +2490,10 @@ type GuildChannel_builder struct {
 	UpdatedAt *int64
 	// Parent category ID, or zero when the channel is at the Guild root.
 	ParentId *int64
+	// Slowmode delay in seconds per user (0 to 21600). Zero disables slowmode.
+	RateLimitPerUser *int32
+	// Whether the channel is marked as age-restricted / NSFW.
+	Nsfw *bool
 }
 
 func (b0 GuildChannel_builder) Build() *GuildChannel {
@@ -2306,44 +2501,52 @@ func (b0 GuildChannel_builder) Build() *GuildChannel {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 12)
 		x.xxx_hidden_Id = *b.Id
 	}
 	if b.GuildId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
 		x.xxx_hidden_GuildId = *b.GuildId
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 12)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Type != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 12)
 		x.xxx_hidden_Type = *b.Type
 	}
 	if b.Position != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 12)
 		x.xxx_hidden_Position = *b.Position
 	}
 	if b.Topic != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 12)
 		x.xxx_hidden_Topic = b.Topic
 	}
 	if b.Revision != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 12)
 		x.xxx_hidden_Revision = *b.Revision
 	}
 	if b.CreatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 12)
 		x.xxx_hidden_CreatedAt = *b.CreatedAt
 	}
 	if b.UpdatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 12)
 		x.xxx_hidden_UpdatedAt = *b.UpdatedAt
 	}
 	if b.ParentId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 12)
 		x.xxx_hidden_ParentId = *b.ParentId
+	}
+	if b.RateLimitPerUser != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 12)
+		x.xxx_hidden_RateLimitPerUser = *b.RateLimitPerUser
+	}
+	if b.Nsfw != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 12)
+		x.xxx_hidden_Nsfw = *b.Nsfw
 	}
 	return m0
 }
@@ -2687,7 +2890,7 @@ const file_api_v1_common_proto_rawDesc = "" +
 	"created_at\x18\x06 \x01(\x03R\tcreatedAt\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\a \x01(\x03R\tupdatedAt\x12 \n" +
-	"\vdescription\x18\b \x01(\tR\vdescription\"\xe4\x01\n" +
+	"\vdescription\x18\b \x01(\tR\vdescription\"\xa6\x02\n" +
 	"\vGuildMember\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\x03R\x06userId\x12\x1a\n" +
@@ -2696,7 +2899,8 @@ const file_api_v1_common_proto_rawDesc = "" +
 	"\tjoined_at\x18\x05 \x01(\x03R\bjoinedAt\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\x06 \x01(\x03R\tupdatedAt\x12-\n" +
-	"\aprofile\x18\a \x01(\v2\x13.api.v1.UserProfileR\aprofile\"\x82\x02\n" +
+	"\aprofile\x18\a \x01(\v2\x13.api.v1.UserProfileR\aprofile\x12@\n" +
+	"\x1ccommunication_disabled_until\x18\b \x01(\x03R\x1acommunicationDisabledUntil\"\x82\x02\n" +
 	"\bGuildBan\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\x03R\x06userId\x12\"\n" +
@@ -2705,7 +2909,7 @@ const file_api_v1_common_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x05 \x01(\x03R\tcreatedAt\x12-\n" +
 	"\aprofile\x18\x06 \x01(\v2\x13.api.v1.UserProfileR\aprofile\x128\n" +
-	"\ractor_profile\x18\a \x01(\v2\x13.api.v1.UserProfileR\factorProfile\"\x81\x02\n" +
+	"\ractor_profile\x18\a \x01(\v2\x13.api.v1.UserProfileR\factorProfile\"\xcf\x02\n" +
 	"\tGuildRole\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
 	"\bguild_id\x18\x02 \x01(\x03R\aguildId\x12\x12\n" +
@@ -2718,7 +2922,11 @@ const file_api_v1_common_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\b \x01(\x03R\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\t \x01(\x03R\tupdatedAt\"\x9f\x01\n" +
+	"updated_at\x18\t \x01(\x03R\tupdatedAt\x12\x14\n" +
+	"\x05color\x18\n" +
+	" \x01(\rR\x05color\x12\x14\n" +
+	"\x05hoist\x18\v \x01(\bR\x05hoist\x12 \n" +
+	"\vmentionable\x18\f \x01(\bR\vmentionable\"\x9f\x01\n" +
 	"\x10GuildMentionUser\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x12\n" +
@@ -2738,7 +2946,7 @@ const file_api_v1_common_proto_rawDesc = "" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x14\n" +
 	"\x05query\x18\x03 \x01(\tR\x05query\"J\n" +
 	"\x1fSearchGuildMentionRolesResponse\x12'\n" +
-	"\x05roles\x18\x01 \x03(\v2\x11.api.v1.GuildRoleR\x05roles\"\xa4\x02\n" +
+	"\x05roles\x18\x01 \x03(\v2\x11.api.v1.GuildRoleR\x05roles\"\xe7\x02\n" +
 	"\fGuildChannel\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
 	"\bguild_id\x18\x02 \x01(\x03R\aguildId\x12\x12\n" +
@@ -2752,7 +2960,9 @@ const file_api_v1_common_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\t \x01(\x03R\tupdatedAt\x12\x1b\n" +
 	"\tparent_id\x18\n" +
-	" \x01(\x03R\bparentId\"\xc8\x02\n" +
+	" \x01(\x03R\bparentId\x12-\n" +
+	"\x13rate_limit_per_user\x18\v \x01(\x05R\x10rateLimitPerUser\x12\x12\n" +
+	"\x04nsfw\x18\f \x01(\bR\x04nsfw\"\xc8\x02\n" +
 	"\x1fGuildChannelPermissionOverwrite\x12\x1d\n" +
 	"\n" +
 	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x19\n" +
@@ -2766,7 +2976,7 @@ const file_api_v1_common_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\b \x01(\x03R\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\t \x01(\x03R\tupdatedAt*\xea\x03\n" +
+	"updated_at\x18\t \x01(\x03R\tupdatedAt*\x88\x05\n" +
 	"\x0fGuildPermission\x12 \n" +
 	"\x1cGUILD_PERMISSION_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1eGUILD_PERMISSION_ADMINISTRATOR\x10\x01\x12!\n" +
@@ -2780,7 +2990,11 @@ const file_api_v1_common_proto_rawDesc = "" +
 	" GUILD_PERMISSION_MANAGE_MESSAGES\x10\x80\x02\x12!\n" +
 	"\x1cGUILD_PERMISSION_BAN_MEMBERS\x10\x80\x04\x12#\n" +
 	"\x1eGUILD_PERMISSION_CREATE_INVITE\x10\x80\b\x12&\n" +
-	"!GUILD_PERMISSION_MENTION_EVERYONE\x10\x80\x10*\x92\x01\n" +
+	"!GUILD_PERMISSION_MENTION_EVERYONE\x10\x80\x10\x12$\n" +
+	"\x1fGUILD_PERMISSION_VIEW_AUDIT_LOG\x10\x80 \x12&\n" +
+	"!GUILD_PERMISSION_MANAGE_NICKNAMES\x10\x80@\x12'\n" +
+	"!GUILD_PERMISSION_MODERATE_MEMBERS\x10\x80\x80\x01\x12%\n" +
+	"\x1fGUILD_PERMISSION_MANAGE_THREADS\x10\x80\x80\x02*\x92\x01\n" +
 	"\x10GuildChannelType\x12\"\n" +
 	"\x1eGUILD_CHANNEL_TYPE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17GUILD_CHANNEL_TYPE_TEXT\x10\x01\x12\x1f\n" +

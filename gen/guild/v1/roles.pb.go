@@ -29,6 +29,9 @@ type CreateGuildRoleRequest struct {
 	xxx_hidden_Name           *string                `protobuf:"bytes,3,opt,name=name"`
 	xxx_hidden_Permissions    uint64                 `protobuf:"varint,4,opt,name=permissions"`
 	xxx_hidden_IdempotencyKey *string                `protobuf:"bytes,5,opt,name=idempotency_key,json=idempotencyKey"`
+	xxx_hidden_Color          uint32                 `protobuf:"varint,6,opt,name=color"`
+	xxx_hidden_Hoist          bool                   `protobuf:"varint,7,opt,name=hoist"`
+	xxx_hidden_Mentionable    bool                   `protobuf:"varint,8,opt,name=mentionable"`
 	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
 	XXX_presence              [1]uint32
 	unknownFields             protoimpl.UnknownFields
@@ -101,29 +104,65 @@ func (x *CreateGuildRoleRequest) GetIdempotencyKey() string {
 	return ""
 }
 
+func (x *CreateGuildRoleRequest) GetColor() uint32 {
+	if x != nil {
+		return x.xxx_hidden_Color
+	}
+	return 0
+}
+
+func (x *CreateGuildRoleRequest) GetHoist() bool {
+	if x != nil {
+		return x.xxx_hidden_Hoist
+	}
+	return false
+}
+
+func (x *CreateGuildRoleRequest) GetMentionable() bool {
+	if x != nil {
+		return x.xxx_hidden_Mentionable
+	}
+	return false
+}
+
 func (x *CreateGuildRoleRequest) SetGuildId(v int64) {
 	x.xxx_hidden_GuildId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
 }
 
 func (x *CreateGuildRoleRequest) SetActorUserId(v int64) {
 	x.xxx_hidden_ActorUserId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
 }
 
 func (x *CreateGuildRoleRequest) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
 }
 
 func (x *CreateGuildRoleRequest) SetPermissions(v uint64) {
 	x.xxx_hidden_Permissions = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
 }
 
 func (x *CreateGuildRoleRequest) SetIdempotencyKey(v string) {
 	x.xxx_hidden_IdempotencyKey = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+}
+
+func (x *CreateGuildRoleRequest) SetColor(v uint32) {
+	x.xxx_hidden_Color = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *CreateGuildRoleRequest) SetHoist(v bool) {
+	x.xxx_hidden_Hoist = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *CreateGuildRoleRequest) SetMentionable(v bool) {
+	x.xxx_hidden_Mentionable = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
 }
 
 func (x *CreateGuildRoleRequest) HasGuildId() bool {
@@ -161,6 +200,27 @@ func (x *CreateGuildRoleRequest) HasIdempotencyKey() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
+func (x *CreateGuildRoleRequest) HasColor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *CreateGuildRoleRequest) HasHoist() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *CreateGuildRoleRequest) HasMentionable() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
 func (x *CreateGuildRoleRequest) ClearGuildId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_GuildId = 0
@@ -186,6 +246,21 @@ func (x *CreateGuildRoleRequest) ClearIdempotencyKey() {
 	x.xxx_hidden_IdempotencyKey = nil
 }
 
+func (x *CreateGuildRoleRequest) ClearColor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Color = 0
+}
+
+func (x *CreateGuildRoleRequest) ClearHoist() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Hoist = false
+}
+
+func (x *CreateGuildRoleRequest) ClearMentionable() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_Mentionable = false
+}
+
 type CreateGuildRoleRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -201,6 +276,12 @@ type CreateGuildRoleRequest_builder struct {
 	Permissions *uint64
 	// Optional opaque key identifying one client-side role creation intent.
 	IdempotencyKey *string
+	// 24-bit RGB color (0x000000 to 0xFFFFFF). Zero uses the default color.
+	Color *uint32
+	// Whether members with this role are displayed separately in member lists.
+	Hoist *bool
+	// Whether anyone may mention this role without MENTION_EVERYONE.
+	Mentionable *bool
 }
 
 func (b0 CreateGuildRoleRequest_builder) Build() *CreateGuildRoleRequest {
@@ -208,24 +289,36 @@ func (b0 CreateGuildRoleRequest_builder) Build() *CreateGuildRoleRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.GuildId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
 		x.xxx_hidden_GuildId = *b.GuildId
 	}
 	if b.ActorUserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
 		x.xxx_hidden_ActorUserId = *b.ActorUserId
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Permissions != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
 		x.xxx_hidden_Permissions = *b.Permissions
 	}
 	if b.IdempotencyKey != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
 		x.xxx_hidden_IdempotencyKey = b.IdempotencyKey
+	}
+	if b.Color != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		x.xxx_hidden_Color = *b.Color
+	}
+	if b.Hoist != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_Hoist = *b.Hoist
+	}
+	if b.Mentionable != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_Mentionable = *b.Mentionable
 	}
 	return m0
 }
@@ -687,6 +780,9 @@ type UpdateGuildRoleRequest struct {
 	xxx_hidden_RoleId      int64                  `protobuf:"varint,3,opt,name=role_id,json=roleId"`
 	xxx_hidden_Name        *string                `protobuf:"bytes,4,opt,name=name"`
 	xxx_hidden_Permissions uint64                 `protobuf:"varint,5,opt,name=permissions"`
+	xxx_hidden_Color       uint32                 `protobuf:"varint,6,opt,name=color"`
+	xxx_hidden_Hoist       bool                   `protobuf:"varint,7,opt,name=hoist"`
+	xxx_hidden_Mentionable bool                   `protobuf:"varint,8,opt,name=mentionable"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -756,29 +852,65 @@ func (x *UpdateGuildRoleRequest) GetPermissions() uint64 {
 	return 0
 }
 
+func (x *UpdateGuildRoleRequest) GetColor() uint32 {
+	if x != nil {
+		return x.xxx_hidden_Color
+	}
+	return 0
+}
+
+func (x *UpdateGuildRoleRequest) GetHoist() bool {
+	if x != nil {
+		return x.xxx_hidden_Hoist
+	}
+	return false
+}
+
+func (x *UpdateGuildRoleRequest) GetMentionable() bool {
+	if x != nil {
+		return x.xxx_hidden_Mentionable
+	}
+	return false
+}
+
 func (x *UpdateGuildRoleRequest) SetGuildId(v int64) {
 	x.xxx_hidden_GuildId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
 }
 
 func (x *UpdateGuildRoleRequest) SetActorUserId(v int64) {
 	x.xxx_hidden_ActorUserId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
 }
 
 func (x *UpdateGuildRoleRequest) SetRoleId(v int64) {
 	x.xxx_hidden_RoleId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
 }
 
 func (x *UpdateGuildRoleRequest) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
 }
 
 func (x *UpdateGuildRoleRequest) SetPermissions(v uint64) {
 	x.xxx_hidden_Permissions = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+}
+
+func (x *UpdateGuildRoleRequest) SetColor(v uint32) {
+	x.xxx_hidden_Color = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *UpdateGuildRoleRequest) SetHoist(v bool) {
+	x.xxx_hidden_Hoist = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *UpdateGuildRoleRequest) SetMentionable(v bool) {
+	x.xxx_hidden_Mentionable = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
 }
 
 func (x *UpdateGuildRoleRequest) HasGuildId() bool {
@@ -816,6 +948,27 @@ func (x *UpdateGuildRoleRequest) HasPermissions() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
+func (x *UpdateGuildRoleRequest) HasColor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *UpdateGuildRoleRequest) HasHoist() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *UpdateGuildRoleRequest) HasMentionable() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
 func (x *UpdateGuildRoleRequest) ClearGuildId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_GuildId = 0
@@ -841,6 +994,21 @@ func (x *UpdateGuildRoleRequest) ClearPermissions() {
 	x.xxx_hidden_Permissions = 0
 }
 
+func (x *UpdateGuildRoleRequest) ClearColor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Color = 0
+}
+
+func (x *UpdateGuildRoleRequest) ClearHoist() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Hoist = false
+}
+
+func (x *UpdateGuildRoleRequest) ClearMentionable() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_Mentionable = false
+}
+
 type UpdateGuildRoleRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -856,6 +1024,12 @@ type UpdateGuildRoleRequest_builder struct {
 	// Bitwise OR of GuildPermission values. The actor may grant only
 	// permissions they hold.
 	Permissions *uint64
+	// Optional 24-bit RGB color (0x000000 to 0xFFFFFF).
+	Color *uint32
+	// Optional hoist flag.
+	Hoist *bool
+	// Optional mentionable flag.
+	Mentionable *bool
 }
 
 func (b0 UpdateGuildRoleRequest_builder) Build() *UpdateGuildRoleRequest {
@@ -863,24 +1037,36 @@ func (b0 UpdateGuildRoleRequest_builder) Build() *UpdateGuildRoleRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.GuildId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
 		x.xxx_hidden_GuildId = *b.GuildId
 	}
 	if b.ActorUserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
 		x.xxx_hidden_ActorUserId = *b.ActorUserId
 	}
 	if b.RoleId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
 		x.xxx_hidden_RoleId = *b.RoleId
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Permissions != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
 		x.xxx_hidden_Permissions = *b.Permissions
+	}
+	if b.Color != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		x.xxx_hidden_Color = *b.Color
+	}
+	if b.Hoist != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_Hoist = *b.Hoist
+	}
+	if b.Mentionable != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_Mentionable = *b.Mentionable
 	}
 	return m0
 }
@@ -3156,13 +3342,16 @@ var File_guild_v1_roles_proto protoreflect.FileDescriptor
 
 const file_guild_v1_roles_proto_rawDesc = "" +
 	"\n" +
-	"\x14guild/v1/roles.proto\x12\bguild.v1\x1a\x15guild/v1/common.proto\"\xb6\x01\n" +
+	"\x14guild/v1/roles.proto\x12\bguild.v1\x1a\x15guild/v1/common.proto\"\x84\x02\n" +
 	"\x16CreateGuildRoleRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\"\n" +
 	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
 	"\vpermissions\x18\x04 \x01(\x04R\vpermissions\x12'\n" +
-	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\"B\n" +
+	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\x12\x14\n" +
+	"\x05color\x18\x06 \x01(\rR\x05color\x12\x14\n" +
+	"\x05hoist\x18\a \x01(\bR\x05hoist\x12 \n" +
+	"\vmentionable\x18\b \x01(\bR\vmentionable\"B\n" +
 	"\x17CreateGuildRoleResponse\x12'\n" +
 	"\x04role\x18\x01 \x01(\v2\x13.guild.v1.GuildRoleR\x04role\"m\n" +
 	"\x13GetGuildRoleRequest\x12\x19\n" +
@@ -3175,13 +3364,16 @@ const file_guild_v1_roles_proto_rawDesc = "" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\"\n" +
 	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\"C\n" +
 	"\x16ListGuildRolesResponse\x12)\n" +
-	"\x05roles\x18\x01 \x03(\v2\x13.guild.v1.GuildRoleR\x05roles\"\xa6\x01\n" +
+	"\x05roles\x18\x01 \x03(\v2\x13.guild.v1.GuildRoleR\x05roles\"\xf4\x01\n" +
 	"\x16UpdateGuildRoleRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\"\n" +
 	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\x12\x17\n" +
 	"\arole_id\x18\x03 \x01(\x03R\x06roleId\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12 \n" +
-	"\vpermissions\x18\x05 \x01(\x04R\vpermissions\"B\n" +
+	"\vpermissions\x18\x05 \x01(\x04R\vpermissions\x12\x14\n" +
+	"\x05color\x18\x06 \x01(\rR\x05color\x12\x14\n" +
+	"\x05hoist\x18\a \x01(\bR\x05hoist\x12 \n" +
+	"\vmentionable\x18\b \x01(\bR\vmentionable\"B\n" +
 	"\x17UpdateGuildRoleResponse\x12'\n" +
 	"\x04role\x18\x01 \x01(\v2\x13.guild.v1.GuildRoleR\x04role\"p\n" +
 	"\x16DeleteGuildRoleRequest\x12\x19\n" +

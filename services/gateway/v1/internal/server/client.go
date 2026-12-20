@@ -33,9 +33,24 @@ func (c *client) run(ctx context.Context) {
 		gatewayStreamClosesTotal.WithLabelValues(closeReason).Inc()
 		c.close()
 	}()
+	protocolVersion := c.protocolVersion
+	if protocolVersion == 0 {
+		protocolVersion = 1
+	}
+	encoding := c.encoding
+	if encoding == "" {
+		encoding = "json"
+	}
+	compression := c.compression
+	if compression == "" {
+		compression = "none"
+	}
 	if err := c.write(ctx, makeEnvelope(opHello, eventHello, helloData{
 		HeartbeatIntervalMs: c.server.svcCtx.Cfg.Gateway.HeartbeatInterval().Milliseconds(),
 		GatewayID:           c.server.gatewayID,
+		ProtocolVersion:     protocolVersion,
+		Encoding:            encoding,
+		Compression:         compression,
 	})); err != nil {
 		closeReason = "websocket_write_failure"
 		return

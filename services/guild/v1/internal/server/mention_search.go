@@ -119,9 +119,11 @@ func (s *guildServer) SearchGuildMentionRoles(ctx context.Context, req *guildv1.
 	if err != nil {
 		return nil, err
 	}
-	if _, err := s.svcCtx.Store.GetGuildForMember(ctx, req.GetGuildId(), req.GetActorUserId()); err != nil {
+	authority, err := loadMemberAuthority(ctx, s.svcCtx.Store, req.GetGuildId(), req.GetActorUserId())
+	if err != nil {
 		return nil, mapStoreError(err)
 	}
+	canMentionAll := authority.has(PermissionMentionEveryone)
 	roles, err := s.svcCtx.Store.ListGuildRoles(ctx, req.GetGuildId())
 	if err != nil {
 		return nil, mapStoreError(err)
@@ -129,6 +131,9 @@ func (s *guildServer) SearchGuildMentionRoles(ctx context.Context, req *guildv1.
 	matched := make([]*model.Role, 0, limit)
 	for _, role := range roles {
 		if role == nil || role.IsDefault || !strings.HasPrefix(strings.ToLower(role.Name), query) {
+			continue
+		}
+		if !canMentionAll && !role.Mentionable {
 			continue
 		}
 		matched = append(matched, role)
@@ -239,10 +244,16 @@ func normalizeVisibleUserIDs(values []int64) ([]int64, error) {
 }
 
 func mentionSearchMatchRank(profile *model.GuildMemberProfile, query string) int32 {
-	if strings.HasPrefix(mentionSearchUsername(profile), query) {
+	if profile == nil {
+		return 2
+	}
+	if strings.HasPrefix(profile.UsernameSearch, query) {
 		return 0
 	}
-	return 1
+	if strings.HasPrefix(profile.NicknameSearch, query) || strings.HasPrefix(profile.NameSearch, query) {
+		return 1
+	}
+	return 2
 }
 
 func mentionSearchUsername(profile *model.GuildMemberProfile) string {

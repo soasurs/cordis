@@ -11,7 +11,7 @@ import (
 )
 
 func (s *fakeStore) CreateGuildChannel(
-	_ context.Context,
+	ctx context.Context,
 	channelID, guildID int64,
 	name string,
 	channelType, position int32,
@@ -19,11 +19,19 @@ func (s *fakeStore) CreateGuildChannel(
 	parentID int64,
 	createdAt int64,
 ) (*model.Channel, error) {
+	return s.CreateGuildChannelWithMetadata(ctx, store.CreateGuildChannelParams{
+		ChannelID: channelID, GuildID: guildID, Name: name, ChannelType: channelType,
+		Position: position, Topic: topic, ParentID: parentID, CreatedAt: createdAt,
+	})
+}
+
+func (s *fakeStore) CreateGuildChannelWithMetadata(_ context.Context, params store.CreateGuildChannelParams) (*model.Channel, error) {
 	channel := &model.Channel{
-		ID: channelID, GuildID: guildID, Name: name, Type: channelType,
-		Position: position, Topic: topic, Revision: 1, CreatedAt: createdAt, ParentID: parentID,
+		ID: params.ChannelID, GuildID: params.GuildID, Name: params.Name, Type: params.ChannelType,
+		Position: params.Position, Topic: params.Topic, Revision: 1, CreatedAt: params.CreatedAt,
+		ParentID: params.ParentID, RateLimitPerUser: params.RateLimitPerUser, NSFW: params.NSFW,
 	}
-	s.channels[channelID] = channel
+	s.channels[params.ChannelID] = channel
 	return cloneChannel(channel), nil
 }
 
@@ -108,6 +116,12 @@ func (s *fakeStore) UpdateGuildChannel(_ context.Context, params store.UpdateGui
 	}
 	if params.ParentID != nil {
 		channel.ParentID = *params.ParentID
+	}
+	if params.RateLimitPerUser != nil {
+		channel.RateLimitPerUser = *params.RateLimitPerUser
+	}
+	if params.NSFW != nil {
+		channel.NSFW = *params.NSFW
 	}
 	channel.Revision++
 	channel.UpdatedAt = params.UpdatedAt

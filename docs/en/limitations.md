@@ -27,13 +27,10 @@ partition. Session performs process-local `idempotency_key` deduplication and
 `stream_sequence` watermark filtering, though brief duplicates remain possible
 across node restarts.
 
-Known feature gaps include custom emoji/stickers, full-text message search,
-threads, link embeds, group DMs, audit logs, member timeouts, extended
-role/channel metadata (color, hoist, mentionable, slowmode), advanced mentions
-(`allowed_mentions`, `@here`, `<#channel>`, fuzzy search), voice media, push
-notifications, account deletion flows, background garbage collection for expired
-idempotency/session rows outside Media, and Gateway protocol version negotiation,
-compression, and sharding.
+Known feature gaps include custom emoji/stickers, link embeds, group DMs,
+voice media, push notifications, account deletion flows, background garbage
+collection for expired idempotency/session rows outside Media, and Gateway
+sharding.
 
 The repository includes Docker Compose manifests for local infrastructure and
 end-to-end development, but production Kubernetes/Helm manifests, internal gRPC

@@ -97,6 +97,19 @@ func (s *guildServer) CompleteGuildIconUpload(
 		if err != nil {
 			return err
 		}
+		auditAt := updated.UpdatedAt
+		if auditAt <= 0 {
+			auditAt = time.Now().UnixMilli()
+		}
+		if err := recordAuditLog(
+			ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_GUILD_UPDATE,
+			"guild", req.GetGuildId(), "",
+			map[string]any{"icon_asset_id": updated.IconAssetID},
+			auditAt, s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
+			return err
+		}
 		event, err := newGuildUpdatedEvent(updated, s.svcCtx.Snowflake.Generate().Int64())
 		if err != nil {
 			return err

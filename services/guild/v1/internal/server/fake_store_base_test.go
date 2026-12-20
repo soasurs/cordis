@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"maps"
+	"sort"
 	"strconv"
 
 	"github.com/soasurs/cordis/pkg/outbox"
@@ -21,6 +22,7 @@ type fakeStore struct {
 	defaultRoles map[int64]bool
 	bans         map[int64]map[int64]*model.GuildBan
 	invites      map[string]*model.GuildInvite
+	auditLogs    []*model.GuildAuditLogEntry
 	transactErr  error
 	quotaErr     error
 	quotas       []store.ResourceQuota
@@ -107,6 +109,45 @@ func (s *fakeStore) CheckResourceQuota(_ context.Context, quota store.ResourceQu
 func (s *fakeStore) LockGuildChannelMutations(_ context.Context, guildID int64) error {
 	s.channelLocks = append(s.channelLocks, guildID)
 	return nil
+}
+
+func (s *fakeStore) CreateGuildAuditLog(_ context.Context, entry *model.GuildAuditLogEntry) error {
+	if entry == nil {
+		return nil
+	}
+	copy := *entry
+	s.auditLogs = append(s.auditLogs, &copy)
+	return nil
+}
+
+func (s *fakeStore) ListGuildAuditLogs(_ context.Context, params store.ListGuildAuditLogsParams) ([]*model.GuildAuditLogEntry, error) {
+	var result []*model.GuildAuditLogEntry
+	for _, entry := range s.auditLogs {
+		if entry.GuildID != params.GuildID {
+			continue
+		}
+		if params.ActionType != 0 && entry.ActionType != params.ActionType {
+			continue
+		}
+		if params.ActorUserID != 0 && entry.ActorUserID != params.ActorUserID {
+			continue
+		}
+		if params.TargetID != 0 && entry.TargetID != params.TargetID {
+			continue
+		}
+		if params.BeforeID != 0 && entry.ID >= params.BeforeID {
+			continue
+		}
+		copy := *entry
+		result = append(result, &copy)
+	}
+	sort.Slice(result, func(i, j int) bool {
+		return result[i].ID > result[j].ID
+	})
+	if params.Limit > 0 && len(result) > params.Limit {
+		result = result[:params.Limit]
+	}
+	return result, nil
 }
 
 func testGuild(id, ownerID int64) *model.Guild {

@@ -1,6 +1,6 @@
 # 服务端 Mention 解析与展开设计
 
-> 状态：已实现。本文描述当前代码库行为，英文版见 [mention-expansion.md](../en/mention-expansion.md)。
+> 状态：已实现（含第三阶段新增的 `allowed_mentions`、`@here`、`<#channel>`、`role.mentionable`、`pg_trgm` 用户搜索与 Thread `parent_channel_id` 展开）。本文描述当前代码库行为，英文版见 [mention-expansion.md](../en/mention-expansion.md)。
 
 ## 1. 背景与目标
 
@@ -13,13 +13,11 @@
 
 本次重构对齐 Discord 的行为子集：
 
-- 服务端从 content 解析 `<@user>`、`<@&role>`、`@everyone` 三类 mention（`@here`、频道 mention 及其余 markup 不做）；
-- 消息对象与实时事件携带结构化 mentions；
-- `@role`/`@everyone` 按“频道可见成员”展开并逐用户物化，未读 `mention_count` 包含展开结果；
-- 编辑消息时 mentions 随 content 重建，不再独立修改；
-- 新增大规模公会的异步展开路径，避免发消息被成员展开阻塞。
-
-非目标（后续单独设计）：`allowed_mentions`、角色 `mentionable` 开关、`@here`、`<#channel>`、用户级抑制设置。
+- 服务端从 content 解析 `<@user>`、`<@&role>`、`<#channel>`、`@everyone` 与 `@here`，并在创建/更新时支持可选 `allowed_mentions` 过滤（更新时需同时传 `content`）；
+- role mention 忽略默认 `@everyone` 角色；发送者缺乏 `MENTION_EVERYONE` 时强制校验 `role.mentionable`；
+- `@here` 与 `@everyone` 均要求 `MENTION_EVERYONE` 并按频道可见成员物化；
+- Thread 消息按其 `parent_channel_id` 的可见性展开目标；
+- `SearchGuildMentionUsers` 在前缀匹配外叠加 `pg_trgm` 子串/模糊匹配；无 `MENTION_EVERYONE` 时 `SearchGuildMentionRoles` 隐藏不可 mention 角色。
 
 ## 2. 内容协议
 

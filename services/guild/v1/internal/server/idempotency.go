@@ -33,24 +33,29 @@ func createGuildRequestHash(name string) ([]byte, error) {
 	}{guildFingerprint{Version: 1}, name})
 }
 
-func createGuildRoleRequestHash(guildID int64, name string, permissions uint64) ([]byte, error) {
+func createGuildRoleRequestHash(guildID int64, name string, permissions uint64, color uint32, hoist, mentionable bool) ([]byte, error) {
 	return fingerprintHash(struct {
 		guildFingerprint
 		GuildID     int64  `json:"guild_id"`
 		Name        string `json:"name"`
 		Permissions uint64 `json:"permissions"`
-	}{guildFingerprint{Version: 1}, guildID, name, permissions})
+		Color       uint32 `json:"color"`
+		Hoist       bool   `json:"hoist"`
+		Mentionable bool   `json:"mentionable"`
+	}{guildFingerprint{Version: 2}, guildID, name, permissions, color, hoist, mentionable})
 }
 
-func createGuildChannelRequestHash(guildID int64, name string, channelType int32, topic string, parentID int64) ([]byte, error) {
+func createGuildChannelRequestHash(guildID int64, name string, channelType int32, topic string, parentID int64, rateLimitPerUser int32, nsfw bool) ([]byte, error) {
 	return fingerprintHash(struct {
 		guildFingerprint
-		GuildID  int64  `json:"guild_id"`
-		Name     string `json:"name"`
-		Type     int32  `json:"type"`
-		Topic    string `json:"topic"`
-		ParentID int64  `json:"parent_id"`
-	}{guildFingerprint{Version: 1}, guildID, name, channelType, topic, parentID})
+		GuildID          int64  `json:"guild_id"`
+		Name             string `json:"name"`
+		Type             int32  `json:"type"`
+		Topic            string `json:"topic"`
+		ParentID         int64  `json:"parent_id"`
+		RateLimitPerUser int32  `json:"rate_limit_per_user"`
+		NSFW             bool   `json:"nsfw"`
+	}{guildFingerprint{Version: 2}, guildID, name, channelType, topic, parentID, rateLimitPerUser, nsfw})
 }
 
 func createGuildInviteRequestHash(guildID int64, maxUses int32, expiresInMs int64) ([]byte, error) {

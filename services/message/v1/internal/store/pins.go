@@ -27,6 +27,7 @@ type pinnedMessageRow struct {
 	Revision            int64         `db:"revision"`
 	DeletedAt           int64         `db:"deleted_at"`
 	MentionEveryone     bool          `db:"mention_everyone"`
+	MentionChannelIDs   []int64       `db:"mention_channel_ids"`
 	PinnedByUserID      int64         `db:"pinned_by_user_id"`
 	PinnedAt            int64         `db:"pinned_at"`
 }
@@ -105,6 +106,7 @@ func (s *SQLStore) ListPinnedMessages(ctx context.Context, channelID int64) ([]*
 			Revision:            row.Revision,
 			DeletedAt:           row.DeletedAt,
 			MentionEveryone:     row.MentionEveryone,
+			MentionChannelIDs:   row.MentionChannelIDs,
 		}
 		msg, err := base.toModel()
 		if err != nil {

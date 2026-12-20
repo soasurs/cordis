@@ -67,6 +67,12 @@ const (
 	// GuildServiceUpdateCurrentGuildMemberProcedure is the fully-qualified name of the GuildService's
 	// UpdateCurrentGuildMember RPC.
 	GuildServiceUpdateCurrentGuildMemberProcedure = "/api.v1.GuildService/UpdateCurrentGuildMember"
+	// GuildServiceUpdateGuildMemberProcedure is the fully-qualified name of the GuildService's
+	// UpdateGuildMember RPC.
+	GuildServiceUpdateGuildMemberProcedure = "/api.v1.GuildService/UpdateGuildMember"
+	// GuildServiceListGuildAuditLogsProcedure is the fully-qualified name of the GuildService's
+	// ListGuildAuditLogs RPC.
+	GuildServiceListGuildAuditLogsProcedure = "/api.v1.GuildService/ListGuildAuditLogs"
 	// GuildServiceKickGuildMemberProcedure is the fully-qualified name of the GuildService's
 	// KickGuildMember RPC.
 	GuildServiceKickGuildMemberProcedure = "/api.v1.GuildService/KickGuildMember"
@@ -202,6 +208,10 @@ type GuildServiceClient interface {
 	ListGuildMembers(context.Context, *v1.ListGuildMembersRequest) (*v1.ListGuildMembersResponse, error)
 	// UpdateCurrentGuildMember updates the caller's own Guild nickname.
 	UpdateCurrentGuildMember(context.Context, *v1.UpdateCurrentGuildMemberRequest) (*v1.UpdateCurrentGuildMemberResponse, error)
+	// UpdateGuildMember updates another member's nickname or timeout state.
+	UpdateGuildMember(context.Context, *v1.UpdateGuildMemberRequest) (*v1.UpdateGuildMemberResponse, error)
+	// ListGuildAuditLogs pages audit log entries for one Guild.
+	ListGuildAuditLogs(context.Context, *v1.ListGuildAuditLogsRequest) (*v1.ListGuildAuditLogsResponse, error)
 	// KickGuildMember removes one member from one Guild.
 	KickGuildMember(context.Context, *v1.KickGuildMemberRequest) (*v1.KickGuildMemberResponse, error)
 	// BanGuildMember bans one member and records the reason.
@@ -368,6 +378,18 @@ func NewGuildServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+GuildServiceUpdateCurrentGuildMemberProcedure,
 			connect.WithSchema(guildServiceMethods.ByName("UpdateCurrentGuildMember")),
+			connect.WithClientOptions(opts...),
+		),
+		updateGuildMember: connect.NewClient[v1.UpdateGuildMemberRequest, v1.UpdateGuildMemberResponse](
+			httpClient,
+			baseURL+GuildServiceUpdateGuildMemberProcedure,
+			connect.WithSchema(guildServiceMethods.ByName("UpdateGuildMember")),
+			connect.WithClientOptions(opts...),
+		),
+		listGuildAuditLogs: connect.NewClient[v1.ListGuildAuditLogsRequest, v1.ListGuildAuditLogsResponse](
+			httpClient,
+			baseURL+GuildServiceListGuildAuditLogsProcedure,
+			connect.WithSchema(guildServiceMethods.ByName("ListGuildAuditLogs")),
 			connect.WithClientOptions(opts...),
 		),
 		kickGuildMember: connect.NewClient[v1.KickGuildMemberRequest, v1.KickGuildMemberResponse](
@@ -597,6 +619,8 @@ type guildServiceClient struct {
 	getGuildMember                        *connect.Client[v1.GetGuildMemberRequest, v1.GetGuildMemberResponse]
 	listGuildMembers                      *connect.Client[v1.ListGuildMembersRequest, v1.ListGuildMembersResponse]
 	updateCurrentGuildMember              *connect.Client[v1.UpdateCurrentGuildMemberRequest, v1.UpdateCurrentGuildMemberResponse]
+	updateGuildMember                     *connect.Client[v1.UpdateGuildMemberRequest, v1.UpdateGuildMemberResponse]
+	listGuildAuditLogs                    *connect.Client[v1.ListGuildAuditLogsRequest, v1.ListGuildAuditLogsResponse]
 	kickGuildMember                       *connect.Client[v1.KickGuildMemberRequest, v1.KickGuildMemberResponse]
 	banGuildMember                        *connect.Client[v1.BanGuildMemberRequest, v1.BanGuildMemberResponse]
 	unbanGuildMember                      *connect.Client[v1.UnbanGuildMemberRequest, v1.UnbanGuildMemberResponse]
@@ -736,6 +760,24 @@ func (c *guildServiceClient) ListGuildMembers(ctx context.Context, req *v1.ListG
 // UpdateCurrentGuildMember calls api.v1.GuildService.UpdateCurrentGuildMember.
 func (c *guildServiceClient) UpdateCurrentGuildMember(ctx context.Context, req *v1.UpdateCurrentGuildMemberRequest) (*v1.UpdateCurrentGuildMemberResponse, error) {
 	response, err := c.updateCurrentGuildMember.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UpdateGuildMember calls api.v1.GuildService.UpdateGuildMember.
+func (c *guildServiceClient) UpdateGuildMember(ctx context.Context, req *v1.UpdateGuildMemberRequest) (*v1.UpdateGuildMemberResponse, error) {
+	response, err := c.updateGuildMember.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListGuildAuditLogs calls api.v1.GuildService.ListGuildAuditLogs.
+func (c *guildServiceClient) ListGuildAuditLogs(ctx context.Context, req *v1.ListGuildAuditLogsRequest) (*v1.ListGuildAuditLogsResponse, error) {
+	response, err := c.listGuildAuditLogs.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -1089,6 +1131,10 @@ type GuildServiceHandler interface {
 	ListGuildMembers(context.Context, *v1.ListGuildMembersRequest) (*v1.ListGuildMembersResponse, error)
 	// UpdateCurrentGuildMember updates the caller's own Guild nickname.
 	UpdateCurrentGuildMember(context.Context, *v1.UpdateCurrentGuildMemberRequest) (*v1.UpdateCurrentGuildMemberResponse, error)
+	// UpdateGuildMember updates another member's nickname or timeout state.
+	UpdateGuildMember(context.Context, *v1.UpdateGuildMemberRequest) (*v1.UpdateGuildMemberResponse, error)
+	// ListGuildAuditLogs pages audit log entries for one Guild.
+	ListGuildAuditLogs(context.Context, *v1.ListGuildAuditLogsRequest) (*v1.ListGuildAuditLogsResponse, error)
 	// KickGuildMember removes one member from one Guild.
 	KickGuildMember(context.Context, *v1.KickGuildMemberRequest) (*v1.KickGuildMemberResponse, error)
 	// BanGuildMember bans one member and records the reason.
@@ -1251,6 +1297,18 @@ func NewGuildServiceHandler(svc GuildServiceHandler, opts ...connect.HandlerOpti
 		GuildServiceUpdateCurrentGuildMemberProcedure,
 		svc.UpdateCurrentGuildMember,
 		connect.WithSchema(guildServiceMethods.ByName("UpdateCurrentGuildMember")),
+		connect.WithHandlerOptions(opts...),
+	)
+	guildServiceUpdateGuildMemberHandler := connect.NewUnaryHandlerSimple(
+		GuildServiceUpdateGuildMemberProcedure,
+		svc.UpdateGuildMember,
+		connect.WithSchema(guildServiceMethods.ByName("UpdateGuildMember")),
+		connect.WithHandlerOptions(opts...),
+	)
+	guildServiceListGuildAuditLogsHandler := connect.NewUnaryHandlerSimple(
+		GuildServiceListGuildAuditLogsProcedure,
+		svc.ListGuildAuditLogs,
+		connect.WithSchema(guildServiceMethods.ByName("ListGuildAuditLogs")),
 		connect.WithHandlerOptions(opts...),
 	)
 	guildServiceKickGuildMemberHandler := connect.NewUnaryHandlerSimple(
@@ -1489,6 +1547,10 @@ func NewGuildServiceHandler(svc GuildServiceHandler, opts ...connect.HandlerOpti
 			guildServiceListGuildMembersHandler.ServeHTTP(w, r)
 		case GuildServiceUpdateCurrentGuildMemberProcedure:
 			guildServiceUpdateCurrentGuildMemberHandler.ServeHTTP(w, r)
+		case GuildServiceUpdateGuildMemberProcedure:
+			guildServiceUpdateGuildMemberHandler.ServeHTTP(w, r)
+		case GuildServiceListGuildAuditLogsProcedure:
+			guildServiceListGuildAuditLogsHandler.ServeHTTP(w, r)
 		case GuildServiceKickGuildMemberProcedure:
 			guildServiceKickGuildMemberHandler.ServeHTTP(w, r)
 		case GuildServiceBanGuildMemberProcedure:
@@ -1614,6 +1676,14 @@ func (UnimplementedGuildServiceHandler) ListGuildMembers(context.Context, *v1.Li
 
 func (UnimplementedGuildServiceHandler) UpdateCurrentGuildMember(context.Context, *v1.UpdateCurrentGuildMemberRequest) (*v1.UpdateCurrentGuildMemberResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.GuildService.UpdateCurrentGuildMember is not implemented"))
+}
+
+func (UnimplementedGuildServiceHandler) UpdateGuildMember(context.Context, *v1.UpdateGuildMemberRequest) (*v1.UpdateGuildMemberResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.GuildService.UpdateGuildMember is not implemented"))
+}
+
+func (UnimplementedGuildServiceHandler) ListGuildAuditLogs(context.Context, *v1.ListGuildAuditLogsRequest) (*v1.ListGuildAuditLogsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.GuildService.ListGuildAuditLogs is not implemented"))
 }
 
 func (UnimplementedGuildServiceHandler) KickGuildMember(context.Context, *v1.KickGuildMemberRequest) (*v1.KickGuildMemberResponse, error) {

@@ -42,6 +42,7 @@ type messageRow struct {
 	Revision            int64         `db:"revision"`
 	DeletedAt           int64         `db:"deleted_at"`
 	MentionEveryone     bool          `db:"mention_everyone"`
+	MentionChannelIDs   []int64       `db:"mention_channel_ids"`
 }
 
 type messageMentionRow struct {
@@ -50,8 +51,9 @@ type messageMentionRow struct {
 }
 
 type messageEveryoneRow struct {
-	MessageID int64 `db:"id"`
-	Everyone  bool  `db:"mention_everyone"`
+	MessageID  int64   `db:"id"`
+	Everyone   bool    `db:"mention_everyone"`
+	ChannelIDs []int64 `db:"mention_channel_ids"`
 }
 
 type queryArgs struct {
@@ -71,17 +73,18 @@ func (s *SQLStore) CreateMessage(ctx context.Context, params CreateMessageParams
 	}
 
 	row := &messageRow{
-		ID:          params.MessageID,
-		ChannelID:   params.ChannelID,
-		AuthorID:    params.AuthorID,
-		Content:     params.Content,
-		Type:        params.Type,
-		Flags:       params.Flags,
-		Attachments: attachments,
-		CreatedAt:   now,
-		UpdatedAt:   0,
-		Revision:    1,
-		DeletedAt:   0,
+		ID:                params.MessageID,
+		ChannelID:         params.ChannelID,
+		AuthorID:          params.AuthorID,
+		Content:           params.Content,
+		Type:              params.Type,
+		Flags:             params.Flags,
+		Attachments:       attachments,
+		CreatedAt:         now,
+		UpdatedAt:         0,
+		Revision:          1,
+		DeletedAt:         0,
+		MentionChannelIDs: []int64{},
 	}
 	if params.ReferencedMessageID != 0 {
 		row.ReferencedMessageID = sql.NullInt64{Int64: params.ReferencedMessageID, Valid: true}
@@ -216,7 +219,8 @@ func (s *SQLStore) ReplaceMessageMentions(ctx context.Context, messageID int64, 
 	if _, err := s.q.Exec(ctx, DeleteMessageRoleMentionsStatement, messageID); err != nil {
 		return err
 	}
-	if _, err := s.q.Exec(ctx, UpdateMessageMentionEveryoneStatement, messageID, mentions.Everyone); err != nil {
+	channelIDs := uniquePositiveIDs(mentions.ChannelIDs)
+	if _, err := s.q.Exec(ctx, UpdateMessageMentionEveryoneStatement, messageID, mentions.Everyone, channelIDs); err != nil {
 		return err
 	}
 	if err := s.batchInsertMentions(ctx, messageID, mentions.UserIDs, 1); err != nil {
@@ -285,6 +289,9 @@ func (s *SQLStore) ListMessagesMentions(ctx context.Context, messageIDs []int64)
 	}
 	for _, row := range everyoneRows {
 		byMessage[row.MessageID].Everyone = row.Everyone
+		if len(row.ChannelIDs) > 0 {
+			byMessage[row.MessageID].ChannelIDs = append([]int64(nil), row.ChannelIDs...)
+		}
 	}
 	return byMessage, nil
 }
@@ -419,7 +426,10 @@ func (r *messageRow) toModel() (*model.Message, error) {
 	if r.EditedAt.Valid {
 		message.EditedAt = r.EditedAt.Int64
 	}
-	message.Mentions = model.MessageMentions{Everyone: r.MentionEveryone}
+	message.Mentions = model.MessageMentions{
+		Everyone:   r.MentionEveryone,
+		ChannelIDs: append([]int64(nil), r.MentionChannelIDs...),
+	}
 	return message, nil
 }
 

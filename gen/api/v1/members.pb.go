@@ -798,6 +798,283 @@ func (b0 UpdateCurrentGuildMemberResponse_builder) Build() *UpdateCurrentGuildMe
 	return m0
 }
 
+// UpdateGuildMemberRequest updates another member's nickname or timeout state.
+type UpdateGuildMemberRequest struct {
+	state                                 protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_GuildId                    int64                  `protobuf:"varint,1,opt,name=guild_id,json=guildId"`
+	xxx_hidden_UserId                     int64                  `protobuf:"varint,2,opt,name=user_id,json=userId"`
+	xxx_hidden_Nickname                   *string                `protobuf:"bytes,3,opt,name=nickname"`
+	xxx_hidden_CommunicationDisabledUntil int64                  `protobuf:"varint,4,opt,name=communication_disabled_until,json=communicationDisabledUntil"`
+	xxx_hidden_Reason                     *string                `protobuf:"bytes,5,opt,name=reason"`
+	XXX_raceDetectHookData                protoimpl.RaceDetectHookData
+	XXX_presence                          [1]uint32
+	unknownFields                         protoimpl.UnknownFields
+	sizeCache                             protoimpl.SizeCache
+}
+
+func (x *UpdateGuildMemberRequest) Reset() {
+	*x = UpdateGuildMemberRequest{}
+	mi := &file_api_v1_members_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGuildMemberRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGuildMemberRequest) ProtoMessage() {}
+
+func (x *UpdateGuildMemberRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_members_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateGuildMemberRequest) GetGuildId() int64 {
+	if x != nil {
+		return x.xxx_hidden_GuildId
+	}
+	return 0
+}
+
+func (x *UpdateGuildMemberRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *UpdateGuildMemberRequest) GetNickname() string {
+	if x != nil {
+		if x.xxx_hidden_Nickname != nil {
+			return *x.xxx_hidden_Nickname
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpdateGuildMemberRequest) GetCommunicationDisabledUntil() int64 {
+	if x != nil {
+		return x.xxx_hidden_CommunicationDisabledUntil
+	}
+	return 0
+}
+
+func (x *UpdateGuildMemberRequest) GetReason() string {
+	if x != nil {
+		if x.xxx_hidden_Reason != nil {
+			return *x.xxx_hidden_Reason
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpdateGuildMemberRequest) SetGuildId(v int64) {
+	x.xxx_hidden_GuildId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *UpdateGuildMemberRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *UpdateGuildMemberRequest) SetNickname(v string) {
+	x.xxx_hidden_Nickname = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *UpdateGuildMemberRequest) SetCommunicationDisabledUntil(v int64) {
+	x.xxx_hidden_CommunicationDisabledUntil = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *UpdateGuildMemberRequest) SetReason(v string) {
+	x.xxx_hidden_Reason = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *UpdateGuildMemberRequest) HasGuildId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UpdateGuildMemberRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *UpdateGuildMemberRequest) HasNickname() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *UpdateGuildMemberRequest) HasCommunicationDisabledUntil() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *UpdateGuildMemberRequest) HasReason() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *UpdateGuildMemberRequest) ClearGuildId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_GuildId = 0
+}
+
+func (x *UpdateGuildMemberRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_UserId = 0
+}
+
+func (x *UpdateGuildMemberRequest) ClearNickname() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Nickname = nil
+}
+
+func (x *UpdateGuildMemberRequest) ClearCommunicationDisabledUntil() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_CommunicationDisabledUntil = 0
+}
+
+func (x *UpdateGuildMemberRequest) ClearReason() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Reason = nil
+}
+
+type UpdateGuildMemberRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Guild of the membership.
+	GuildId *int64
+	// Member to update.
+	UserId *int64
+	// Optional replacement guild nickname. An empty value clears it.
+	Nickname *string
+	// Optional Unix timestamp in milliseconds until which the member is timed
+	// out. Zero clears any active timeout.
+	CommunicationDisabledUntil *int64
+	// Optional moderator reason recorded in the audit log.
+	Reason *string
+}
+
+func (b0 UpdateGuildMemberRequest_builder) Build() *UpdateGuildMemberRequest {
+	m0 := &UpdateGuildMemberRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.GuildId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_GuildId = *b.GuildId
+	}
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	if b.Nickname != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_Nickname = b.Nickname
+	}
+	if b.CommunicationDisabledUntil != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_CommunicationDisabledUntil = *b.CommunicationDisabledUntil
+	}
+	if b.Reason != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Reason = b.Reason
+	}
+	return m0
+}
+
+// UpdateGuildMemberResponse returns the updated membership.
+type UpdateGuildMemberResponse struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Member *GuildMember           `protobuf:"bytes,1,opt,name=member"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *UpdateGuildMemberResponse) Reset() {
+	*x = UpdateGuildMemberResponse{}
+	mi := &file_api_v1_members_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGuildMemberResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGuildMemberResponse) ProtoMessage() {}
+
+func (x *UpdateGuildMemberResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_members_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateGuildMemberResponse) GetMember() *GuildMember {
+	if x != nil {
+		return x.xxx_hidden_Member
+	}
+	return nil
+}
+
+func (x *UpdateGuildMemberResponse) SetMember(v *GuildMember) {
+	x.xxx_hidden_Member = v
+}
+
+func (x *UpdateGuildMemberResponse) HasMember() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Member != nil
+}
+
+func (x *UpdateGuildMemberResponse) ClearMember() {
+	x.xxx_hidden_Member = nil
+}
+
+type UpdateGuildMemberResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Member *GuildMember
+}
+
+func (b0 UpdateGuildMemberResponse_builder) Build() *UpdateGuildMemberResponse {
+	m0 := &UpdateGuildMemberResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Member = b.Member
+	return m0
+}
+
 // KickGuildMemberRequest removes one member from one Guild.
 type KickGuildMemberRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
@@ -811,7 +1088,7 @@ type KickGuildMemberRequest struct {
 
 func (x *KickGuildMemberRequest) Reset() {
 	*x = KickGuildMemberRequest{}
-	mi := &file_api_v1_members_proto_msgTypes[8]
+	mi := &file_api_v1_members_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -823,7 +1100,7 @@ func (x *KickGuildMemberRequest) String() string {
 func (*KickGuildMemberRequest) ProtoMessage() {}
 
 func (x *KickGuildMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[8]
+	mi := &file_api_v1_members_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -918,7 +1195,7 @@ type KickGuildMemberResponse struct {
 
 func (x *KickGuildMemberResponse) Reset() {
 	*x = KickGuildMemberResponse{}
-	mi := &file_api_v1_members_proto_msgTypes[9]
+	mi := &file_api_v1_members_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -930,7 +1207,7 @@ func (x *KickGuildMemberResponse) String() string {
 func (*KickGuildMemberResponse) ProtoMessage() {}
 
 func (x *KickGuildMemberResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[9]
+	mi := &file_api_v1_members_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -996,7 +1273,7 @@ type BanGuildMemberRequest struct {
 
 func (x *BanGuildMemberRequest) Reset() {
 	*x = BanGuildMemberRequest{}
-	mi := &file_api_v1_members_proto_msgTypes[10]
+	mi := &file_api_v1_members_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1008,7 +1285,7 @@ func (x *BanGuildMemberRequest) String() string {
 func (*BanGuildMemberRequest) ProtoMessage() {}
 
 func (x *BanGuildMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[10]
+	mi := &file_api_v1_members_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1134,7 +1411,7 @@ type BanGuildMemberResponse struct {
 
 func (x *BanGuildMemberResponse) Reset() {
 	*x = BanGuildMemberResponse{}
-	mi := &file_api_v1_members_proto_msgTypes[11]
+	mi := &file_api_v1_members_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1146,7 +1423,7 @@ func (x *BanGuildMemberResponse) String() string {
 func (*BanGuildMemberResponse) ProtoMessage() {}
 
 func (x *BanGuildMemberResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[11]
+	mi := &file_api_v1_members_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1206,7 +1483,7 @@ type UnbanGuildMemberRequest struct {
 
 func (x *UnbanGuildMemberRequest) Reset() {
 	*x = UnbanGuildMemberRequest{}
-	mi := &file_api_v1_members_proto_msgTypes[12]
+	mi := &file_api_v1_members_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1218,7 +1495,7 @@ func (x *UnbanGuildMemberRequest) String() string {
 func (*UnbanGuildMemberRequest) ProtoMessage() {}
 
 func (x *UnbanGuildMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[12]
+	mi := &file_api_v1_members_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1313,7 +1590,7 @@ type UnbanGuildMemberResponse struct {
 
 func (x *UnbanGuildMemberResponse) Reset() {
 	*x = UnbanGuildMemberResponse{}
-	mi := &file_api_v1_members_proto_msgTypes[13]
+	mi := &file_api_v1_members_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1325,7 +1602,7 @@ func (x *UnbanGuildMemberResponse) String() string {
 func (*UnbanGuildMemberResponse) ProtoMessage() {}
 
 func (x *UnbanGuildMemberResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[13]
+	mi := &file_api_v1_members_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1391,7 +1668,7 @@ type ListGuildBansRequest struct {
 
 func (x *ListGuildBansRequest) Reset() {
 	*x = ListGuildBansRequest{}
-	mi := &file_api_v1_members_proto_msgTypes[14]
+	mi := &file_api_v1_members_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1403,7 +1680,7 @@ func (x *ListGuildBansRequest) String() string {
 func (*ListGuildBansRequest) ProtoMessage() {}
 
 func (x *ListGuildBansRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[14]
+	mi := &file_api_v1_members_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1534,7 +1811,7 @@ type ListGuildBansResponse struct {
 
 func (x *ListGuildBansResponse) Reset() {
 	*x = ListGuildBansResponse{}
-	mi := &file_api_v1_members_proto_msgTypes[15]
+	mi := &file_api_v1_members_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1546,7 +1823,7 @@ func (x *ListGuildBansResponse) String() string {
 func (*ListGuildBansResponse) ProtoMessage() {}
 
 func (x *ListGuildBansResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[15]
+	mi := &file_api_v1_members_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1632,7 +1909,7 @@ type LeaveGuildRequest struct {
 
 func (x *LeaveGuildRequest) Reset() {
 	*x = LeaveGuildRequest{}
-	mi := &file_api_v1_members_proto_msgTypes[16]
+	mi := &file_api_v1_members_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1644,7 +1921,7 @@ func (x *LeaveGuildRequest) String() string {
 func (*LeaveGuildRequest) ProtoMessage() {}
 
 func (x *LeaveGuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[16]
+	mi := &file_api_v1_members_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1709,7 +1986,7 @@ type LeaveGuildResponse struct {
 
 func (x *LeaveGuildResponse) Reset() {
 	*x = LeaveGuildResponse{}
-	mi := &file_api_v1_members_proto_msgTypes[17]
+	mi := &file_api_v1_members_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1721,7 +1998,7 @@ func (x *LeaveGuildResponse) String() string {
 func (*LeaveGuildResponse) ProtoMessage() {}
 
 func (x *LeaveGuildResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[17]
+	mi := &file_api_v1_members_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1786,7 +2063,7 @@ type TransferGuildOwnershipRequest struct {
 
 func (x *TransferGuildOwnershipRequest) Reset() {
 	*x = TransferGuildOwnershipRequest{}
-	mi := &file_api_v1_members_proto_msgTypes[18]
+	mi := &file_api_v1_members_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1798,7 +2075,7 @@ func (x *TransferGuildOwnershipRequest) String() string {
 func (*TransferGuildOwnershipRequest) ProtoMessage() {}
 
 func (x *TransferGuildOwnershipRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[18]
+	mi := &file_api_v1_members_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1891,7 +2168,7 @@ type TransferGuildOwnershipResponse struct {
 
 func (x *TransferGuildOwnershipResponse) Reset() {
 	*x = TransferGuildOwnershipResponse{}
-	mi := &file_api_v1_members_proto_msgTypes[19]
+	mi := &file_api_v1_members_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1903,7 +2180,7 @@ func (x *TransferGuildOwnershipResponse) String() string {
 func (*TransferGuildOwnershipResponse) ProtoMessage() {}
 
 func (x *TransferGuildOwnershipResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_members_proto_msgTypes[19]
+	mi := &file_api_v1_members_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1977,6 +2254,14 @@ const file_api_v1_members_proto_rawDesc = "" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\x1a\n" +
 	"\bnickname\x18\x02 \x01(\tR\bnickname\"O\n" +
 	" UpdateCurrentGuildMemberResponse\x12+\n" +
+	"\x06member\x18\x01 \x01(\v2\x13.api.v1.GuildMemberR\x06member\"\xc4\x01\n" +
+	"\x18UpdateGuildMemberRequest\x12\x19\n" +
+	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\x12\x1a\n" +
+	"\bnickname\x18\x03 \x01(\tR\bnickname\x12@\n" +
+	"\x1ccommunication_disabled_until\x18\x04 \x01(\x03R\x1acommunicationDisabledUntil\x12\x16\n" +
+	"\x06reason\x18\x05 \x01(\tR\x06reason\"H\n" +
+	"\x19UpdateGuildMemberResponse\x12+\n" +
 	"\x06member\x18\x01 \x01(\v2\x13.api.v1.GuildMemberR\x06member\"L\n" +
 	"\x16KickGuildMemberRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\x17\n" +
@@ -2015,7 +2300,7 @@ const file_api_v1_members_proto_rawDesc = "" +
 	"\n" +
 	"com.api.v1B\fMembersProtoP\x01Z*github.com/soasurs/cordis/gen/api/v1;apiv1\xa2\x02\x03AXX\xaa\x02\x06Api.V1\xca\x02\x06Api\\V1\xe2\x02\x12Api\\V1\\GPBMetadata\xea\x02\aApi::V1b\beditionsp\xe8\a"
 
-var file_api_v1_members_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_api_v1_members_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_api_v1_members_proto_goTypes = []any{
 	(*AddGuildMemberRequest)(nil),            // 0: api.v1.AddGuildMemberRequest
 	(*AddGuildMemberResponse)(nil),           // 1: api.v1.AddGuildMemberResponse
@@ -2025,35 +2310,38 @@ var file_api_v1_members_proto_goTypes = []any{
 	(*ListGuildMembersResponse)(nil),         // 5: api.v1.ListGuildMembersResponse
 	(*UpdateCurrentGuildMemberRequest)(nil),  // 6: api.v1.UpdateCurrentGuildMemberRequest
 	(*UpdateCurrentGuildMemberResponse)(nil), // 7: api.v1.UpdateCurrentGuildMemberResponse
-	(*KickGuildMemberRequest)(nil),           // 8: api.v1.KickGuildMemberRequest
-	(*KickGuildMemberResponse)(nil),          // 9: api.v1.KickGuildMemberResponse
-	(*BanGuildMemberRequest)(nil),            // 10: api.v1.BanGuildMemberRequest
-	(*BanGuildMemberResponse)(nil),           // 11: api.v1.BanGuildMemberResponse
-	(*UnbanGuildMemberRequest)(nil),          // 12: api.v1.UnbanGuildMemberRequest
-	(*UnbanGuildMemberResponse)(nil),         // 13: api.v1.UnbanGuildMemberResponse
-	(*ListGuildBansRequest)(nil),             // 14: api.v1.ListGuildBansRequest
-	(*ListGuildBansResponse)(nil),            // 15: api.v1.ListGuildBansResponse
-	(*LeaveGuildRequest)(nil),                // 16: api.v1.LeaveGuildRequest
-	(*LeaveGuildResponse)(nil),               // 17: api.v1.LeaveGuildResponse
-	(*TransferGuildOwnershipRequest)(nil),    // 18: api.v1.TransferGuildOwnershipRequest
-	(*TransferGuildOwnershipResponse)(nil),   // 19: api.v1.TransferGuildOwnershipResponse
-	(*GuildMember)(nil),                      // 20: api.v1.GuildMember
-	(*GuildBan)(nil),                         // 21: api.v1.GuildBan
-	(*Guild)(nil),                            // 22: api.v1.Guild
+	(*UpdateGuildMemberRequest)(nil),         // 8: api.v1.UpdateGuildMemberRequest
+	(*UpdateGuildMemberResponse)(nil),        // 9: api.v1.UpdateGuildMemberResponse
+	(*KickGuildMemberRequest)(nil),           // 10: api.v1.KickGuildMemberRequest
+	(*KickGuildMemberResponse)(nil),          // 11: api.v1.KickGuildMemberResponse
+	(*BanGuildMemberRequest)(nil),            // 12: api.v1.BanGuildMemberRequest
+	(*BanGuildMemberResponse)(nil),           // 13: api.v1.BanGuildMemberResponse
+	(*UnbanGuildMemberRequest)(nil),          // 14: api.v1.UnbanGuildMemberRequest
+	(*UnbanGuildMemberResponse)(nil),         // 15: api.v1.UnbanGuildMemberResponse
+	(*ListGuildBansRequest)(nil),             // 16: api.v1.ListGuildBansRequest
+	(*ListGuildBansResponse)(nil),            // 17: api.v1.ListGuildBansResponse
+	(*LeaveGuildRequest)(nil),                // 18: api.v1.LeaveGuildRequest
+	(*LeaveGuildResponse)(nil),               // 19: api.v1.LeaveGuildResponse
+	(*TransferGuildOwnershipRequest)(nil),    // 20: api.v1.TransferGuildOwnershipRequest
+	(*TransferGuildOwnershipResponse)(nil),   // 21: api.v1.TransferGuildOwnershipResponse
+	(*GuildMember)(nil),                      // 22: api.v1.GuildMember
+	(*GuildBan)(nil),                         // 23: api.v1.GuildBan
+	(*Guild)(nil),                            // 24: api.v1.Guild
 }
 var file_api_v1_members_proto_depIdxs = []int32{
-	20, // 0: api.v1.AddGuildMemberResponse.member:type_name -> api.v1.GuildMember
-	20, // 1: api.v1.GetGuildMemberResponse.member:type_name -> api.v1.GuildMember
-	20, // 2: api.v1.ListGuildMembersResponse.members:type_name -> api.v1.GuildMember
-	20, // 3: api.v1.UpdateCurrentGuildMemberResponse.member:type_name -> api.v1.GuildMember
-	21, // 4: api.v1.BanGuildMemberResponse.ban:type_name -> api.v1.GuildBan
-	21, // 5: api.v1.ListGuildBansResponse.bans:type_name -> api.v1.GuildBan
-	22, // 6: api.v1.TransferGuildOwnershipResponse.guild:type_name -> api.v1.Guild
-	7,  // [7:7] is the sub-list for method output_type
-	7,  // [7:7] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	22, // 0: api.v1.AddGuildMemberResponse.member:type_name -> api.v1.GuildMember
+	22, // 1: api.v1.GetGuildMemberResponse.member:type_name -> api.v1.GuildMember
+	22, // 2: api.v1.ListGuildMembersResponse.members:type_name -> api.v1.GuildMember
+	22, // 3: api.v1.UpdateCurrentGuildMemberResponse.member:type_name -> api.v1.GuildMember
+	22, // 4: api.v1.UpdateGuildMemberResponse.member:type_name -> api.v1.GuildMember
+	23, // 5: api.v1.BanGuildMemberResponse.ban:type_name -> api.v1.GuildBan
+	23, // 6: api.v1.ListGuildBansResponse.bans:type_name -> api.v1.GuildBan
+	24, // 7: api.v1.TransferGuildOwnershipResponse.guild:type_name -> api.v1.Guild
+	8,  // [8:8] is the sub-list for method output_type
+	8,  // [8:8] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_api_v1_members_proto_init() }
@@ -2068,7 +2356,7 @@ func file_api_v1_members_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_v1_members_proto_rawDesc), len(file_api_v1_members_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

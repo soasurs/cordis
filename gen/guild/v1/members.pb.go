@@ -713,16 +713,19 @@ func (b0 ListGuildMembersResponse_builder) Build() *ListGuildMembersResponse {
 	return m0
 }
 
-// UpdateGuildMemberRequest updates one member's Guild nickname.
+// UpdateGuildMemberRequest updates one member's nickname or timeout state.
 type UpdateGuildMemberRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_GuildId     int64                  `protobuf:"varint,1,opt,name=guild_id,json=guildId"`
-	xxx_hidden_ActorUserId int64                  `protobuf:"varint,2,opt,name=actor_user_id,json=actorUserId"`
-	xxx_hidden_Nickname    *string                `protobuf:"bytes,3,opt,name=nickname"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                                 protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_GuildId                    int64                  `protobuf:"varint,1,opt,name=guild_id,json=guildId"`
+	xxx_hidden_ActorUserId                int64                  `protobuf:"varint,2,opt,name=actor_user_id,json=actorUserId"`
+	xxx_hidden_Nickname                   *string                `protobuf:"bytes,3,opt,name=nickname"`
+	xxx_hidden_TargetUserId               int64                  `protobuf:"varint,4,opt,name=target_user_id,json=targetUserId"`
+	xxx_hidden_CommunicationDisabledUntil int64                  `protobuf:"varint,5,opt,name=communication_disabled_until,json=communicationDisabledUntil"`
+	xxx_hidden_Reason                     *string                `protobuf:"bytes,6,opt,name=reason"`
+	XXX_raceDetectHookData                protoimpl.RaceDetectHookData
+	XXX_presence                          [1]uint32
+	unknownFields                         protoimpl.UnknownFields
+	sizeCache                             protoimpl.SizeCache
 }
 
 func (x *UpdateGuildMemberRequest) Reset() {
@@ -774,19 +777,58 @@ func (x *UpdateGuildMemberRequest) GetNickname() string {
 	return ""
 }
 
+func (x *UpdateGuildMemberRequest) GetTargetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_TargetUserId
+	}
+	return 0
+}
+
+func (x *UpdateGuildMemberRequest) GetCommunicationDisabledUntil() int64 {
+	if x != nil {
+		return x.xxx_hidden_CommunicationDisabledUntil
+	}
+	return 0
+}
+
+func (x *UpdateGuildMemberRequest) GetReason() string {
+	if x != nil {
+		if x.xxx_hidden_Reason != nil {
+			return *x.xxx_hidden_Reason
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *UpdateGuildMemberRequest) SetGuildId(v int64) {
 	x.xxx_hidden_GuildId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
 }
 
 func (x *UpdateGuildMemberRequest) SetActorUserId(v int64) {
 	x.xxx_hidden_ActorUserId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
 }
 
 func (x *UpdateGuildMemberRequest) SetNickname(v string) {
 	x.xxx_hidden_Nickname = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+}
+
+func (x *UpdateGuildMemberRequest) SetTargetUserId(v int64) {
+	x.xxx_hidden_TargetUserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *UpdateGuildMemberRequest) SetCommunicationDisabledUntil(v int64) {
+	x.xxx_hidden_CommunicationDisabledUntil = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *UpdateGuildMemberRequest) SetReason(v string) {
+	x.xxx_hidden_Reason = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
 }
 
 func (x *UpdateGuildMemberRequest) HasGuildId() bool {
@@ -810,6 +852,27 @@ func (x *UpdateGuildMemberRequest) HasNickname() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *UpdateGuildMemberRequest) HasTargetUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *UpdateGuildMemberRequest) HasCommunicationDisabledUntil() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *UpdateGuildMemberRequest) HasReason() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
 func (x *UpdateGuildMemberRequest) ClearGuildId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_GuildId = 0
@@ -825,6 +888,21 @@ func (x *UpdateGuildMemberRequest) ClearNickname() {
 	x.xxx_hidden_Nickname = nil
 }
 
+func (x *UpdateGuildMemberRequest) ClearTargetUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_TargetUserId = 0
+}
+
+func (x *UpdateGuildMemberRequest) ClearCommunicationDisabledUntil() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_CommunicationDisabledUntil = 0
+}
+
+func (x *UpdateGuildMemberRequest) ClearReason() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Reason = nil
+}
+
 type UpdateGuildMemberRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -833,8 +911,15 @@ type UpdateGuildMemberRequest_builder struct {
 	// Authenticated user performing the request; trusted only from
 	// authenticated internal callers.
 	ActorUserId *int64
-	// Replaces the actor's guild nickname. An empty value clears it.
+	// Replaces the target member's guild nickname. An empty value clears it.
 	Nickname *string
+	// Optional member to update. Omission defaults to actor_user_id.
+	TargetUserId *int64
+	// Optional Unix timestamp in milliseconds until which the member is timed
+	// out. Zero clears any active timeout.
+	CommunicationDisabledUntil *int64
+	// Optional moderator reason recorded in the audit log.
+	Reason *string
 }
 
 func (b0 UpdateGuildMemberRequest_builder) Build() *UpdateGuildMemberRequest {
@@ -842,16 +927,28 @@ func (b0 UpdateGuildMemberRequest_builder) Build() *UpdateGuildMemberRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.GuildId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
 		x.xxx_hidden_GuildId = *b.GuildId
 	}
 	if b.ActorUserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
 		x.xxx_hidden_ActorUserId = *b.ActorUserId
 	}
 	if b.Nickname != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
 		x.xxx_hidden_Nickname = b.Nickname
+	}
+	if b.TargetUserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		x.xxx_hidden_TargetUserId = *b.TargetUserId
+	}
+	if b.CommunicationDisabledUntil != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_CommunicationDisabledUntil = *b.CommunicationDisabledUntil
+	}
+	if b.Reason != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_Reason = b.Reason
 	}
 	return m0
 }
@@ -2293,11 +2390,14 @@ const file_guild_v1_members_proto_rawDesc = "" +
 	"\x18ListGuildMembersResponse\x12/\n" +
 	"\amembers\x18\x01 \x03(\v2\x15.guild.v1.GuildMemberR\amembers\x12\x1f\n" +
 	"\vnext_cursor\x18\x02 \x01(\tR\n" +
-	"nextCursor\"u\n" +
+	"nextCursor\"\xf5\x01\n" +
 	"\x18UpdateGuildMemberRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\"\n" +
 	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\x12\x1a\n" +
-	"\bnickname\x18\x03 \x01(\tR\bnickname\"J\n" +
+	"\bnickname\x18\x03 \x01(\tR\bnickname\x12$\n" +
+	"\x0etarget_user_id\x18\x04 \x01(\x03R\ftargetUserId\x12@\n" +
+	"\x1ccommunication_disabled_until\x18\x05 \x01(\x03R\x1acommunicationDisabledUntil\x12\x16\n" +
+	"\x06reason\x18\x06 \x01(\tR\x06reason\"J\n" +
 	"\x19UpdateGuildMemberResponse\x12-\n" +
 	"\x06member\x18\x01 \x01(\v2\x15.guild.v1.GuildMemberR\x06member\"p\n" +
 	"\x16KickGuildMemberRequest\x12\x19\n" +

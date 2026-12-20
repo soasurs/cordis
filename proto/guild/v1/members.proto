@@ -61,15 +61,22 @@ message ListGuildMembersResponse {
   string next_cursor = 2;
 }
 
-// UpdateGuildMemberRequest updates one member's Guild nickname.
+// UpdateGuildMemberRequest updates one member's nickname or timeout state.
 message UpdateGuildMemberRequest {
   // Guild of the membership.
   int64 guild_id = 1;
   // Authenticated user performing the request; trusted only from
   // authenticated internal callers.
   int64 actor_user_id = 2;
-  // Replaces the actor's guild nickname. An empty value clears it.
+  // Replaces the target member's guild nickname. An empty value clears it.
   string nickname = 3;
+  // Optional member to update. Omission defaults to actor_user_id.
+  int64 target_user_id = 4;
+  // Optional Unix timestamp in milliseconds until which the member is timed
+  // out. Zero clears any active timeout.
+  int64 communication_disabled_until = 5;
+  // Optional moderator reason recorded in the audit log.
+  string reason = 6;
 }
 
 // UpdateGuildMemberResponse returns the updated membership.

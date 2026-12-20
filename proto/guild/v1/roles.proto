@@ -19,6 +19,12 @@ message CreateGuildRoleRequest {
   uint64 permissions = 4;
   // Optional opaque key identifying one client-side role creation intent.
   string idempotency_key = 5;
+  // 24-bit RGB color (0x000000 to 0xFFFFFF). Zero uses the default color.
+  uint32 color = 6;
+  // Whether members with this role are displayed separately in member lists.
+  bool hoist = 7;
+  // Whether anyone may mention this role without MENTION_EVERYONE.
+  bool mentionable = 8;
 }
 
 // CreateGuildRoleResponse returns the stored role.
@@ -72,6 +78,12 @@ message UpdateGuildRoleRequest {
   // Bitwise OR of GuildPermission values. The actor may grant only
   // permissions they hold.
   uint64 permissions = 5;
+  // Optional 24-bit RGB color (0x000000 to 0xFFFFFF).
+  uint32 color = 6;
+  // Optional hoist flag.
+  bool hoist = 7;
+  // Optional mentionable flag.
+  bool mentionable = 8;
 }
 
 // UpdateGuildRoleResponse returns the updated role.

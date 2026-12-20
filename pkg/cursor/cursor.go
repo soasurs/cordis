@@ -26,9 +26,12 @@ const (
 	KindGuildInvites        = "guild_invites"
 	KindGuildRoleMembers    = "guild_role_members"
 	KindGuildMentionTargets = "guild_mention_targets"
+	KindGuildAuditLogs      = "guild_audit_logs"
 	KindDmChannels          = "dm_channels"
 	KindReactionUsers       = "reaction_users"
 	KindRelationships       = "relationships"
+	KindMessageSearch       = "message_search"
+	KindChannelThreads      = "channel_threads"
 )
 
 // ErrInvalid is returned when a cursor string cannot be decoded or verified.

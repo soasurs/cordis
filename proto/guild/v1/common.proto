@@ -31,6 +31,14 @@ enum GuildPermission {
   GUILD_PERMISSION_CREATE_INVITE = 1024;
   // Allows the message author to mention roles and @everyone in a channel.
   GUILD_PERMISSION_MENTION_EVERYONE = 2048;
+  // Allows viewing the Guild audit log.
+  GUILD_PERMISSION_VIEW_AUDIT_LOG = 4096;
+  // Allows editing other members' Guild nicknames.
+  GUILD_PERMISSION_MANAGE_NICKNAMES = 8192;
+  // Allows timing out members and removing timeouts.
+  GUILD_PERMISSION_MODERATE_MEMBERS = 16384;
+  // Allows managing and archiving threads in a channel.
+  GUILD_PERMISSION_MANAGE_THREADS = 32768;
 }
 
 // GuildChannelType identifies the behavior and nesting rules of a channel.
@@ -101,6 +109,9 @@ message GuildMember {
   int64 revision = 4;
   int64 joined_at = 5;
   int64 updated_at = 6;
+  // Unix timestamp in milliseconds until which this member is timed out; zero
+  // means not timed out.
+  int64 communication_disabled_until = 7;
 }
 
 // GuildBan records an active Guild ban and the moderator who created it.
@@ -131,6 +142,12 @@ message GuildRole {
   int64 revision = 7;
   int64 created_at = 8;
   int64 updated_at = 9;
+  // 24-bit RGB color (0x000000 to 0xFFFFFF). Zero uses the default color.
+  uint32 color = 10;
+  // Whether members with this role are displayed separately in member lists.
+  bool hoist = 11;
+  // Whether anyone may mention this role without MENTION_EVERYONE.
+  bool mentionable = 12;
 }
 
 // GuildChannel is a text, category, or voice channel within one Guild.
@@ -150,6 +167,10 @@ message GuildChannel {
   int64 updated_at = 9;
   // Parent category ID, or zero when the channel is at the Guild root.
   int64 parent_id = 10;
+  // Slowmode delay in seconds per user (0 to 21600). Zero disables slowmode.
+  int32 rate_limit_per_user = 11;
+  // Whether the channel is marked as age-restricted / NSFW.
+  bool nsfw = 12;
 }
 
 // GuildChannelPermissionOverwrite adjusts a role or member's permissions in a

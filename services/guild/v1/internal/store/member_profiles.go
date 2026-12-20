@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 
@@ -23,15 +24,20 @@ type guildMemberProfileRow struct {
 }
 
 func (s *SQLStore) SearchGuildMentionUsers(ctx context.Context, params SearchGuildMentionUsersParams) ([]*model.GuildMemberProfile, error) {
-	pattern := escapeLikePrefix(params.Query) + "%"
+	escaped := escapeLikePrefix(params.Query)
+	prefixPattern := escaped + "%"
+	enableSubstring := utf8.RuneCountInString(params.Query) >= 2
+	substringPattern := "%" + escaped + "%"
 	rows, err := scanMany(ctx, s.q, searchGuildMentionUsersQuery, pgx.RowToStructByName[guildMemberProfileRow],
 		params.GuildID,
-		pattern,
+		prefixPattern,
 		params.After,
 		params.AfterMatchRank,
 		params.AfterUsername,
 		params.AfterUserID,
 		params.Limit,
+		enableSubstring,
+		substringPattern,
 	)
 	if err != nil {
 		return nil, err

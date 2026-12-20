@@ -1,0 +1,92 @@
+edition = "2023";
+
+package api.v1;
+
+import "api/v1/user.proto";
+
+// GuildAuditLogActionType identifies the audited administrative action.
+enum GuildAuditLogActionType {
+  // No action filter.
+  GUILD_AUDIT_LOG_ACTION_TYPE_UNSPECIFIED = 0;
+  // Guild metadata was updated.
+  GUILD_AUDIT_LOG_ACTION_TYPE_GUILD_UPDATE = 1;
+  // A channel was created.
+  GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_CREATE = 10;
+  // A channel was updated.
+  GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_UPDATE = 11;
+  // A channel was deleted.
+  GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_DELETE = 12;
+  // A channel permission overwrite was created or replaced.
+  GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_OVERWRITE_UPDATE = 13;
+  // A channel permission overwrite was deleted.
+  GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_OVERWRITE_DELETE = 14;
+  // A member was kicked from the Guild.
+  GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_KICK = 20;
+  // A member was banned from the Guild.
+  GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_BAN_ADD = 21;
+  // A member ban was removed.
+  GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_BAN_REMOVE = 22;
+  // A member's nickname or timeout state was updated by a moderator.
+  GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_UPDATE = 23;
+  // A member's role assignments were updated.
+  GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_ROLE_UPDATE = 24;
+  // A role was created.
+  GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_CREATE = 30;
+  // A role was updated.
+  GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_UPDATE = 31;
+  // A role was deleted.
+  GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_DELETE = 32;
+  // An invite was created.
+  GUILD_AUDIT_LOG_ACTION_TYPE_INVITE_CREATE = 40;
+  // An invite was deleted.
+  GUILD_AUDIT_LOG_ACTION_TYPE_INVITE_DELETE = 41;
+}
+
+// GuildAuditLogEntry records one administrative mutation in a Guild.
+// All timestamps are Unix time in milliseconds.
+message GuildAuditLogEntry {
+  // Unique audit log entry ID.
+  int64 id = 1;
+  // Guild where the action occurred.
+  int64 guild_id = 2;
+  // User who performed the action.
+  int64 actor_user_id = 3;
+  // Type of action performed.
+  GuildAuditLogActionType action_type = 4;
+  // Kind of target entity (for example guild, channel, member, role, invite).
+  string target_type = 5;
+  // ID of the target entity, or zero when not applicable.
+  int64 target_id = 6;
+  // Optional moderator-supplied reason.
+  string reason = 7;
+  // JSON object describing the changed fields.
+  string changes_json = 8;
+  // Creation timestamp in Unix milliseconds.
+  int64 created_at = 9;
+  // Current public profile of the user who performed the action.
+  UserProfile actor = 10;
+}
+
+// ListGuildAuditLogsRequest pages audit log entries for one Guild.
+message ListGuildAuditLogsRequest {
+  // Guild whose audit log is queried.
+  int64 guild_id = 1;
+  // Optional action type filter. Unspecified returns all actions.
+  GuildAuditLogActionType action_type = 2;
+  // Optional actor user ID filter. Zero disables the filter.
+  int64 actor_user_id = 3;
+  // Optional target entity ID filter. Zero disables the filter.
+  int64 target_id = 4;
+  // Opaque continuation from ListGuildAuditLogsResponse.next_cursor.
+  string cursor = 5;
+  // Maximum results per page. Zero uses the default of 50; maximum is 100.
+  int32 limit = 6;
+}
+
+// ListGuildAuditLogsResponse returns a page of audit log entries.
+message ListGuildAuditLogsResponse {
+  // Matching audit log entries ordered by ID descending.
+  repeated GuildAuditLogEntry entries = 1;
+  // Opaque cursor for the next page, omitted when no more entries remain.
+  string next_cursor = 2;
+}

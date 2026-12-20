@@ -2,6 +2,7 @@ edition = "2023";
 
 package api.v1;
 
+import "api/v1/audit_logs.proto";
 import "api/v1/channels.proto";
 import "api/v1/common.proto";
 import "api/v1/invites.proto";
@@ -39,6 +40,10 @@ service GuildService {
   rpc ListGuildMembers(ListGuildMembersRequest) returns (ListGuildMembersResponse);
   // UpdateCurrentGuildMember updates the caller's own Guild nickname.
   rpc UpdateCurrentGuildMember(UpdateCurrentGuildMemberRequest) returns (UpdateCurrentGuildMemberResponse);
+  // UpdateGuildMember updates another member's nickname or timeout state.
+  rpc UpdateGuildMember(UpdateGuildMemberRequest) returns (UpdateGuildMemberResponse);
+  // ListGuildAuditLogs pages audit log entries for one Guild.
+  rpc ListGuildAuditLogs(ListGuildAuditLogsRequest) returns (ListGuildAuditLogsResponse);
   // KickGuildMember removes one member from one Guild.
   rpc KickGuildMember(KickGuildMemberRequest) returns (KickGuildMemberResponse);
   // BanGuildMember bans one member and records the reason.

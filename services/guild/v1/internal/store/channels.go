@@ -10,20 +10,22 @@ import (
 )
 
 type channelRow struct {
-	ID              int64  `db:"id"`
-	GuildID         int64  `db:"guild_id"`
-	Name            string `db:"name"`
-	Type            int32  `db:"type"`
-	Position        int32  `db:"position"`
-	Topic           string `db:"topic"`
-	Revision        int64  `db:"revision"`
-	CreatedAt       int64  `db:"created_at"`
-	UpdatedAt       int64  `db:"updated_at"`
-	DeletedAt       int64  `db:"deleted_at"`
-	ParentID        int64  `db:"parent_id"`
-	LayoutRevision  int64  `db:"channel_layout_revision"`
-	HasChannel      bool   `db:"has_channel"`
-	SnapshotGuildID int64  `db:"snapshot_guild_id"`
+	ID               int64  `db:"id"`
+	GuildID          int64  `db:"guild_id"`
+	Name             string `db:"name"`
+	Type             int32  `db:"type"`
+	Position         int32  `db:"position"`
+	Topic            string `db:"topic"`
+	Revision         int64  `db:"revision"`
+	CreatedAt        int64  `db:"created_at"`
+	UpdatedAt        int64  `db:"updated_at"`
+	DeletedAt        int64  `db:"deleted_at"`
+	ParentID         int64  `db:"parent_id"`
+	RateLimitPerUser int32  `db:"rate_limit_per_user"`
+	NSFW             bool   `db:"nsfw"`
+	LayoutRevision   int64  `db:"channel_layout_revision"`
+	HasChannel       bool   `db:"has_channel"`
+	SnapshotGuildID  int64  `db:"snapshot_guild_id"`
 }
 
 type channelOverwriteRow struct {
@@ -47,7 +49,18 @@ func (s *SQLStore) CreateGuildChannel(
 	parentID int64,
 	createdAt int64,
 ) (*model.Channel, error) {
-	row, err := scanOne(ctx, s.q, createGuildChannelQuery, pgx.RowToStructByNameLax[channelRow], channelID, guildID, name, channelType, position, topic, parentID, createdAt)
+	return s.CreateGuildChannelWithMetadata(ctx, CreateGuildChannelParams{
+		ChannelID: channelID, GuildID: guildID, Name: name, ChannelType: channelType, Position: position,
+		Topic: topic, ParentID: parentID, CreatedAt: createdAt,
+	})
+}
+
+func (s *SQLStore) CreateGuildChannelWithMetadata(ctx context.Context, params CreateGuildChannelParams) (*model.Channel, error) {
+	row, err := scanOne(
+		ctx, s.q, createGuildChannelQuery, pgx.RowToStructByNameLax[channelRow],
+		params.ChannelID, params.GuildID, params.Name, params.ChannelType, params.Position,
+		params.Topic, params.ParentID, params.CreatedAt, params.RateLimitPerUser, params.NSFW,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -143,10 +156,19 @@ func (s *SQLStore) UpdateGuildChannel(ctx context.Context, params UpdateGuildCha
 	if params.ParentID != nil {
 		parentID = *params.ParentID
 	}
+	var rateLimitPerUser int32
+	if params.RateLimitPerUser != nil {
+		rateLimitPerUser = *params.RateLimitPerUser
+	}
+	var nsfw bool
+	if params.NSFW != nil {
+		nsfw = *params.NSFW
+	}
 	row, err := scanOne(
 		ctx, s.q, updateGuildChannelQuery, pgx.RowToStructByNameLax[channelRow],
 		params.ChannelID, params.Name != nil, name, params.Topic != nil, topic,
 		params.ParentID != nil, parentID, params.UpdatedAt,
+		params.RateLimitPerUser != nil, rateLimitPerUser, params.NSFW != nil, nsfw,
 	)
 	if err != nil {
 		return nil, err
@@ -299,7 +321,7 @@ func channelFromRow(row *channelRow) *model.Channel {
 		ID: row.ID, GuildID: row.GuildID, Name: row.Name, Type: row.Type,
 		Position: row.Position, Topic: row.Topic, Revision: row.Revision,
 		CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt, DeletedAt: row.DeletedAt,
-		ParentID: row.ParentID,
+		ParentID: row.ParentID, RateLimitPerUser: row.RateLimitPerUser, NSFW: row.NSFW,
 	}
 }
 

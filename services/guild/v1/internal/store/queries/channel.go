@@ -3,8 +3,9 @@ package queries
 // CreateGuildChannelQuery inserts a guild channel and returns the stored row.
 const CreateGuildChannelQuery = `
     INSERT INTO guild_channels (
-        id, guild_id, name, type, position, topic, revision, created_at, updated_at, deleted_at, parent_id
-    ) VALUES ($1, $2, $3, $4, $5, $6, 1, $8, 0, 0, $7)
+        id, guild_id, name, type, position, topic, revision, created_at, updated_at, deleted_at, parent_id,
+        rate_limit_per_user, nsfw
+    ) VALUES ($1, $2, $3, $4, $5, $6, 1, $8, 0, 0, $7, $9, $10)
     RETURNING ` + ChannelColumns
 
 // GetGuildChannelQuery returns one live guild channel.
@@ -42,7 +43,9 @@ const ListGuildChannelsWithRevisionQuery = `
         COALESCE(c.created_at, 0) AS created_at,
         COALESCE(c.updated_at, 0) AS updated_at,
         COALESCE(c.deleted_at, 0) AS deleted_at,
-        COALESCE(c.parent_id, 0) AS parent_id
+        COALESCE(c.parent_id, 0) AS parent_id,
+        COALESCE(c.rate_limit_per_user, 0) AS rate_limit_per_user,
+        COALESCE(c.nsfw, FALSE) AS nsfw
     FROM guilds AS g
     LEFT JOIN guild_channels AS c
       ON c.guild_id = g.id
@@ -69,7 +72,9 @@ const ListGuildChannelsWithRevisionsByGuildsQuery = `
         COALESCE(c.created_at, 0) AS created_at,
         COALESCE(c.updated_at, 0) AS updated_at,
         COALESCE(c.deleted_at, 0) AS deleted_at,
-        COALESCE(c.parent_id, 0) AS parent_id
+        COALESCE(c.parent_id, 0) AS parent_id,
+        COALESCE(c.rate_limit_per_user, 0) AS rate_limit_per_user,
+        COALESCE(c.nsfw, FALSE) AS nsfw
     FROM guilds AS g
     LEFT JOIN guild_channels AS c
       ON c.guild_id = g.id
@@ -96,6 +101,8 @@ const UpdateGuildChannelQuery = `
     SET name = CASE WHEN $2 THEN $3 ELSE name END,
         topic = CASE WHEN $4 THEN $5 ELSE topic END,
         parent_id = CASE WHEN $6 THEN $7 ELSE parent_id END,
+        rate_limit_per_user = CASE WHEN $9 THEN $10 ELSE rate_limit_per_user END,
+        nsfw = CASE WHEN $11 THEN $12 ELSE nsfw END,
         revision = revision + 1,
         updated_at = $8
     WHERE id = $1
@@ -150,7 +157,8 @@ const UpdateGuildChannelPositionsQuery = `
       AND c.id = requested.id
       AND c.deleted_at = 0
     RETURNING c.id, c.guild_id, c.name, c.type, c.position, c.topic,
-              c.revision, c.created_at, c.updated_at, c.deleted_at, c.parent_id
+              c.revision, c.created_at, c.updated_at, c.deleted_at, c.parent_id,
+              c.rate_limit_per_user, c.nsfw
 `
 
 // ClearGuildChannelParentStatement detaches every channel whose parent matches

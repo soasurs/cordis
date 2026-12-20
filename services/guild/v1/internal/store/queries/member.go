@@ -4,15 +4,16 @@ package queries
 // previously deleted members, and returns the stored row.
 const CreateGuildMemberQuery = `
     INSERT INTO guild_members (
-        guild_id, user_id, nickname, revision, joined_at, updated_at, deleted_at
+        guild_id, user_id, nickname, revision, joined_at, updated_at, deleted_at, communication_disabled_until
     )
-    SELECT $1, $2, '', 1, $3, 0, 0
+    SELECT $1, $2, '', 1, $3, 0, 0, 0
     WHERE NOT EXISTS (
         SELECT 1 FROM guild_bans
         WHERE guild_id = $1 AND user_id = $2
     )
     ON CONFLICT (guild_id, user_id) DO UPDATE
     SET nickname = '',
+        communication_disabled_until = 0,
         revision = guild_members.revision + 1,
         joined_at = EXCLUDED.joined_at,
         updated_at = EXCLUDED.joined_at,
@@ -116,7 +117,7 @@ const ListUsersWithCommonGuildQuery = `
 // role matches every active member.
 const ListGuildRoleMembersQuery = `
     SELECT gm.guild_id, gm.user_id, gm.nickname, gm.revision,
-           gm.joined_at, gm.updated_at, gm.deleted_at
+           gm.joined_at, gm.updated_at, gm.deleted_at, gm.communication_disabled_until
     FROM guild_members AS gm
     WHERE gm.guild_id = $1
       AND gm.deleted_at = 0
@@ -153,6 +154,19 @@ const UpdateGuildMemberNicknameQuery = `
     SET nickname = $3,
         revision = revision + 1,
         updated_at = $4
+    WHERE guild_id = $1
+      AND user_id = $2
+      AND deleted_at = 0
+    RETURNING ` + GuildMemberColumns
+
+// UpdateGuildMemberQuery applies present member updates (nickname and/or timeout)
+// and returns the stored row.
+const UpdateGuildMemberQuery = `
+    UPDATE guild_members
+    SET nickname = CASE WHEN $3 THEN $4 ELSE nickname END,
+        communication_disabled_until = CASE WHEN $5 THEN $6 ELSE communication_disabled_until END,
+        revision = revision + 1,
+        updated_at = $7
     WHERE guild_id = $1
       AND user_id = $2
       AND deleted_at = 0

@@ -21,6 +21,15 @@ func (s *guildServer) CreateGuildRole(ctx context.Context, req *apiv1.CreateGuil
 	svcReq.SetActorUserId(auth.GetUserId())
 	svcReq.SetName(req.GetName())
 	svcReq.SetPermissions(req.GetPermissions())
+	if req.HasColor() {
+		svcReq.SetColor(req.GetColor())
+	}
+	if req.HasHoist() {
+		svcReq.SetHoist(req.GetHoist())
+	}
+	if req.HasMentionable() {
+		svcReq.SetMentionable(req.GetMentionable())
+	}
 	if req.HasIdempotencyKey() {
 		svcReq.SetIdempotencyKey(req.GetIdempotencyKey())
 	}
@@ -82,6 +91,15 @@ func (s *guildServer) UpdateGuildRole(ctx context.Context, req *apiv1.UpdateGuil
 	}
 	if req.HasPermissions() {
 		svcReq.SetPermissions(req.GetPermissions())
+	}
+	if req.HasColor() {
+		svcReq.SetColor(req.GetColor())
+	}
+	if req.HasHoist() {
+		svcReq.SetHoist(req.GetHoist())
+	}
+	if req.HasMentionable() {
+		svcReq.SetMentionable(req.GetMentionable())
 	}
 	svcResp, err := s.svcCtx.GuildClient.UpdateGuildRole(ctx, svcReq)
 	if err != nil {
@@ -290,6 +308,9 @@ func guildRoleToAPI(role *guildv1.GuildRole) *apiv1.GuildRole {
 	resp.SetRevision(role.GetRevision())
 	resp.SetCreatedAt(role.GetCreatedAt())
 	resp.SetUpdatedAt(role.GetUpdatedAt())
+	resp.SetColor(role.GetColor())
+	resp.SetHoist(role.GetHoist())
+	resp.SetMentionable(role.GetMentionable())
 	return resp
 }
 

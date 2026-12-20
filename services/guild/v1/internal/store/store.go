@@ -112,15 +112,62 @@ type UpdateGuildRoleParams struct {
 	RoleID      int64
 	Name        *string
 	Permissions *uint64
+	Color       *uint32
+	Hoist       *bool
+	Mentionable *bool
 	UpdatedAt   int64
 }
 
 type UpdateGuildChannelParams struct {
-	ChannelID int64
-	Name      *string
-	Topic     *string
-	ParentID  *int64
-	UpdatedAt int64
+	ChannelID        int64
+	Name             *string
+	Topic            *string
+	ParentID         *int64
+	RateLimitPerUser *int32
+	NSFW             *bool
+	UpdatedAt        int64
+}
+
+type UpdateGuildMemberParams struct {
+	GuildID                    int64
+	UserID                     int64
+	Nickname                   *string
+	CommunicationDisabledUntil *int64
+	UpdatedAt                  int64
+}
+
+type ListGuildAuditLogsParams struct {
+	GuildID     int64
+	ActionType  int32
+	ActorUserID int64
+	TargetID    int64
+	BeforeID    int64
+	Limit       int
+}
+
+type CreateGuildRoleParams struct {
+	RoleID      int64
+	GuildID     int64
+	Name        string
+	Permissions uint64
+	Position    int32
+	Color       uint32
+	Hoist       bool
+	Mentionable bool
+	CreatedAt   int64
+}
+
+type CreateGuildChannelParams struct {
+	ChannelID        int64
+	GuildID          int64
+	Name             string
+	ChannelType      int32
+	Position         int32
+	Topic            string
+	ParentID         int64
+	RateLimitPerUser int32
+	NSFW             bool
+	CreatedAt        int64
 }
 
 // GuildChannelPositionUpdate contains one resolved atomic placement update.
@@ -184,6 +231,7 @@ type Store interface {
 	ListUsersWithCommonGuild(ctx context.Context, userID int64, targetUserIDs []int64) ([]int64, error)
 	ListGuildRoleMembers(ctx context.Context, params ListGuildRoleMembersParams) ([]*model.GuildMember, error)
 	UpdateGuildMemberNickname(ctx context.Context, guildID, userID int64, nickname string) (*model.GuildMember, error)
+	UpdateGuildMember(ctx context.Context, params UpdateGuildMemberParams) (*model.GuildMember, error)
 	RemoveGuildMember(ctx context.Context, guildID, userID, removedAt int64) (*model.GuildMember, error)
 	UpsertGuildBan(ctx context.Context, ban *model.GuildBan) (*model.GuildBan, error)
 	DeleteGuildBan(ctx context.Context, guildID, userID int64) error
@@ -203,6 +251,7 @@ type Store interface {
 	DeleteGuildInvites(ctx context.Context, guildID int64) error
 	TransferGuildOwnership(ctx context.Context, guildID, currentOwnerID, newOwnerID int64) (*model.Guild, error)
 	CreateGuildRole(ctx context.Context, roleID, guildID int64, name string, permissions uint64, position int32, createdAt int64) (*model.Role, error)
+	CreateGuildRoleWithMetadata(ctx context.Context, params CreateGuildRoleParams) (*model.Role, error)
 	GetGuildRole(ctx context.Context, guildID, roleID int64) (*model.Role, error)
 	ListGuildRoles(ctx context.Context, guildID int64) ([]*model.Role, error)
 	ListGuildRolesByGuilds(ctx context.Context, guildIDs []int64) ([]*model.Role, error)
@@ -218,6 +267,7 @@ type Store interface {
 	ListGuildMemberRoles(ctx context.Context, guildID, userID int64) ([]*model.Role, error)
 	ListGuildMemberRolesByGuilds(ctx context.Context, guildIDs []int64, userID int64) ([]*model.Role, error)
 	CreateGuildChannel(ctx context.Context, channelID, guildID int64, name string, channelType, position int32, topic string, parentID, createdAt int64) (*model.Channel, error)
+	CreateGuildChannelWithMetadata(ctx context.Context, params CreateGuildChannelParams) (*model.Channel, error)
 	GetGuildChannel(ctx context.Context, channelID int64) (*model.Channel, error)
 	ListGuildChannels(ctx context.Context, guildID int64) ([]*model.Channel, error)
 	ListGuildChannelsWithRevision(ctx context.Context, guildID int64) ([]*model.Channel, int64, error)
@@ -242,6 +292,8 @@ type Store interface {
 	ReserveGuildSequences(ctx context.Context, streamKey string, count int) (outbox.ReservedRange, error)
 	InsertGuildOutbox(ctx context.Context, records []outbox.Record) error
 	NotifyOutbox(ctx context.Context, channel string) error
+	CreateGuildAuditLog(ctx context.Context, entry *model.GuildAuditLogEntry) error
+	ListGuildAuditLogs(ctx context.Context, params ListGuildAuditLogsParams) ([]*model.GuildAuditLogEntry, error)
 }
 
 type SQLStore struct {

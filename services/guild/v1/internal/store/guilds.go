@@ -172,6 +172,35 @@ func (s *SQLStore) UpdateGuildMemberNickname(ctx context.Context, guildID, userI
 	return guildMemberFromRow(&row), nil
 }
 
+func (s *SQLStore) UpdateGuildMember(ctx context.Context, params UpdateGuildMemberParams) (*model.GuildMember, error) {
+	var nickname string
+	if params.Nickname != nil {
+		nickname = *params.Nickname
+	}
+	var disabledUntil int64
+	if params.CommunicationDisabledUntil != nil {
+		disabledUntil = *params.CommunicationDisabledUntil
+	}
+	updatedAt := params.UpdatedAt
+	if updatedAt <= 0 {
+		updatedAt = time.Now().UnixMilli()
+	}
+	row, err := scanOne(
+		ctx, s.q, updateGuildMemberQuery, pgx.RowToStructByName[guildMemberRow],
+		params.GuildID,
+		params.UserID,
+		params.Nickname != nil,
+		nickname,
+		params.CommunicationDisabledUntil != nil,
+		disabledUntil,
+		updatedAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return guildMemberFromRow(&row), nil
+}
+
 func (s *SQLStore) RemoveGuildMember(ctx context.Context, guildID, userID, removedAt int64) (*model.GuildMember, error) {
 	row, err := scanOne(ctx, s.q, removeGuildMemberQuery, pgx.RowToStructByName[guildMemberRow], guildID, userID, removedAt)
 	if err != nil {
@@ -195,24 +224,26 @@ func (s *SQLStore) TransferGuildOwnership(ctx context.Context, guildID, currentO
 }
 
 type guildMemberRow struct {
-	GuildID   int64  `db:"guild_id"`
-	UserID    int64  `db:"user_id"`
-	Nickname  string `db:"nickname"`
-	Revision  int64  `db:"revision"`
-	JoinedAt  int64  `db:"joined_at"`
-	UpdatedAt int64  `db:"updated_at"`
-	DeletedAt int64  `db:"deleted_at"`
+	GuildID                    int64  `db:"guild_id"`
+	UserID                     int64  `db:"user_id"`
+	Nickname                   string `db:"nickname"`
+	Revision                   int64  `db:"revision"`
+	JoinedAt                   int64  `db:"joined_at"`
+	UpdatedAt                  int64  `db:"updated_at"`
+	DeletedAt                  int64  `db:"deleted_at"`
+	CommunicationDisabledUntil int64  `db:"communication_disabled_until"`
 }
 
 func guildMemberFromRow(row *guildMemberRow) *model.GuildMember {
 	return &model.GuildMember{
-		GuildID:   row.GuildID,
-		UserID:    row.UserID,
-		Nickname:  row.Nickname,
-		Revision:  row.Revision,
-		JoinedAt:  row.JoinedAt,
-		UpdatedAt: row.UpdatedAt,
-		DeletedAt: row.DeletedAt,
+		GuildID:                    row.GuildID,
+		UserID:                     row.UserID,
+		Nickname:                   row.Nickname,
+		Revision:                   row.Revision,
+		JoinedAt:                   row.JoinedAt,
+		UpdatedAt:                  row.UpdatedAt,
+		DeletedAt:                  row.DeletedAt,
+		CommunicationDisabledUntil: row.CommunicationDisabledUntil,
 	}
 }
 

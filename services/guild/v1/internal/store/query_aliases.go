@@ -32,6 +32,7 @@ const (
 	listUsersWithCommonGuildQuery                               = queries.ListUsersWithCommonGuildQuery
 	listGuildRoleMembersQuery                                   = queries.ListGuildRoleMembersQuery
 	updateGuildMemberNicknameQuery                              = queries.UpdateGuildMemberNicknameQuery
+	updateGuildMemberQuery                                      = queries.UpdateGuildMemberQuery
 	removeGuildMemberQuery                                      = queries.RemoveGuildMemberQuery
 	searchGuildMentionUsersQuery                                = queries.SearchGuildMentionUsersQuery
 	upsertGuildMemberProfileQuery                               = queries.UpsertGuildMemberProfileQuery
@@ -93,4 +94,6 @@ const (
 	claimGuildIdempotencyQuery                                  = queries.ClaimGuildIdempotencyQuery
 	getGuildIdempotencyQuery                                    = queries.GetGuildIdempotencyQuery
 	deleteExpiredGuildIdempotencyStatement                      = queries.DeleteExpiredGuildIdempotencyStatement
+	createGuildAuditLogStatement                                = queries.CreateGuildAuditLogStatement
+	listGuildAuditLogsQuery                                     = queries.ListGuildAuditLogsQuery
 )

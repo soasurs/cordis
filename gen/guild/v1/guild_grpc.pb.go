@@ -34,6 +34,7 @@ const (
 	GuildService_GetGuildMember_FullMethodName                        = "/guild.v1.GuildService/GetGuildMember"
 	GuildService_ListGuildMembers_FullMethodName                      = "/guild.v1.GuildService/ListGuildMembers"
 	GuildService_UpdateGuildMember_FullMethodName                     = "/guild.v1.GuildService/UpdateGuildMember"
+	GuildService_ListGuildAuditLogs_FullMethodName                    = "/guild.v1.GuildService/ListGuildAuditLogs"
 	GuildService_KickGuildMember_FullMethodName                       = "/guild.v1.GuildService/KickGuildMember"
 	GuildService_BanGuildMember_FullMethodName                        = "/guild.v1.GuildService/BanGuildMember"
 	GuildService_UnbanGuildMember_FullMethodName                      = "/guild.v1.GuildService/UnbanGuildMember"
@@ -118,6 +119,8 @@ type GuildServiceClient interface {
 	ListGuildMembers(ctx context.Context, in *ListGuildMembersRequest, opts ...grpc.CallOption) (*ListGuildMembersResponse, error)
 	// UpdateGuildMember updates one member's Guild nickname.
 	UpdateGuildMember(ctx context.Context, in *UpdateGuildMemberRequest, opts ...grpc.CallOption) (*UpdateGuildMemberResponse, error)
+	// ListGuildAuditLogs pages audit log entries for one Guild.
+	ListGuildAuditLogs(ctx context.Context, in *ListGuildAuditLogsRequest, opts ...grpc.CallOption) (*ListGuildAuditLogsResponse, error)
 	// KickGuildMember removes one member from one Guild.
 	KickGuildMember(ctx context.Context, in *KickGuildMemberRequest, opts ...grpc.CallOption) (*KickGuildMemberResponse, error)
 	// BanGuildMember bans one member and records the reason.
@@ -368,6 +371,16 @@ func (c *guildServiceClient) UpdateGuildMember(ctx context.Context, in *UpdateGu
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UpdateGuildMemberResponse)
 	err := c.cc.Invoke(ctx, GuildService_UpdateGuildMember_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *guildServiceClient) ListGuildAuditLogs(ctx context.Context, in *ListGuildAuditLogsRequest, opts ...grpc.CallOption) (*ListGuildAuditLogsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGuildAuditLogsResponse)
+	err := c.cc.Invoke(ctx, GuildService_ListGuildAuditLogs_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -798,6 +811,8 @@ type GuildServiceServer interface {
 	ListGuildMembers(context.Context, *ListGuildMembersRequest) (*ListGuildMembersResponse, error)
 	// UpdateGuildMember updates one member's Guild nickname.
 	UpdateGuildMember(context.Context, *UpdateGuildMemberRequest) (*UpdateGuildMemberResponse, error)
+	// ListGuildAuditLogs pages audit log entries for one Guild.
+	ListGuildAuditLogs(context.Context, *ListGuildAuditLogsRequest) (*ListGuildAuditLogsResponse, error)
 	// KickGuildMember removes one member from one Guild.
 	KickGuildMember(context.Context, *KickGuildMemberRequest) (*KickGuildMemberResponse, error)
 	// BanGuildMember bans one member and records the reason.
@@ -947,6 +962,9 @@ func (UnimplementedGuildServiceServer) ListGuildMembers(context.Context, *ListGu
 }
 func (UnimplementedGuildServiceServer) UpdateGuildMember(context.Context, *UpdateGuildMemberRequest) (*UpdateGuildMemberResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateGuildMember not implemented")
+}
+func (UnimplementedGuildServiceServer) ListGuildAuditLogs(context.Context, *ListGuildAuditLogsRequest) (*ListGuildAuditLogsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListGuildAuditLogs not implemented")
 }
 func (UnimplementedGuildServiceServer) KickGuildMember(context.Context, *KickGuildMemberRequest) (*KickGuildMemberResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method KickGuildMember not implemented")
@@ -1348,6 +1366,24 @@ func _GuildService_UpdateGuildMember_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(GuildServiceServer).UpdateGuildMember(ctx, req.(*UpdateGuildMemberRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GuildService_ListGuildAuditLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGuildAuditLogsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GuildServiceServer).ListGuildAuditLogs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GuildService_ListGuildAuditLogs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GuildServiceServer).ListGuildAuditLogs(ctx, req.(*ListGuildAuditLogsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2102,6 +2138,10 @@ var GuildService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateGuildMember",
 			Handler:    _GuildService_UpdateGuildMember_Handler,
+		},
+		{
+			MethodName: "ListGuildAuditLogs",
+			Handler:    _GuildService_ListGuildAuditLogs_Handler,
 		},
 		{
 			MethodName: "KickGuildMember",

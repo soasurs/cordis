@@ -1,7 +1,8 @@
 package queries
 
-// SearchGuildMentionUsersQuery prefix-searches member profiles in a guild,
-// ranking username matches first.
+// SearchGuildMentionUsersQuery searches member profiles in a guild by prefix
+// (ranking username prefix first) and, when enabled via $8, by trigram-backed
+// substring matches at rank 2.
 const SearchGuildMentionUsersQuery = `
 WITH candidates AS (
     SELECT p.guild_id,
@@ -14,7 +15,11 @@ WITH candidates AS (
            p.nickname_search,
            p.avatar_asset_id,
            p.profile_updated_at,
-           CASE WHEN p.username_search LIKE $2 ESCAPE '\' THEN 0 ELSE 1 END AS match_rank
+           CASE
+               WHEN p.username_search LIKE $2 ESCAPE '\' THEN 0
+               WHEN p.nickname_search LIKE $2 ESCAPE '\' OR p.name_search LIKE $2 ESCAPE '\' THEN 1
+               ELSE 2
+           END AS match_rank
     FROM guild_member_profiles AS p
     JOIN guild_members AS m
       ON m.guild_id = p.guild_id
@@ -25,6 +30,13 @@ WITH candidates AS (
           p.nickname_search LIKE $2 ESCAPE '\'
           OR p.username_search LIKE $2 ESCAPE '\'
           OR p.name_search LIKE $2 ESCAPE '\'
+          OR (
+              $8::BOOLEAN AND (
+                  p.nickname_search LIKE $9 ESCAPE '\'
+                  OR p.username_search LIKE $9 ESCAPE '\'
+                  OR p.name_search LIKE $9 ESCAPE '\'
+              )
+          )
       )
 )
 SELECT guild_id, user_id, username, name, nickname, username_search, name_search,

@@ -106,7 +106,16 @@ func (s *guildServer) CreateGuildInvite(ctx context.Context, req *guildv1.Create
 				ExpiresAt:     expiresAt,
 				CreatedAt:     createdAt,
 			})
-			return err
+			if err != nil {
+				return err
+			}
+			return recordAuditLog(
+				ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+				guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_INVITE_CREATE,
+				"invite", created.ID, "",
+				map[string]any{"code": created.Code, "max_uses": created.MaxUses, "expires_at": created.ExpiresAt},
+				createdAt, s.svcCtx.Snowflake.Generate().Int64(),
+			)
 		})
 		if err == nil {
 			break
@@ -225,7 +234,16 @@ func (s *guildServer) DeleteGuildInvite(ctx context.Context, req *guildv1.Delete
 		if invite.CreatorUserID != req.GetActorUserId() && !authority.has(PermissionManageGuild) {
 			return permissionDenied()
 		}
-		return txStore.DeleteGuildInvite(ctx, code)
+		if err := txStore.DeleteGuildInvite(ctx, code); err != nil {
+			return err
+		}
+		return recordAuditLog(
+			ctx, txStore, invite.GuildID, req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_INVITE_DELETE,
+			"invite", invite.ID, "",
+			map[string]any{"code": invite.Code},
+			time.Now().UnixMilli(), s.svcCtx.Snowflake.Generate().Int64(),
+		)
 	})
 	if err != nil {
 		return nil, mapStoreError(err)

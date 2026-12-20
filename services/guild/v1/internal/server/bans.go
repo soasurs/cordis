@@ -103,6 +103,14 @@ func (s *guildServer) BanGuildMember(ctx context.Context, req *guildv1.BanGuildM
 		if err != nil {
 			return err
 		}
+		if err := recordAuditLog(
+			ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_BAN_ADD,
+			"member", req.GetUserId(), reason, nil, createdAt,
+			s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
+			return err
+		}
 		event, err := newGuildMemberBannedEvent(
 			ban,
 			profiles[ban.UserID],
@@ -145,10 +153,19 @@ func (s *guildServer) UnbanGuildMember(ctx context.Context, req *guildv1.UnbanGu
 		if err := txStore.DeleteGuildBan(ctx, req.GetGuildId(), req.GetUserId()); err != nil {
 			return err
 		}
+		unbannedAt := time.Now().UnixMilli()
+		if err := recordAuditLog(
+			ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_BAN_REMOVE,
+			"member", req.GetUserId(), "", nil, unbannedAt,
+			s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
+			return err
+		}
 		event, err := newGuildMemberUnbannedEvent(
 			req.GetGuildId(),
 			req.GetUserId(),
-			time.Now().UnixMilli(),
+			unbannedAt,
 			profiles[req.GetUserId()],
 			s.svcCtx.Snowflake.Generate().Int64(),
 		)

@@ -19,6 +19,9 @@ type roleRow struct {
 	CreatedAt   int64  `db:"created_at"`
 	UpdatedAt   int64  `db:"updated_at"`
 	DeletedAt   int64  `db:"deleted_at"`
+	Color       int32  `db:"color"`
+	Hoist       bool   `db:"hoist"`
+	Mentionable bool   `db:"mentionable"`
 }
 
 func (s *SQLStore) CreateGuildRole(
@@ -29,7 +32,17 @@ func (s *SQLStore) CreateGuildRole(
 	position int32,
 	createdAt int64,
 ) (*model.Role, error) {
-	row, err := scanOne(ctx, s.q, createGuildRoleQuery, pgx.RowToStructByName[roleRow], roleID, guildID, name, int64(permissions), position, createdAt)
+	return s.CreateGuildRoleWithMetadata(ctx, CreateGuildRoleParams{
+		RoleID: roleID, GuildID: guildID, Name: name, Permissions: permissions, Position: position, CreatedAt: createdAt,
+	})
+}
+
+func (s *SQLStore) CreateGuildRoleWithMetadata(ctx context.Context, params CreateGuildRoleParams) (*model.Role, error) {
+	row, err := scanOne(
+		ctx, s.q, createGuildRoleQuery, pgx.RowToStructByName[roleRow],
+		params.RoleID, params.GuildID, params.Name, int64(params.Permissions), params.Position, params.CreatedAt,
+		int32(params.Color), params.Hoist, params.Mentionable,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -80,6 +93,18 @@ func (s *SQLStore) UpdateGuildRole(ctx context.Context, params UpdateGuildRolePa
 	if params.Permissions != nil {
 		permissions = *params.Permissions
 	}
+	var color int32
+	if params.Color != nil {
+		color = int32(*params.Color)
+	}
+	var hoist bool
+	if params.Hoist != nil {
+		hoist = *params.Hoist
+	}
+	var mentionable bool
+	if params.Mentionable != nil {
+		mentionable = *params.Mentionable
+	}
 	row, err := scanOne(
 		ctx, s.q, updateGuildRoleQuery, pgx.RowToStructByName[roleRow],
 		params.GuildID,
@@ -89,6 +114,12 @@ func (s *SQLStore) UpdateGuildRole(ctx context.Context, params UpdateGuildRolePa
 		params.Permissions != nil,
 		int64(permissions),
 		params.UpdatedAt,
+		params.Color != nil,
+		color,
+		params.Hoist != nil,
+		hoist,
+		params.Mentionable != nil,
+		mentionable,
 	)
 	if err != nil {
 		return nil, err
@@ -196,5 +227,8 @@ func roleFromRow(row *roleRow) *model.Role {
 		CreatedAt:   row.CreatedAt,
 		UpdatedAt:   row.UpdatedAt,
 		DeletedAt:   row.DeletedAt,
+		Color:       uint32(row.Color),
+		Hoist:       row.Hoist,
+		Mentionable: row.Mentionable,
 	}
 }

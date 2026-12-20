@@ -32,6 +32,8 @@ type CreateGuildChannelRequest struct {
 	xxx_hidden_ParentId                      int64                  `protobuf:"varint,6,opt,name=parent_id,json=parentId"`
 	xxx_hidden_ExpectedChannelLayoutRevision int64                  `protobuf:"varint,7,opt,name=expected_channel_layout_revision,json=expectedChannelLayoutRevision"`
 	xxx_hidden_IdempotencyKey                *string                `protobuf:"bytes,8,opt,name=idempotency_key,json=idempotencyKey"`
+	xxx_hidden_RateLimitPerUser              int32                  `protobuf:"varint,9,opt,name=rate_limit_per_user,json=rateLimitPerUser"`
+	xxx_hidden_Nsfw                          bool                   `protobuf:"varint,10,opt,name=nsfw"`
 	XXX_raceDetectHookData                   protoimpl.RaceDetectHookData
 	XXX_presence                             [1]uint32
 	unknownFields                            protoimpl.UnknownFields
@@ -130,44 +132,68 @@ func (x *CreateGuildChannelRequest) GetIdempotencyKey() string {
 	return ""
 }
 
+func (x *CreateGuildChannelRequest) GetRateLimitPerUser() int32 {
+	if x != nil {
+		return x.xxx_hidden_RateLimitPerUser
+	}
+	return 0
+}
+
+func (x *CreateGuildChannelRequest) GetNsfw() bool {
+	if x != nil {
+		return x.xxx_hidden_Nsfw
+	}
+	return false
+}
+
 func (x *CreateGuildChannelRequest) SetGuildId(v int64) {
 	x.xxx_hidden_GuildId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 10)
 }
 
 func (x *CreateGuildChannelRequest) SetActorUserId(v int64) {
 	x.xxx_hidden_ActorUserId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 10)
 }
 
 func (x *CreateGuildChannelRequest) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 10)
 }
 
 func (x *CreateGuildChannelRequest) SetType(v GuildChannelType) {
 	x.xxx_hidden_Type = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 10)
 }
 
 func (x *CreateGuildChannelRequest) SetTopic(v string) {
 	x.xxx_hidden_Topic = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 10)
 }
 
 func (x *CreateGuildChannelRequest) SetParentId(v int64) {
 	x.xxx_hidden_ParentId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 10)
 }
 
 func (x *CreateGuildChannelRequest) SetExpectedChannelLayoutRevision(v int64) {
 	x.xxx_hidden_ExpectedChannelLayoutRevision = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
 }
 
 func (x *CreateGuildChannelRequest) SetIdempotencyKey(v string) {
 	x.xxx_hidden_IdempotencyKey = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 10)
+}
+
+func (x *CreateGuildChannelRequest) SetRateLimitPerUser(v int32) {
+	x.xxx_hidden_RateLimitPerUser = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 10)
+}
+
+func (x *CreateGuildChannelRequest) SetNsfw(v bool) {
+	x.xxx_hidden_Nsfw = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 10)
 }
 
 func (x *CreateGuildChannelRequest) HasGuildId() bool {
@@ -226,6 +252,20 @@ func (x *CreateGuildChannelRequest) HasIdempotencyKey() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
 }
 
+func (x *CreateGuildChannelRequest) HasRateLimitPerUser() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *CreateGuildChannelRequest) HasNsfw() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
 func (x *CreateGuildChannelRequest) ClearGuildId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_GuildId = 0
@@ -266,6 +306,16 @@ func (x *CreateGuildChannelRequest) ClearIdempotencyKey() {
 	x.xxx_hidden_IdempotencyKey = nil
 }
 
+func (x *CreateGuildChannelRequest) ClearRateLimitPerUser() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_RateLimitPerUser = 0
+}
+
+func (x *CreateGuildChannelRequest) ClearNsfw() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_Nsfw = false
+}
+
 type CreateGuildChannelRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -286,6 +336,10 @@ type CreateGuildChannelRequest_builder struct {
 	ExpectedChannelLayoutRevision *int64
 	// Optional opaque key identifying one client-side channel creation intent.
 	IdempotencyKey *string
+	// Slowmode delay in seconds per user (0 to 21600). Zero disables slowmode.
+	RateLimitPerUser *int32
+	// Whether the channel is marked as age-restricted / NSFW.
+	Nsfw *bool
 }
 
 func (b0 CreateGuildChannelRequest_builder) Build() *CreateGuildChannelRequest {
@@ -293,36 +347,44 @@ func (b0 CreateGuildChannelRequest_builder) Build() *CreateGuildChannelRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.GuildId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 10)
 		x.xxx_hidden_GuildId = *b.GuildId
 	}
 	if b.ActorUserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 10)
 		x.xxx_hidden_ActorUserId = *b.ActorUserId
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 10)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Type != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 10)
 		x.xxx_hidden_Type = *b.Type
 	}
 	if b.Topic != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 10)
 		x.xxx_hidden_Topic = b.Topic
 	}
 	if b.ParentId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 10)
 		x.xxx_hidden_ParentId = *b.ParentId
 	}
 	if b.ExpectedChannelLayoutRevision != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
 		x.xxx_hidden_ExpectedChannelLayoutRevision = *b.ExpectedChannelLayoutRevision
 	}
 	if b.IdempotencyKey != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 10)
 		x.xxx_hidden_IdempotencyKey = b.IdempotencyKey
+	}
+	if b.RateLimitPerUser != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 10)
+		x.xxx_hidden_RateLimitPerUser = *b.RateLimitPerUser
+	}
+	if b.Nsfw != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 10)
+		x.xxx_hidden_Nsfw = *b.Nsfw
 	}
 	return m0
 }
@@ -823,6 +885,8 @@ type UpdateGuildChannelRequest struct {
 	xxx_hidden_Topic                         *string                `protobuf:"bytes,4,opt,name=topic"`
 	xxx_hidden_ParentId                      int64                  `protobuf:"varint,5,opt,name=parent_id,json=parentId"`
 	xxx_hidden_ExpectedChannelLayoutRevision int64                  `protobuf:"varint,6,opt,name=expected_channel_layout_revision,json=expectedChannelLayoutRevision"`
+	xxx_hidden_RateLimitPerUser              int32                  `protobuf:"varint,7,opt,name=rate_limit_per_user,json=rateLimitPerUser"`
+	xxx_hidden_Nsfw                          bool                   `protobuf:"varint,8,opt,name=nsfw"`
 	XXX_raceDetectHookData                   protoimpl.RaceDetectHookData
 	XXX_presence                             [1]uint32
 	unknownFields                            protoimpl.UnknownFields
@@ -902,34 +966,58 @@ func (x *UpdateGuildChannelRequest) GetExpectedChannelLayoutRevision() int64 {
 	return 0
 }
 
+func (x *UpdateGuildChannelRequest) GetRateLimitPerUser() int32 {
+	if x != nil {
+		return x.xxx_hidden_RateLimitPerUser
+	}
+	return 0
+}
+
+func (x *UpdateGuildChannelRequest) GetNsfw() bool {
+	if x != nil {
+		return x.xxx_hidden_Nsfw
+	}
+	return false
+}
+
 func (x *UpdateGuildChannelRequest) SetChannelId(v int64) {
 	x.xxx_hidden_ChannelId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
 }
 
 func (x *UpdateGuildChannelRequest) SetActorUserId(v int64) {
 	x.xxx_hidden_ActorUserId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
 }
 
 func (x *UpdateGuildChannelRequest) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
 }
 
 func (x *UpdateGuildChannelRequest) SetTopic(v string) {
 	x.xxx_hidden_Topic = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
 }
 
 func (x *UpdateGuildChannelRequest) SetParentId(v int64) {
 	x.xxx_hidden_ParentId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
 }
 
 func (x *UpdateGuildChannelRequest) SetExpectedChannelLayoutRevision(v int64) {
 	x.xxx_hidden_ExpectedChannelLayoutRevision = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *UpdateGuildChannelRequest) SetRateLimitPerUser(v int32) {
+	x.xxx_hidden_RateLimitPerUser = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *UpdateGuildChannelRequest) SetNsfw(v bool) {
+	x.xxx_hidden_Nsfw = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
 }
 
 func (x *UpdateGuildChannelRequest) HasChannelId() bool {
@@ -974,6 +1062,20 @@ func (x *UpdateGuildChannelRequest) HasExpectedChannelLayoutRevision() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
 }
 
+func (x *UpdateGuildChannelRequest) HasRateLimitPerUser() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *UpdateGuildChannelRequest) HasNsfw() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
 func (x *UpdateGuildChannelRequest) ClearChannelId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_ChannelId = 0
@@ -1004,6 +1106,16 @@ func (x *UpdateGuildChannelRequest) ClearExpectedChannelLayoutRevision() {
 	x.xxx_hidden_ExpectedChannelLayoutRevision = 0
 }
 
+func (x *UpdateGuildChannelRequest) ClearRateLimitPerUser() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_RateLimitPerUser = 0
+}
+
+func (x *UpdateGuildChannelRequest) ClearNsfw() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_Nsfw = false
+}
+
 type UpdateGuildChannelRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1020,6 +1132,10 @@ type UpdateGuildChannelRequest_builder struct {
 	ParentId *int64
 	// Required when parent_id is present.
 	ExpectedChannelLayoutRevision *int64
+	// Optional slowmode delay in seconds per user (0 to 21600).
+	RateLimitPerUser *int32
+	// Optional NSFW flag.
+	Nsfw *bool
 }
 
 func (b0 UpdateGuildChannelRequest_builder) Build() *UpdateGuildChannelRequest {
@@ -1027,28 +1143,36 @@ func (b0 UpdateGuildChannelRequest_builder) Build() *UpdateGuildChannelRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.ChannelId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
 		x.xxx_hidden_ChannelId = *b.ChannelId
 	}
 	if b.ActorUserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
 		x.xxx_hidden_ActorUserId = *b.ActorUserId
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Topic != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
 		x.xxx_hidden_Topic = b.Topic
 	}
 	if b.ParentId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
 		x.xxx_hidden_ParentId = *b.ParentId
 	}
 	if b.ExpectedChannelLayoutRevision != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
 		x.xxx_hidden_ExpectedChannelLayoutRevision = *b.ExpectedChannelLayoutRevision
+	}
+	if b.RateLimitPerUser != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_RateLimitPerUser = *b.RateLimitPerUser
+	}
+	if b.Nsfw != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_Nsfw = *b.Nsfw
 	}
 	return m0
 }
@@ -2670,15 +2794,16 @@ func (b0 AuthorizeGuildChannelRequest_builder) Build() *AuthorizeGuildChannelReq
 // AuthorizeGuildChannelResponse returns the authorization decision and the
 // user's complete effective permissions.
 type AuthorizeGuildChannelResponse struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Allowed     bool                   `protobuf:"varint,1,opt,name=allowed"`
-	xxx_hidden_GuildId     int64                  `protobuf:"varint,2,opt,name=guild_id,json=guildId"`
-	xxx_hidden_Permissions uint64                 `protobuf:"varint,3,opt,name=permissions"`
-	xxx_hidden_ChannelType GuildChannelType       `protobuf:"varint,4,opt,name=channel_type,json=channelType,enum=guild.v1.GuildChannelType"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Allowed          bool                   `protobuf:"varint,1,opt,name=allowed"`
+	xxx_hidden_GuildId          int64                  `protobuf:"varint,2,opt,name=guild_id,json=guildId"`
+	xxx_hidden_Permissions      uint64                 `protobuf:"varint,3,opt,name=permissions"`
+	xxx_hidden_ChannelType      GuildChannelType       `protobuf:"varint,4,opt,name=channel_type,json=channelType,enum=guild.v1.GuildChannelType"`
+	xxx_hidden_RateLimitPerUser int32                  `protobuf:"varint,5,opt,name=rate_limit_per_user,json=rateLimitPerUser"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *AuthorizeGuildChannelResponse) Reset() {
@@ -2736,24 +2861,36 @@ func (x *AuthorizeGuildChannelResponse) GetChannelType() GuildChannelType {
 	return GuildChannelType_GUILD_CHANNEL_TYPE_UNSPECIFIED
 }
 
+func (x *AuthorizeGuildChannelResponse) GetRateLimitPerUser() int32 {
+	if x != nil {
+		return x.xxx_hidden_RateLimitPerUser
+	}
+	return 0
+}
+
 func (x *AuthorizeGuildChannelResponse) SetAllowed(v bool) {
 	x.xxx_hidden_Allowed = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *AuthorizeGuildChannelResponse) SetGuildId(v int64) {
 	x.xxx_hidden_GuildId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
 }
 
 func (x *AuthorizeGuildChannelResponse) SetPermissions(v uint64) {
 	x.xxx_hidden_Permissions = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
 }
 
 func (x *AuthorizeGuildChannelResponse) SetChannelType(v GuildChannelType) {
 	x.xxx_hidden_ChannelType = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *AuthorizeGuildChannelResponse) SetRateLimitPerUser(v int32) {
+	x.xxx_hidden_RateLimitPerUser = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *AuthorizeGuildChannelResponse) HasAllowed() bool {
@@ -2784,6 +2921,13 @@ func (x *AuthorizeGuildChannelResponse) HasChannelType() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
+func (x *AuthorizeGuildChannelResponse) HasRateLimitPerUser() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *AuthorizeGuildChannelResponse) ClearAllowed() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Allowed = false
@@ -2804,6 +2948,11 @@ func (x *AuthorizeGuildChannelResponse) ClearChannelType() {
 	x.xxx_hidden_ChannelType = GuildChannelType_GUILD_CHANNEL_TYPE_UNSPECIFIED
 }
 
+func (x *AuthorizeGuildChannelResponse) ClearRateLimitPerUser() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_RateLimitPerUser = 0
+}
+
 type AuthorizeGuildChannelResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2815,6 +2964,8 @@ type AuthorizeGuildChannelResponse_builder struct {
 	Permissions *uint64
 	// Type of the evaluated channel.
 	ChannelType *GuildChannelType
+	// Slowmode delay in seconds per user for text channels.
+	RateLimitPerUser *int32
 }
 
 func (b0 AuthorizeGuildChannelResponse_builder) Build() *AuthorizeGuildChannelResponse {
@@ -2822,20 +2973,24 @@ func (b0 AuthorizeGuildChannelResponse_builder) Build() *AuthorizeGuildChannelRe
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Allowed != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_Allowed = *b.Allowed
 	}
 	if b.GuildId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_GuildId = *b.GuildId
 	}
 	if b.Permissions != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
 		x.xxx_hidden_Permissions = *b.Permissions
 	}
 	if b.ChannelType != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
 		x.xxx_hidden_ChannelType = *b.ChannelType
+	}
+	if b.RateLimitPerUser != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_RateLimitPerUser = *b.RateLimitPerUser
 	}
 	return m0
 }
@@ -4123,7 +4278,7 @@ var File_guild_v1_channels_proto protoreflect.FileDescriptor
 
 const file_guild_v1_channels_proto_rawDesc = "" +
 	"\n" +
-	"\x17guild/v1/channels.proto\x12\bguild.v1\x1a\x15guild/v1/common.proto\"\xc3\x02\n" +
+	"\x17guild/v1/channels.proto\x12\bguild.v1\x1a\x15guild/v1/common.proto\"\x86\x03\n" +
 	"\x19CreateGuildChannelRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\"\n" +
 	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\x12\x12\n" +
@@ -4132,7 +4287,10 @@ const file_guild_v1_channels_proto_rawDesc = "" +
 	"\x05topic\x18\x05 \x01(\tR\x05topic\x12\x1b\n" +
 	"\tparent_id\x18\x06 \x01(\x03R\bparentId\x12G\n" +
 	" expected_channel_layout_revision\x18\a \x01(\x03R\x1dexpectedChannelLayoutRevision\x12'\n" +
-	"\x0fidempotency_key\x18\b \x01(\tR\x0eidempotencyKey\"\x86\x01\n" +
+	"\x0fidempotency_key\x18\b \x01(\tR\x0eidempotencyKey\x12-\n" +
+	"\x13rate_limit_per_user\x18\t \x01(\x05R\x10rateLimitPerUser\x12\x12\n" +
+	"\x04nsfw\x18\n" +
+	" \x01(\bR\x04nsfw\"\x86\x01\n" +
 	"\x1aCreateGuildChannelResponse\x120\n" +
 	"\achannel\x18\x01 \x01(\v2\x16.guild.v1.GuildChannelR\achannel\x126\n" +
 	"\x17channel_layout_revision\x18\x02 \x01(\x03R\x15channelLayoutRevision\"[\n" +
@@ -4147,7 +4305,7 @@ const file_guild_v1_channels_proto_rawDesc = "" +
 	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\"\x87\x01\n" +
 	"\x19ListGuildChannelsResponse\x122\n" +
 	"\bchannels\x18\x01 \x03(\v2\x16.guild.v1.GuildChannelR\bchannels\x126\n" +
-	"\x17channel_layout_revision\x18\x02 \x01(\x03R\x15channelLayoutRevision\"\xee\x01\n" +
+	"\x17channel_layout_revision\x18\x02 \x01(\x03R\x15channelLayoutRevision\"\xb1\x02\n" +
 	"\x19UpdateGuildChannelRequest\x12\x1d\n" +
 	"\n" +
 	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\"\n" +
@@ -4155,7 +4313,9 @@ const file_guild_v1_channels_proto_rawDesc = "" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x14\n" +
 	"\x05topic\x18\x04 \x01(\tR\x05topic\x12\x1b\n" +
 	"\tparent_id\x18\x05 \x01(\x03R\bparentId\x12G\n" +
-	" expected_channel_layout_revision\x18\x06 \x01(\x03R\x1dexpectedChannelLayoutRevision\"\x86\x01\n" +
+	" expected_channel_layout_revision\x18\x06 \x01(\x03R\x1dexpectedChannelLayoutRevision\x12-\n" +
+	"\x13rate_limit_per_user\x18\a \x01(\x05R\x10rateLimitPerUser\x12\x12\n" +
+	"\x04nsfw\x18\b \x01(\bR\x04nsfw\"\x86\x01\n" +
 	"\x1aUpdateGuildChannelResponse\x120\n" +
 	"\achannel\x18\x01 \x01(\v2\x16.guild.v1.GuildChannelR\achannel\x126\n" +
 	"\x17channel_layout_revision\x18\x02 \x01(\x03R\x15channelLayoutRevision\"\xa7\x01\n" +
@@ -4214,12 +4374,13 @@ const file_guild_v1_channels_proto_rawDesc = "" +
 	"\auser_id\x18\x02 \x01(\x03R\x06userId\x12\x1e\n" +
 	"\n" +
 	"permission\x18\x03 \x01(\x04R\n" +
-	"permission\"\xb5\x01\n" +
+	"permission\"\xe4\x01\n" +
 	"\x1dAuthorizeGuildChannelResponse\x12\x18\n" +
 	"\aallowed\x18\x01 \x01(\bR\aallowed\x12\x19\n" +
 	"\bguild_id\x18\x02 \x01(\x03R\aguildId\x12 \n" +
 	"\vpermissions\x18\x03 \x01(\x04R\vpermissions\x12=\n" +
-	"\fchannel_type\x18\x04 \x01(\x0e2\x1a.guild.v1.GuildChannelTypeR\vchannelType\"\xe3\x01\n" +
+	"\fchannel_type\x18\x04 \x01(\x0e2\x1a.guild.v1.GuildChannelTypeR\vchannelType\x12-\n" +
+	"\x13rate_limit_per_user\x18\x05 \x01(\x05R\x10rateLimitPerUser\"\xe3\x01\n" +
 	"\x1eListGuildMentionTargetsRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12\"\n" +
 	"\ractor_user_id\x18\x02 \x01(\x03R\vactorUserId\x12\x1d\n" +

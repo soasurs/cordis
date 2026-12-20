@@ -15,13 +15,14 @@ type Guild struct {
 }
 
 type GuildMember struct {
-	GuildID   int64
-	UserID    int64
-	Nickname  string
-	Revision  int64
-	JoinedAt  int64
-	UpdatedAt int64
-	DeletedAt int64
+	GuildID                    int64
+	UserID                     int64
+	Nickname                   string
+	Revision                   int64
+	JoinedAt                   int64
+	UpdatedAt                  int64
+	DeletedAt                  int64
+	CommunicationDisabledUntil int64
 }
 
 // GuildMemberProfile is the Guild-local, searchable projection of a User
@@ -76,20 +77,37 @@ type Role struct {
 	CreatedAt   int64
 	UpdatedAt   int64
 	DeletedAt   int64
+	Color       uint32
+	Hoist       bool
+	Mentionable bool
 }
 
 type Channel struct {
-	ID        int64
-	GuildID   int64
-	Name      string
-	Type      int32
-	Position  int32
-	Topic     string
-	Revision  int64
-	CreatedAt int64
-	UpdatedAt int64
-	DeletedAt int64
-	ParentID  int64
+	ID               int64
+	GuildID          int64
+	Name             string
+	Type             int32
+	Position         int32
+	Topic            string
+	Revision         int64
+	CreatedAt        int64
+	UpdatedAt        int64
+	DeletedAt        int64
+	ParentID         int64
+	RateLimitPerUser int32
+	NSFW             bool
+}
+
+type GuildAuditLogEntry struct {
+	ID          int64
+	GuildID     int64
+	ActorUserID int64
+	ActionType  int32
+	TargetType  string
+	TargetID    int64
+	Reason      string
+	ChangesJSON string
+	CreatedAt   int64
 }
 
 type ChannelPermissionOverwrite struct {

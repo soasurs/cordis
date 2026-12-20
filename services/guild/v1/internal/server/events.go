@@ -71,13 +71,14 @@ type guildDeletedPayload struct {
 }
 
 type guildMemberPayload struct {
-	GuildID   string             `json:"guild_id"`
-	UserID    string             `json:"user_id"`
-	Profile   userProfilePayload `json:"profile"`
-	Nickname  string             `json:"nickname"`
-	Revision  int64              `json:"revision"`
-	JoinedAt  int64              `json:"joined_at"`
-	UpdatedAt int64              `json:"updated_at"`
+	GuildID                    string             `json:"guild_id"`
+	UserID                     string             `json:"user_id"`
+	Profile                    userProfilePayload `json:"profile"`
+	Nickname                   string             `json:"nickname"`
+	Revision                   int64              `json:"revision"`
+	JoinedAt                   int64              `json:"joined_at"`
+	UpdatedAt                  int64              `json:"updated_at"`
+	CommunicationDisabledUntil int64              `json:"communication_disabled_until,omitempty"`
 }
 
 type guildMemberRemovedPayload struct {
@@ -124,6 +125,9 @@ type guildRolePayload struct {
 	Revision    int64  `json:"revision"`
 	CreatedAt   int64  `json:"created_at"`
 	UpdatedAt   int64  `json:"updated_at"`
+	Color       uint32 `json:"color,omitempty"`
+	Hoist       bool   `json:"hoist,omitempty"`
+	Mentionable bool   `json:"mentionable,omitempty"`
 }
 
 type guildRoleDeletedPayload struct {
@@ -152,6 +156,8 @@ type guildChannelPayload struct {
 	UpdatedAt             int64  `json:"updated_at"`
 	ParentID              string `json:"parent_id"`
 	ChannelLayoutRevision int64  `json:"channel_layout_revision,omitempty"`
+	RateLimitPerUser      int32  `json:"rate_limit_per_user,omitempty"`
+	NSFW                  bool   `json:"nsfw,omitempty"`
 }
 
 type guildChannelDeletedPayload struct {
@@ -226,13 +232,14 @@ func newGuildMemberUnbannedEvent(
 
 func guildMemberPayloadFromModel(member *model.GuildMember, profile *userv1.UserProfile) guildMemberPayload {
 	return guildMemberPayload{
-		GuildID:   strconv.FormatInt(member.GuildID, 10),
-		UserID:    strconv.FormatInt(member.UserID, 10),
-		Profile:   userProfilePayloadFromProto(profile),
-		Nickname:  member.Nickname,
-		Revision:  member.Revision,
-		JoinedAt:  member.JoinedAt,
-		UpdatedAt: member.UpdatedAt,
+		GuildID:                    strconv.FormatInt(member.GuildID, 10),
+		UserID:                     strconv.FormatInt(member.UserID, 10),
+		Profile:                    userProfilePayloadFromProto(profile),
+		Nickname:                   member.Nickname,
+		Revision:                   member.Revision,
+		JoinedAt:                   member.JoinedAt,
+		UpdatedAt:                  member.UpdatedAt,
+		CommunicationDisabledUntil: member.CommunicationDisabledUntil,
 	}
 }
 
@@ -330,6 +337,9 @@ func guildRolePayloadFromModel(role *model.Role) guildRolePayload {
 		Revision:    role.Revision,
 		CreatedAt:   role.CreatedAt,
 		UpdatedAt:   role.UpdatedAt,
+		Color:       role.Color,
+		Hoist:       role.Hoist,
+		Mentionable: role.Mentionable,
 	}
 }
 
@@ -394,6 +404,8 @@ func guildChannelPayloadFromModel(channel *model.Channel, layoutRevision int64) 
 		UpdatedAt:             channel.UpdatedAt,
 		ParentID:              strconv.FormatInt(channel.ParentID, 10),
 		ChannelLayoutRevision: layoutRevision,
+		RateLimitPerUser:      channel.RateLimitPerUser,
+		NSFW:                  channel.NSFW,
 	}
 }
 

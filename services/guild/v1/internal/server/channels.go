@@ -27,6 +27,12 @@ func (s *guildServer) CreateGuildChannel(ctx context.Context, req *guildv1.Creat
 	if err := validateChannelTopic(req.GetTopic()); err != nil {
 		return nil, err
 	}
+	if err := validateChannelRateLimit(channelType, req.GetRateLimitPerUser()); err != nil {
+		return nil, err
+	}
+	if err := validateChannelNSFW(channelType, req.GetNsfw()); err != nil {
+		return nil, err
+	}
 	if err := validateExpectedChannelLayoutRevision(
 		req.HasExpectedChannelLayoutRevision(),
 		req.GetExpectedChannelLayoutRevision(),
@@ -39,7 +45,10 @@ func (s *guildServer) CreateGuildChannel(ctx context.Context, req *guildv1.Creat
 
 	var requestHash []byte
 	if req.HasIdempotencyKey() {
-		requestHash, err = createGuildChannelRequestHash(req.GetGuildId(), name, int32(channelType), req.GetTopic(), req.GetParentId())
+		requestHash, err = createGuildChannelRequestHash(
+			req.GetGuildId(), name, int32(channelType), req.GetTopic(), req.GetParentId(),
+			req.GetRateLimitPerUser(), req.GetNsfw(),
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -133,10 +142,18 @@ func (s *guildServer) CreateGuildChannel(ctx context.Context, req *guildv1.Creat
 				return notFound()
 			}
 		}
-		channel, err = txStore.CreateGuildChannel(
-			ctx, channelID, req.GetGuildId(), name,
-			int32(channelType), position, req.GetTopic(), req.GetParentId(), createdAt,
-		)
+		channel, err = txStore.CreateGuildChannelWithMetadata(ctx, store.CreateGuildChannelParams{
+			ChannelID:        channelID,
+			GuildID:          req.GetGuildId(),
+			Name:             name,
+			ChannelType:      int32(channelType),
+			Position:         position,
+			Topic:            req.GetTopic(),
+			ParentID:         req.GetParentId(),
+			RateLimitPerUser: req.GetRateLimitPerUser(),
+			NSFW:             req.GetNsfw(),
+			CreatedAt:        createdAt,
+		})
 		if err != nil {
 			return err
 		}
@@ -155,6 +172,22 @@ func (s *guildServer) CreateGuildChannel(ctx context.Context, req *guildv1.Creat
 			return err
 		}
 		if createdNewChannel {
+			if err := recordAuditLog(
+				ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
+				guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_CREATE,
+				"channel", channel.ID, "",
+				map[string]any{
+					"name":                channel.Name,
+					"type":                channel.Type,
+					"topic":               channel.Topic,
+					"parent_id":           channel.ParentID,
+					"rate_limit_per_user": channel.RateLimitPerUser,
+					"nsfw":                channel.NSFW,
+				},
+				createdAt, s.svcCtx.Snowflake.Generate().Int64(),
+			); err != nil {
+				return err
+			}
 			events := make([]guildEvent, 0, len(shifted)+2)
 			for _, existing := range shifted {
 				event, err := newGuildChannelUpdatedEvent(
@@ -287,12 +320,14 @@ func (s *guildServer) UpdateGuildChannel(ctx context.Context, req *guildv1.Updat
 		return nil, err
 	}
 	params := store.UpdateGuildChannelParams{ChannelID: req.GetChannelId(), UpdatedAt: time.Now().UnixMilli()}
+	changes := make(map[string]any)
 	if req.HasName() {
 		name, err := normalizeChannelName(req.GetName())
 		if err != nil {
 			return nil, err
 		}
 		params.Name = &name
+		changes["name"] = name
 	}
 	if req.HasTopic() {
 		if err := validateChannelTopic(req.GetTopic()); err != nil {
@@ -300,6 +335,7 @@ func (s *guildServer) UpdateGuildChannel(ctx context.Context, req *guildv1.Updat
 		}
 		topic := req.GetTopic()
 		params.Topic = &topic
+		changes["topic"] = topic
 	}
 	if req.HasParentId() {
 		parentID := req.GetParentId()
@@ -307,6 +343,7 @@ func (s *guildServer) UpdateGuildChannel(ctx context.Context, req *guildv1.Updat
 			return nil, invalidRequest("parent id must not be negative")
 		}
 		params.ParentID = &parentID
+		changes["parent_id"] = parentID
 		if err := validateExpectedChannelLayoutRevision(
 			req.HasExpectedChannelLayoutRevision(),
 			req.GetExpectedChannelLayoutRevision(),
@@ -314,7 +351,20 @@ func (s *guildServer) UpdateGuildChannel(ctx context.Context, req *guildv1.Updat
 			return nil, err
 		}
 	}
-	if params.Name == nil && params.Topic == nil && params.ParentID == nil {
+	if req.HasRateLimitPerUser() {
+		rateLimit := req.GetRateLimitPerUser()
+		if rateLimit < 0 || rateLimit > maxChannelRateLimitSeconds {
+			return nil, invalidRequest("rate_limit_per_user is out of range")
+		}
+		params.RateLimitPerUser = &rateLimit
+		changes["rate_limit_per_user"] = rateLimit
+	}
+	if req.HasNsfw() {
+		nsfw := req.GetNsfw()
+		params.NSFW = &nsfw
+		changes["nsfw"] = nsfw
+	}
+	if len(changes) == 0 {
 		return nil, invalidRequest("at least one channel field is required")
 	}
 
@@ -353,6 +403,16 @@ func (s *guildServer) UpdateGuildChannel(ctx context.Context, req *guildv1.Updat
 		if !authority.has(PermissionManageChannels) {
 			return permissionDenied()
 		}
+		if params.RateLimitPerUser != nil {
+			if err := validateChannelRateLimit(guildv1.GuildChannelType(channel.Type), *params.RateLimitPerUser); err != nil {
+				return err
+			}
+		}
+		if params.NSFW != nil {
+			if err := validateChannelNSFW(guildv1.GuildChannelType(channel.Type), *params.NSFW); err != nil {
+				return err
+			}
+		}
 		if params.ParentID != nil {
 			if err := validateChannelParent(ctx, txStore, channel.GuildID, guildv1.GuildChannelType(channel.Type), *params.ParentID); err != nil {
 				return err
@@ -386,7 +446,7 @@ func (s *guildServer) UpdateGuildChannel(ctx context.Context, req *guildv1.Updat
 			params.ParentID = nil
 			layoutChanged = true
 		}
-		if params.Name != nil || params.Topic != nil || params.ParentID != nil {
+		if params.Name != nil || params.Topic != nil || params.ParentID != nil || params.RateLimitPerUser != nil || params.NSFW != nil {
 			updated, err = txStore.UpdateGuildChannel(ctx, params)
 			if err != nil {
 				return err
@@ -411,6 +471,14 @@ func (s *guildServer) UpdateGuildChannel(ctx context.Context, req *guildv1.Updat
 			if err != nil {
 				return err
 			}
+		}
+		if err := recordAuditLog(
+			ctx, txStore, channel.GuildID, req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_UPDATE,
+			"channel", channel.ID, "", changes, params.UpdatedAt,
+			s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
+			return err
 		}
 		events := make([]guildEvent, 0, len(updatedChannels))
 		for _, channel := range updatedChannels {
@@ -520,6 +588,15 @@ func (s *guildServer) DeleteGuildChannel(ctx context.Context, req *guildv1.Delet
 			req.GetExpectedChannelLayoutRevision(),
 		)
 		if err != nil {
+			return err
+		}
+		if err := recordAuditLog(
+			ctx, txStore, channel.GuildID, req.GetActorUserId(),
+			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_CHANNEL_DELETE,
+			"channel", deleted.ID, "",
+			map[string]any{"name": deleted.Name, "type": deleted.Type},
+			deletedAt, s.svcCtx.Snowflake.Generate().Int64(),
+		); err != nil {
 			return err
 		}
 		events := make([]guildEvent, 0, 1+len(movedChildren))

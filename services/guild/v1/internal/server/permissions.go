@@ -22,6 +22,10 @@ const (
 	PermissionBanMembers      = uint64(guildv1.GuildPermission_GUILD_PERMISSION_BAN_MEMBERS)
 	PermissionCreateInvite    = uint64(guildv1.GuildPermission_GUILD_PERMISSION_CREATE_INVITE)
 	PermissionMentionEveryone = uint64(guildv1.GuildPermission_GUILD_PERMISSION_MENTION_EVERYONE)
+	PermissionViewAuditLog    = uint64(guildv1.GuildPermission_GUILD_PERMISSION_VIEW_AUDIT_LOG)
+	PermissionManageNicknames = uint64(guildv1.GuildPermission_GUILD_PERMISSION_MANAGE_NICKNAMES)
+	PermissionModerateMembers = uint64(guildv1.GuildPermission_GUILD_PERMISSION_MODERATE_MEMBERS)
+	PermissionManageThreads   = uint64(guildv1.GuildPermission_GUILD_PERMISSION_MANAGE_THREADS)
 )
 
 const AllGuildPermissions = PermissionAdministrator |
@@ -35,19 +39,25 @@ const AllGuildPermissions = PermissionAdministrator |
 	PermissionManageMessages |
 	PermissionBanMembers |
 	PermissionCreateInvite |
-	PermissionMentionEveryone
+	PermissionMentionEveryone |
+	PermissionViewAuditLog |
+	PermissionManageNicknames |
+	PermissionModerateMembers |
+	PermissionManageThreads
 
 const AllChannelPermissions = PermissionViewChannel |
 	PermissionSendMessages |
 	PermissionManageChannels |
 	PermissionManageMessages |
-	PermissionMentionEveryone
+	PermissionMentionEveryone |
+	PermissionManageThreads
 
 type memberAuthority struct {
-	Guild       *model.Guild
-	Permissions uint64
-	HighestRole int32
-	IsOwner     bool
+	Guild                      *model.Guild
+	Permissions                uint64
+	HighestRole                int32
+	IsOwner                    bool
+	CommunicationDisabledUntil int64
 }
 
 func loadMemberAuthority(
@@ -71,11 +81,17 @@ func loadMemberAuthorityAndRoles(
 	if guild.OwnerID == userID {
 		return memberAuthorityFromRoles(guild, nil, userID), nil, nil
 	}
+	member, err := guildStore.GetGuildMember(ctx, guildID, userID)
+	if err != nil {
+		return memberAuthority{}, nil, err
+	}
 	roles, err := guildStore.ListGuildMemberRoles(ctx, guildID, userID)
 	if err != nil {
 		return memberAuthority{}, nil, err
 	}
-	return memberAuthorityFromRoles(guild, roles, userID), roles, nil
+	authority := memberAuthorityFromRoles(guild, roles, userID)
+	authority.CommunicationDisabledUntil = member.CommunicationDisabledUntil
+	return authority, roles, nil
 }
 
 func memberAuthorityFromRoles(guild *model.Guild, roles []*model.Role, userID int64) memberAuthority {

@@ -78,5 +78,19 @@ remaining access-token lifetime cannot cover the ticket window.
 Tickets contain 256 bits of random entropy, live for 30 seconds, are stored in
 Redis only under their SHA-256 hash, and are removed atomically when Session
 redeems them. Mobile and other native clients do not request tickets and keep
-using the `token` JSON field. Supplying both fields, or neither field, is a
+sending the `token` JSON field. Supplying both fields, or neither field, is a
 protocol error. Gateway still validates the WebSocket Origin allowlist.
+
+## Verified email changes
+
+Direct unverified `UserService.UpdateEmail` is not exposed on the public API.
+Authenticated users initiate an email change through `RequestEmailChange` with
+their current password and the desired new address. Authenticator verifies the
+password (subject to the Argon2 semaphore and per-user rate limits), creates a
+hashed single-use token in `email_change_tokens` bound to the expected current
+and new email addresses, and sends the `email_change` template through Mailer
+(using `CORDIS_EMAIL_CHANGE_URL`, falling back to `EmailVerificationURL` when
+unset). Submitting that token to `ConfirmEmailChange` atomically validates and
+consumes the token, calls `UserService.UpdateEmail` with `verified_at` and
+`expected_current_email` guards so concurrent changes fail with
+`email_mismatch`, and preserves unique-email enforcement.

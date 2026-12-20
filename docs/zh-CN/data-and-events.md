@@ -3,9 +3,10 @@
 ## PostgreSQL 所有权
 
 - User：`users`、`user_profiles`。
-- Authenticator：认证 `sessions`。
+- Authenticator：认证 `sessions`、`email_change_tokens`。
+- Media：`assets`（含 `ready_at`、`unreferenced_at`）、`asset_references`。
 - Guild：Guild、成员、封禁、角色、成员角色、频道和权限覆盖。
-- Message：消息、提及和附件序列化数据。旧的 reaction、emoji 和 legacy Outbox 表已由历史迁移删除；Message 现在使用事务性 Outbox 投递事件。
+- Message：消息、提及、附件序列化数据、`message_reactions`、`channel_pinned_messages`、`dm_channels`（含 `last_message_id`、`last_activity_at`）以及 `user_notification_settings`。Message 使用事务性 Outbox 投递持久化事件，`typing.started` 则尽力而为直写 Kafka。
 
 迁移以 SQL 文件嵌入服务二进制，通过 `pkg/migration.Apply` 按文件名字典序执行，并跳过 `*.down.sql`。当前表之间不依赖数据库外键，跨实体完整性主要由应用层检查。业务实体普遍以 `deleted_at = 0` 表示未软删除。
 
@@ -51,7 +52,7 @@ Guild 使用 PostgreSQL 事务性 Outbox。Guild 事务与业务变更一起写�
 
 User 使用 PostgreSQL 事务性 Outbox。资料和关系事务与业务变更一起写入 outbox 行，由独立 relay 发布到 `cordis.user.events.v1`。所有 user 事件都使用接收者 user ID 同时作为 stream key 和 Kafka key；同一逻辑事件的 fanout 记录共享 `event_id`，用 `delivery_index` 区分。事件信封携带 `idempotency_key`（逻辑 `event_id`）、`stream_sequence` 和 `delivery_index`。
 
-Message 使用 PostgreSQL 事务性 Outbox。业务事务与消息状态变更一起写入 outbox 行，由独立 relay 发布到 `cordis.message.events.v1`。消息事件（`message.created`、`message.updated`、`message.deleted` 和 `dm.channel.created`）使用 `channel_id` 同时作为 stream key 和 Kafka key。已读事件（`message.read.updated`）使用独立的 outbox 和 stream，stream key 为 `user_id:channel_id`，Kafka key 同样为复合 key；Dispatcher 仍按 payload 的 `user_id` 路由。事件信封携带 `idempotency_key`（逻辑 `event_id`）、`stream_sequence` 和 `delivery_index`；同一逻辑事件的 fanout 记录共享 `event_id`，用 `delivery_index` 区分。
+Message 使用 PostgreSQL 事务性 Outbox。业务事务与消息状态变更一起写入 outbox 行，由独立 relay 发布到 `cordis.message.events.v1`。消息事件（`message.created`、`message.updated`、`message.deleted`、`message.reaction.added`、`message.reaction.removed`、`message.pinned`、`message.unpinned` 和 `dm.channel.created`）使用 `channel_id` 同时作为 stream key 和 Kafka key；reaction 和 typing 事件使用 `actor_user_id` 标识操作者，避免与 DM 路由字段 `user_id` 冲突。已读事件（`message.read.updated`）和通知偏好事件（`notification.setting.updated`）使用独立的 read-state outbox（前者以 `user_id:channel_id` 作为 stream/Kafka key，后者以 `user_id` 作为 Kafka key）；Dispatcher 仍按 payload 的 `user_id` 路由。事件信封携带 `idempotency_key`（逻辑 `event_id`）、`stream_sequence` 和 `delivery_index`；同一逻辑事件的 fanout 记录共享 `event_id`，用 `delivery_index` 区分。
 
 User、Guild 和 Message 的 outbox relay 均提供 `/livez`、`/readyz` 和 `/metrics` 内部 HTTP 探针端口（默认分别为 `6071`、`6072`、`6070`），并输出批量投递耗时、事件计数、扫描错误和重复失败告警等 Prometheus 指标；若 `pg_advisory_unlock` 失败或锁未持有，relay 会直接销毁该物理连接，避免 session 级 advisory lock 残留到连接池。
 

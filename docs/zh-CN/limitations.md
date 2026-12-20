@@ -16,17 +16,17 @@ Presence 事件在状态持久化后仍 best-effort 直写 Kafka，没有事务 
 
 ## 功能缺口
 
-- 表情回应（Reactions）、自定义 Emoji 与 Stickers；
-- 消息置顶（Pins）与消息全文搜索；
+- 自定义 Emoji 与 Stickers；
+- 消息全文搜索；
 - Thread 消息与 Thread 生命周期；
-- Typing Indicator 与链接预览 Embeds；
-- 群组私信（Group DM）与 DM 按最后活跃时间排序；
-- 频道/Guild 静音与通知偏好、审计日志（Audit Log）、成员禁言（Timeout）及角色/频道扩展元属性（如颜色、hoist、mentionable、slowmode）；
+- 链接预览 Embeds；
+- 群组私信（Group DM）；
+- 审计日志（Audit Log）、成员禁言（Timeout）及角色/频道扩展元属性（如颜色、hoist、mentionable、slowmode）；
 - Mention 进阶能力（`allowed_mentions`、`@here`、`<#channel>`、模糊搜索）；
 - 语音频道仅有类型和元数据，没有语音媒体能力；
 - 离线推送通知（APNs / FCM / Web Push）；
-- 安全邮箱换绑确认流程、账号注销流程；
-- Media 孤儿 `READY` 资产及过期幂等键/会话的后台定期回收；
+- 账号注销流程；
+- 非 Media 服务的过期幂等键/会话的后台定期回收；
 - Gateway/Session 协议尚无压缩、分片和明确的版本协商。
 
 ## 运维缺口

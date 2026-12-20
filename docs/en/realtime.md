@@ -70,7 +70,10 @@ invalid status, and `presence_client_state_invalid` for an invalid client
 state. Session and the internal Presence service also reject invalid values
 that bypass Gateway with `InvalidArgument`.
 
-The `ready` payload includes `presence_preference`, containing the current
+The `ready` payload includes `notification_settings` (the user's Guild and
+channel mute/notification preferences) and DM channel activity fields
+(`last_message_id`, `last_activity_at`), in addition to `presence_preference`
+containing the current
 user's private `status` and preference `version`, plus a `presences` array for
 the current user and every
 unique DM peer, but not all members of the user's Guilds. Each item contains
@@ -137,3 +140,9 @@ snapshots, applies process-local sharded `idempotency_key` deduplication and
 `stream_sequence` watermarks, assigns sequence, stores replay, and writes a
 response to Gateway. Delivery remains at least once across restarts, so
 clients should still tolerate rare duplicates.
+
+Transient events such as `typing.started` set `EventEnvelope.ephemeral = true`.
+Dispatcher drops them on dispatch errors instead of retrying Kafka, and Session
+skips deduplication, watermarks, sequence assignment, and the replay buffer,
+dropping frames silently when a binding's send queue is full. Gateway omits the
+`s` field when `sequence == 0` and does not advance `highestSequence`.

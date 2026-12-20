@@ -109,7 +109,11 @@ been verified; unknown accounts, wrong passwords, and unverified accounts share
 the same public invalid-credentials response. Verification-email resend accepts
 an email without authentication and always reports success for syntactically
 valid addresses. Password reset only applies to accounts that already have a
-credential; incomplete registrations must resume through `Register`.
+credential; incomplete registrations must resume through `Register`. Email changes require `RequestEmailChange` (verifying the current
+password and sending an `email_change` confirmation email via Mailer) followed
+by `ConfirmEmailChange`, which consumes the single-use hashed token from
+`email_change_tokens` and updates User with `verified_at` and
+`expected_current_email` checks.
 
 All Argon2 hashing and verification is protected by a process-local weighted
 semaphore. Its capacity comes from `password.maxConcurrency` (default 4), and
@@ -221,11 +225,34 @@ the Guild still exists.
 
 ## Message
 
-gRPC on `:3002`. Owns messages, attachments, mentions, and replies. Create,
-read, update, and delete operations ask Guild for authorization. Listing uses
-`before`, `after`, or `around` message-ID cursor pagination. DM channel listing
-uses opaque `cursor` / `next_cursor` (channel id descending). Reaction and
-custom emoji RPCs are not currently implemented.
+gRPC on `:3002`. Owns messages, attachments, mentions, replies, Unicode emoji
+reactions, pinned messages, and per-user Guild/channel notification settings.
+Create, read, update, and delete operations ask Guild for authorization.
+Listing uses `before`, `after`, or `around` message-ID cursor pagination. DM
+channel listing is ordered by `(last_activity_at DESC, id DESC)` using opaque
+`cursor` / `next_cursor` and exposes `last_message_id` and `last_activity_at`.
+`AddReaction`, `RemoveReaction`, and `ListReactionUsers` manage Unicode emoji
+reactions (capped per message by `limits.reactionsPerMessage`, default 20) and
+hydrate aggregated `reactions` (`count`, `me`) on message reads; custom emoji
+are not implemented. `PinMessage`, `UnpinMessage`, and `ListPinnedMessages`
+require `MANAGE_MESSAGES` in Guild channels (or DM participant membership with
+block checks) and enforce `limits.pinnedMessagesPerChannel` (default 50).
+`DeleteMessage` automatically unpins the message and emits `message.unpinned`
+alongside `message.deleted`. `TriggerTyping` publishes best-effort transient
+`typing.started` events directly to Kafka (skipping the actor on DMs).
+`ListNotificationSettings` and `UpdateNotificationSetting` manage partial,
+presence-aware mute and notification preferences stored in
+`user_notification_settings`, included in `GetUserReadyState`, and synchronized
+across devices via `notification.setting.updated`.
+
+Media tracks active owner references in `asset_references` via
+`AttachAssetReferences` and `SyncAssetReferences` (called by User, Guild, and
+Message). Media's `CleanupExpired` expires stale `CREATED` uploads, fails stuck
+`COMPLETING` uploads, soft-deletes and removes objects for orphaned `READY`
+assets (using `ready_at` / `unreferenced_at` TTL grace windows, with legacy
+zero-timestamp rows skipped), and sweeps expired `media_idempotency_keys`. Media
+schema migrations run via the standalone `services/media/v1/cmd/migrate` binary
+(`migrate-media`).
 
 Internal message objects carry `author_id` rather than embedding a User
 profile. The API batch-loads distinct profiles when composing public

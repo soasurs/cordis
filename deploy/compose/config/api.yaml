@@ -34,6 +34,14 @@ browserAuth:
     - http://localhost:5173
     - http://localhost:4173
 
+cors:
+  enabled: true
+  allowCredentials: true
+  maxAge: 2h
+  allowedOrigins:
+    - http://localhost:5173
+    - http://localhost:4173
+
 rateLimit:
   redis:
     host: redis:6379

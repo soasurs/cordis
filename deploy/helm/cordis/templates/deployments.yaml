@@ -1,0 +1,136 @@
+{{- range $name, $svc := .Values.services }}
+{{- if $svc.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cordis.fullname" $ }}-{{ $name }}
+  labels:
+    {{- include "cordis.labels" $ | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/component: {{ $svc.protocol }}
+spec:
+  replicas: {{ $svc.replicas | default 1 }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        {{- include "cordis.labels" $ | nindent 8 }}
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/component: {{ $svc.protocol }}
+    spec:
+      serviceAccountName: {{ include "cordis.serviceAccountName" $ }}
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        {{- toYaml $.Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ $name }}
+          image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: [{{ $svc.binary | quote }}]
+          args: ["-c", "{{ $.Values.config.mountPath }}/{{ $svc.configFile }}"]
+          securityContext:
+            {{- toYaml $.Values.securityContext | nindent 12 }}
+          ports:
+            - name: {{ if eq $svc.protocol "grpc" }}grpc{{ else }}http{{ end }}
+              containerPort: {{ $svc.port }}
+              protocol: TCP
+            {{- if ne (int $svc.metricsPort) (int $svc.port) }}
+            - name: metrics
+              containerPort: {{ $svc.metricsPort }}
+              protocol: TCP
+            {{- end }}
+          env:
+            {{- range $.Values.secrets.envKeys }}
+            - name: {{ . }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.secrets.existingSecret }}
+                  key: {{ . }}
+                  optional: true
+            {{- end }}
+          {{- if eq $svc.protocol "grpc" }}
+          readinessProbe:
+            exec:
+              command:
+                - /app/bin/grpc-healthcheck
+                - -addr=127.0.0.1:{{ $svc.port }}
+                {{- if $.Values.mtls.enabled }}
+                - -tls
+                - -tls-ca={{ $.Values.mtls.mountPath }}/{{ $.Values.mtls.caFile }}
+                - -tls-cert={{ $.Values.mtls.mountPath }}/{{ $.Values.mtls.certFile }}
+                - -tls-key={{ $.Values.mtls.mountPath }}/{{ $.Values.mtls.keyFile }}
+                {{- if $.Values.mtls.serverName }}
+                - -tls-server-name={{ $.Values.mtls.serverName }}
+                {{- end }}
+                {{- end }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - /app/bin/grpc-healthcheck
+                - -addr=127.0.0.1:{{ $svc.port }}
+                - -service=liveness
+                {{- if $.Values.mtls.enabled }}
+                - -tls
+                - -tls-ca={{ $.Values.mtls.mountPath }}/{{ $.Values.mtls.caFile }}
+                - -tls-cert={{ $.Values.mtls.mountPath }}/{{ $.Values.mtls.certFile }}
+                - -tls-key={{ $.Values.mtls.mountPath }}/{{ $.Values.mtls.keyFile }}
+                {{- if $.Values.mtls.serverName }}
+                - -tls-server-name={{ $.Values.mtls.serverName }}
+                {{- end }}
+                {{- end }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          {{- else }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: {{ $svc.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ $svc.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          {{- end }}
+          resources:
+            {{- toYaml $svc.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: {{ $.Values.config.mountPath }}
+              readOnly: true
+            {{- if $.Values.mtls.enabled }}
+            - name: mtls
+              mountPath: {{ $.Values.mtls.mountPath }}
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "cordis.configMapName" $ }}
+        {{- if $.Values.mtls.enabled }}
+        - name: mtls
+          secret:
+            secretName: {{ $.Values.mtls.secretName }}
+        {{- end }}
+      {{- with $.Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
+{{- end }}

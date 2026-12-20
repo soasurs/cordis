@@ -575,6 +575,13 @@ func (s *guildServer) DeleteGuildChannel(ctx context.Context, req *guildv1.Delet
 				}
 			}
 		}
+		var removedVoiceStates []*model.VoiceState
+		if channel.Type == int32(guildv1.GuildChannelType_GUILD_CHANNEL_TYPE_VOICE) {
+			removedVoiceStates, err = txStore.DeleteGuildChannelVoiceStates(ctx, channel.ID)
+			if err != nil {
+				return err
+			}
+		}
 		if err := txStore.DeleteGuildChannelPermissionOverwrites(ctx, channel.ID); err != nil {
 			return err
 		}
@@ -599,7 +606,7 @@ func (s *guildServer) DeleteGuildChannel(ctx context.Context, req *guildv1.Delet
 		); err != nil {
 			return err
 		}
-		events := make([]guildEvent, 0, 1+len(movedChildren))
+		events := make([]guildEvent, 0, 1+len(movedChildren)+len(removedVoiceStates))
 		event, err := newGuildChannelDeletedEvent(
 			deleted,
 			layoutRevision,
@@ -615,6 +622,13 @@ func (s *guildServer) DeleteGuildChannel(ctx context.Context, req *guildv1.Delet
 				layoutRevision,
 				s.svcCtx.Snowflake.Generate().Int64(),
 			)
+			if err != nil {
+				return err
+			}
+			events = append(events, event)
+		}
+		for _, vs := range removedVoiceStates {
+			event, err := newVoiceDisconnectEvent(vs, deletedAt, s.svcCtx.Snowflake.Generate().Int64())
 			if err != nil {
 				return err
 			}

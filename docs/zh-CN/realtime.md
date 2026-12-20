@@ -95,3 +95,13 @@ sequenceDiagram
 Dispatcher 为每个领域 topic 使用独立 consumer group 与消费循环，并为每个当前分配的 partition 维护一个长期存在的串行 worker；共享路由和 Session 连接池，对同一事件的多个目标 Session 节点执行有界并发分发。因此一个 topic 的积压、重试或 rebalance 不会阻塞其他 topic，单个 partition 的 retry 也不会阻塞同 topic 的其他 partition。事件在 Dispatcher 重试下是至少一次语义；Session 节点维护进程内分片多代 `idempotency_key` 去重与 `stream_sequence` 水位过滤，但节点重启后仍可能短暂重放，客户端应继续容忍重复。
 
 对于 `typing.started` 等临时事件，`EventEnvelope.ephemeral = true`。Dispatcher 在投递失败时直接丢弃而不触发 Kafka 重试；Session 跳过幂等去重、水位过滤、sequence 分配与回放缓冲，当 binding 发送队列已满时静默丢弃而不关闭连接。Gateway 在 `sequence == 0` 时省略 JSON 中的 `s` 字段，且不推进 `highestSequence`。
+
+## 语音状态路由与 READY 初始化
+
+- **READY 载荷**：`READY.guilds[].voice_states` 仅包含当前用户可见语音频道中的活跃语音状态。
+- **Dispatcher 路由**：`voice.state.updated` 作为规范事件经 `DispatchGuildEvent` 扇出至目标 Guild 所在的 Session 节点。
+- **Session 可见性过滤**：始终投递给目标用户本人；对其他 Guild 成员执行频道可见性校验：
+  - 目标 `channel_id` 可见：原样投递。
+  - 目标 `channel_id` 不可见但 `previous_channel_id` 可见：将 `channel_id` 脱敏置空 `""` 后投递，既不泄露私有目标频道，也通知离开公开频道。
+  - 两者均不可见：直接丢弃。
+  - 可见性快照重载故障：fail-closed 并发送去重后的 `session.reconcile`。

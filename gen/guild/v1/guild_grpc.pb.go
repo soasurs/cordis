@@ -73,6 +73,11 @@ const (
 	GuildService_SearchGuildMentionUsers_FullMethodName               = "/guild.v1.GuildService/SearchGuildMentionUsers"
 	GuildService_SearchGuildMentionRoles_FullMethodName               = "/guild.v1.GuildService/SearchGuildMentionRoles"
 	GuildService_FilterGuildChannelVisibleUsers_FullMethodName        = "/guild.v1.GuildService/FilterGuildChannelVisibleUsers"
+	GuildService_JoinVoiceChannel_FullMethodName                      = "/guild.v1.GuildService/JoinVoiceChannel"
+	GuildService_LeaveVoiceChannel_FullMethodName                     = "/guild.v1.GuildService/LeaveVoiceChannel"
+	GuildService_UpdateVoiceState_FullMethodName                      = "/guild.v1.GuildService/UpdateVoiceState"
+	GuildService_ListGuildVoiceStates_FullMethodName                  = "/guild.v1.GuildService/ListGuildVoiceStates"
+	GuildService_RefreshVoiceToken_FullMethodName                     = "/guild.v1.GuildService/RefreshVoiceToken"
 )
 
 // GuildServiceClient is the client API for GuildService service.
@@ -217,6 +222,17 @@ type GuildServiceClient interface {
 	// FilterGuildChannelVisibleUsers filters a bounded set of users against the
 	// current channel visibility rules before Message persists user mentions.
 	FilterGuildChannelVisibleUsers(ctx context.Context, in *FilterGuildChannelVisibleUsersRequest, opts ...grpc.CallOption) (*FilterGuildChannelVisibleUsersResponse, error)
+	// Voice signaling and SFU token issuance.
+	// JoinVoiceChannel connects or moves one user into a Guild voice channel.
+	JoinVoiceChannel(ctx context.Context, in *JoinVoiceChannelRequest, opts ...grpc.CallOption) (*JoinVoiceChannelResponse, error)
+	// LeaveVoiceChannel disconnects one user from any voice channel in a Guild.
+	LeaveVoiceChannel(ctx context.Context, in *LeaveVoiceChannelRequest, opts ...grpc.CallOption) (*LeaveVoiceChannelResponse, error)
+	// UpdateVoiceState partially updates self media flags or moderator voice flags.
+	UpdateVoiceState(ctx context.Context, in *UpdateVoiceStateRequest, opts ...grpc.CallOption) (*UpdateVoiceStateResponse, error)
+	// ListGuildVoiceStates lists active voice states visible to the caller.
+	ListGuildVoiceStates(ctx context.Context, in *ListGuildVoiceStatesRequest, opts ...grpc.CallOption) (*ListGuildVoiceStatesResponse, error)
+	// RefreshVoiceToken mints a fresh SFU access token for an active voice session.
+	RefreshVoiceToken(ctx context.Context, in *RefreshVoiceTokenRequest, opts ...grpc.CallOption) (*RefreshVoiceTokenResponse, error)
 }
 
 type guildServiceClient struct {
@@ -767,6 +783,56 @@ func (c *guildServiceClient) FilterGuildChannelVisibleUsers(ctx context.Context,
 	return out, nil
 }
 
+func (c *guildServiceClient) JoinVoiceChannel(ctx context.Context, in *JoinVoiceChannelRequest, opts ...grpc.CallOption) (*JoinVoiceChannelResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(JoinVoiceChannelResponse)
+	err := c.cc.Invoke(ctx, GuildService_JoinVoiceChannel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *guildServiceClient) LeaveVoiceChannel(ctx context.Context, in *LeaveVoiceChannelRequest, opts ...grpc.CallOption) (*LeaveVoiceChannelResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LeaveVoiceChannelResponse)
+	err := c.cc.Invoke(ctx, GuildService_LeaveVoiceChannel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *guildServiceClient) UpdateVoiceState(ctx context.Context, in *UpdateVoiceStateRequest, opts ...grpc.CallOption) (*UpdateVoiceStateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateVoiceStateResponse)
+	err := c.cc.Invoke(ctx, GuildService_UpdateVoiceState_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *guildServiceClient) ListGuildVoiceStates(ctx context.Context, in *ListGuildVoiceStatesRequest, opts ...grpc.CallOption) (*ListGuildVoiceStatesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGuildVoiceStatesResponse)
+	err := c.cc.Invoke(ctx, GuildService_ListGuildVoiceStates_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *guildServiceClient) RefreshVoiceToken(ctx context.Context, in *RefreshVoiceTokenRequest, opts ...grpc.CallOption) (*RefreshVoiceTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RefreshVoiceTokenResponse)
+	err := c.cc.Invoke(ctx, GuildService_RefreshVoiceToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GuildServiceServer is the server API for GuildService service.
 // All implementations should embed UnimplementedGuildServiceServer
 // for forward compatibility.
@@ -909,6 +975,17 @@ type GuildServiceServer interface {
 	// FilterGuildChannelVisibleUsers filters a bounded set of users against the
 	// current channel visibility rules before Message persists user mentions.
 	FilterGuildChannelVisibleUsers(context.Context, *FilterGuildChannelVisibleUsersRequest) (*FilterGuildChannelVisibleUsersResponse, error)
+	// Voice signaling and SFU token issuance.
+	// JoinVoiceChannel connects or moves one user into a Guild voice channel.
+	JoinVoiceChannel(context.Context, *JoinVoiceChannelRequest) (*JoinVoiceChannelResponse, error)
+	// LeaveVoiceChannel disconnects one user from any voice channel in a Guild.
+	LeaveVoiceChannel(context.Context, *LeaveVoiceChannelRequest) (*LeaveVoiceChannelResponse, error)
+	// UpdateVoiceState partially updates self media flags or moderator voice flags.
+	UpdateVoiceState(context.Context, *UpdateVoiceStateRequest) (*UpdateVoiceStateResponse, error)
+	// ListGuildVoiceStates lists active voice states visible to the caller.
+	ListGuildVoiceStates(context.Context, *ListGuildVoiceStatesRequest) (*ListGuildVoiceStatesResponse, error)
+	// RefreshVoiceToken mints a fresh SFU access token for an active voice session.
+	RefreshVoiceToken(context.Context, *RefreshVoiceTokenRequest) (*RefreshVoiceTokenResponse, error)
 }
 
 // UnimplementedGuildServiceServer should be embedded to have
@@ -1079,6 +1156,21 @@ func (UnimplementedGuildServiceServer) SearchGuildMentionRoles(context.Context, 
 }
 func (UnimplementedGuildServiceServer) FilterGuildChannelVisibleUsers(context.Context, *FilterGuildChannelVisibleUsersRequest) (*FilterGuildChannelVisibleUsersResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FilterGuildChannelVisibleUsers not implemented")
+}
+func (UnimplementedGuildServiceServer) JoinVoiceChannel(context.Context, *JoinVoiceChannelRequest) (*JoinVoiceChannelResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method JoinVoiceChannel not implemented")
+}
+func (UnimplementedGuildServiceServer) LeaveVoiceChannel(context.Context, *LeaveVoiceChannelRequest) (*LeaveVoiceChannelResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method LeaveVoiceChannel not implemented")
+}
+func (UnimplementedGuildServiceServer) UpdateVoiceState(context.Context, *UpdateVoiceStateRequest) (*UpdateVoiceStateResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateVoiceState not implemented")
+}
+func (UnimplementedGuildServiceServer) ListGuildVoiceStates(context.Context, *ListGuildVoiceStatesRequest) (*ListGuildVoiceStatesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListGuildVoiceStates not implemented")
+}
+func (UnimplementedGuildServiceServer) RefreshVoiceToken(context.Context, *RefreshVoiceTokenRequest) (*RefreshVoiceTokenResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RefreshVoiceToken not implemented")
 }
 func (UnimplementedGuildServiceServer) testEmbeddedByValue() {}
 
@@ -2072,6 +2164,96 @@ func _GuildService_FilterGuildChannelVisibleUsers_Handler(srv interface{}, ctx c
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GuildService_JoinVoiceChannel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(JoinVoiceChannelRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GuildServiceServer).JoinVoiceChannel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GuildService_JoinVoiceChannel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GuildServiceServer).JoinVoiceChannel(ctx, req.(*JoinVoiceChannelRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GuildService_LeaveVoiceChannel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LeaveVoiceChannelRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GuildServiceServer).LeaveVoiceChannel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GuildService_LeaveVoiceChannel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GuildServiceServer).LeaveVoiceChannel(ctx, req.(*LeaveVoiceChannelRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GuildService_UpdateVoiceState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateVoiceStateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GuildServiceServer).UpdateVoiceState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GuildService_UpdateVoiceState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GuildServiceServer).UpdateVoiceState(ctx, req.(*UpdateVoiceStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GuildService_ListGuildVoiceStates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGuildVoiceStatesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GuildServiceServer).ListGuildVoiceStates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GuildService_ListGuildVoiceStates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GuildServiceServer).ListGuildVoiceStates(ctx, req.(*ListGuildVoiceStatesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GuildService_RefreshVoiceToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RefreshVoiceTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GuildServiceServer).RefreshVoiceToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GuildService_RefreshVoiceToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GuildServiceServer).RefreshVoiceToken(ctx, req.(*RefreshVoiceTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GuildService_ServiceDesc is the grpc.ServiceDesc for GuildService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2294,6 +2476,26 @@ var GuildService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FilterGuildChannelVisibleUsers",
 			Handler:    _GuildService_FilterGuildChannelVisibleUsers_Handler,
+		},
+		{
+			MethodName: "JoinVoiceChannel",
+			Handler:    _GuildService_JoinVoiceChannel_Handler,
+		},
+		{
+			MethodName: "LeaveVoiceChannel",
+			Handler:    _GuildService_LeaveVoiceChannel_Handler,
+		},
+		{
+			MethodName: "UpdateVoiceState",
+			Handler:    _GuildService_UpdateVoiceState_Handler,
+		},
+		{
+			MethodName: "ListGuildVoiceStates",
+			Handler:    _GuildService_ListGuildVoiceStates_Handler,
+		},
+		{
+			MethodName: "RefreshVoiceToken",
+			Handler:    _GuildService_RefreshVoiceToken_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -1,0 +1,27 @@
+{{- if .Values.serviceMonitor.enabled -}}
+{{- range $name, $svc := .Values.services }}
+{{- if $svc.enabled }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "cordis.fullname" $ }}-{{ $name }}
+  labels:
+    {{- include "cordis.labels" $ | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+    {{- with $.Values.serviceMonitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/name: {{ $name }}
+  endpoints:
+    - port: {{ if ne (int $svc.metricsPort) (int $svc.port) }}metrics{{ else }}http{{ end }}
+      path: /metrics
+      interval: {{ $.Values.serviceMonitor.interval }}
+      scrapeTimeout: {{ $.Values.serviceMonitor.scrapeTimeout }}
+{{- end }}
+{{- end }}
+{{- end }}

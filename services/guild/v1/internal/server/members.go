@@ -311,7 +311,17 @@ func (s *guildServer) UpdateGuildMember(ctx context.Context, req *guildv1.Update
 		if err != nil {
 			return err
 		}
-		return s.enqueueEvents(ctx, txStore, []guildEvent{event})
+		events := []guildEvent{event}
+		if params.CommunicationDisabledUntil != nil && *params.CommunicationDisabledUntil > now {
+			disconnectEvent, err := s.deleteUserVoiceDisconnectEvent(ctx, txStore, req.GetGuildId(), targetUserID, now)
+			if err != nil {
+				return err
+			}
+			if disconnectEvent != nil {
+				events = append(events, *disconnectEvent)
+			}
+		}
+		return s.enqueueEvents(ctx, txStore, events)
 	})
 	if err != nil {
 		return nil, mapStoreError(err)
@@ -366,6 +376,10 @@ func (s *guildServer) KickGuildMember(ctx context.Context, req *guildv1.KickGuil
 		if err := txStore.DeleteGuildMemberProfile(ctx, req.GetGuildId(), req.GetUserId()); err != nil {
 			return err
 		}
+		voiceDisconnect, err := s.deleteUserVoiceDisconnectEvent(ctx, txStore, req.GetGuildId(), req.GetUserId(), removedAt)
+		if err != nil {
+			return err
+		}
 		if err := recordAuditLog(
 			ctx, txStore, req.GetGuildId(), req.GetActorUserId(),
 			guildv1.GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_KICK,
@@ -378,7 +392,11 @@ func (s *guildServer) KickGuildMember(ctx context.Context, req *guildv1.KickGuil
 		if err != nil {
 			return err
 		}
-		return s.enqueueEvents(ctx, txStore, []guildEvent{event})
+		events := []guildEvent{event}
+		if voiceDisconnect != nil {
+			events = append(events, *voiceDisconnect)
+		}
+		return s.enqueueEvents(ctx, txStore, events)
 	})
 	if err != nil {
 		return nil, mapStoreError(err)
@@ -423,11 +441,19 @@ func (s *guildServer) LeaveGuild(ctx context.Context, req *guildv1.LeaveGuildReq
 		if err := txStore.DeleteGuildMemberProfile(ctx, req.GetGuildId(), req.GetUserId()); err != nil {
 			return err
 		}
+		voiceDisconnect, err := s.deleteUserVoiceDisconnectEvent(ctx, txStore, req.GetGuildId(), req.GetUserId(), removedAt)
+		if err != nil {
+			return err
+		}
 		event, err := newGuildMemberRemovedEvent(removed, s.svcCtx.Snowflake.Generate().Int64())
 		if err != nil {
 			return err
 		}
-		return s.enqueueEvents(ctx, txStore, []guildEvent{event})
+		events := []guildEvent{event}
+		if voiceDisconnect != nil {
+			events = append(events, *voiceDisconnect)
+		}
+		return s.enqueueEvents(ctx, txStore, events)
 	})
 	if err != nil {
 		return nil, mapStoreError(err)

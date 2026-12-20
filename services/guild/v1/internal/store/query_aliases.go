@@ -96,4 +96,12 @@ const (
 	deleteExpiredGuildIdempotencyStatement                      = queries.DeleteExpiredGuildIdempotencyStatement
 	createGuildAuditLogStatement                                = queries.CreateGuildAuditLogStatement
 	listGuildAuditLogsQuery                                     = queries.ListGuildAuditLogsQuery
+	upsertGuildVoiceStateQuery                                  = queries.UpsertGuildVoiceStateQuery
+	getGuildVoiceStateQuery                                     = queries.GetGuildVoiceStateQuery
+	updateGuildVoiceStateQuery                                  = queries.UpdateGuildVoiceStateQuery
+	deleteGuildVoiceStateQuery                                  = queries.DeleteGuildVoiceStateQuery
+	deleteGuildChannelVoiceStatesQuery                          = queries.DeleteGuildChannelVoiceStatesQuery
+	deleteGuildVoiceStatesStatement                             = queries.DeleteGuildVoiceStatesStatement
+	listGuildVoiceStatesQuery                                   = queries.ListGuildVoiceStatesQuery
+	listGuildVoiceStatesByChannelsQuery                         = queries.ListGuildVoiceStatesByChannelsQuery
 )

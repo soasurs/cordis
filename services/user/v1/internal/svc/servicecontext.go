@@ -45,7 +45,12 @@ func NewDependencies(cfg config.Config) (Dependencies, error) {
 	if err != nil {
 		return Dependencies{}, err
 	}
-	mediaRPCClient, err := zrpc.NewClient(cfg.Services.Media)
+	dialOpts, err := cfg.GRPCTLS.ZRPCDialOptions()
+	if err != nil {
+		db.Close()
+		return Dependencies{}, err
+	}
+	mediaRPCClient, err := zrpc.NewClient(cfg.Services.Media, dialOpts...)
 	if err != nil {
 		db.Close()
 		return Dependencies{}, err

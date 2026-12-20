@@ -547,3 +547,11 @@ version. Mutations reconcile under a per-user Redis lock.
 `ResolveUsersPresence` reads live state and snapshots in batched Redis
 pipelines, returning matching users lock-free and acquiring the per-user lock
 (with bounded concurrency) only for missing or mismatched snapshots.
+
+## Phase 4 Additions (Push, Voice, Reliability, Security)
+
+- **API CORS Middleware** (`services/api/v1/cors`): Built-in Connect-RPC-aware CORS handling (`Connect-Protocol-Version`, `Connect-Timeout-Ms`, `Grpc-Timeout`, `X-Grpc-Web`, exposed `Grpc-Status`/`Retry-After`), `Vary: Origin`, and fail-fast validation rejecting `*` when `AllowCredentials` is true.
+- **Internal gRPC mTLS** (`pkg/grpctls`): Optional TLS 1.3 mutual authentication with mtime-based hot certificate reloading across all 11 services and `cmd/grpc-healthcheck -tls`.
+- **Presence Redis Streams Outbox** (`services/presence/v1/internal/outbox`): Sharded hash-tagged Redis Streams (`presence:outbox:{<shard>}`) with consumer-group reclaim (`XAUTOCLAIM`), DLQ quarantine (`:dlq`), and Prometheus counters.
+- **Message Push Notifications** (`pkg/push`): `RegisterPushToken`, `UnregisterPushToken`, and `ListPushTokens` (redacted `PushDevice`, max devices per user) backed by `user_push_tokens`, plus the Kafka push worker (`cordis.message.push.v1`) supporting APNs, FCM HTTP v1, and privacy-preserving VAPID Web Push with notification-setting evaluation, Presence foreground suppression, and automatic invalid-token pruning.
+- **Guild Voice Signaling & SFU Tokens** (`pkg/sfu`): `JoinVoiceChannel`, `LeaveVoiceChannel`, `UpdateVoiceState`, `ListGuildVoiceStates`, and `RefreshVoiceToken` backed by `guild_voice_states`, emitting `voice.state.updated`, minting LiveKit-compatible HS256 JWTs, recording `MEMBER_VOICE_UPDATE` audit logs, and cleaning up state on timeout, kick, leave, ban, channel delete, and guild delete.

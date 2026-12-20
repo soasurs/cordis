@@ -4,10 +4,12 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 
 	"github.com/soasurs/cordis/pkg/database"
+	"github.com/soasurs/cordis/pkg/grpctls"
 )
 
 type Config struct {
 	zrpc.RpcServerConf
+	GRPCTLS  grpctls.Config `json:",optional"`
 	Database database.Config
 	Kafka    KafkaConfig `json:",optional"`
 	Cursor   CursorConfig

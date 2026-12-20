@@ -177,3 +177,11 @@ partition consumer runtime，统一处理 worker 生命周期、按 partition �
 监听 `:3003`，是 Redis 支撑的用户状态偏好与设备活跃度服务。它按用户保存唯一的 status 偏好；Session 只保存 client state、租约和设备元数据，并按 TTL 与 generation 过滤失效记录。没有活动 Session 或偏好为 `INVISIBLE` 时公开状态为离线，其他情况下公开状态等于用户偏好。Session 注册只能初始化缺失偏好，不能覆盖已有偏好；续租不再携带 status。
 
 Presence 在 Redis 中无 TTL 保存用户偏好，并另行持久化公开状态聚合快照，包括 offline tombstone。偏好变化通过 user route 发布私有 `presence.preference.updated`，公开状态变化发布 `presence.updated`，两者分别使用独立的单调递增 version。每次公开状态变化都会获得基于 Snowflake 且跨服务节点钳制为大于旧值的 version；无变化的续租保留版本，`last_seen_at` 可以在不产生公开状态 transition 时推进。内部 Resolve 与对应的 `presence.updated` 携带同一个 version。写入在按用户的 Redis 锁内完成对账；`ResolveUsersPresence` 先分批 pipeline 读取在线态与快照，快照已一致的用户直接无锁返回，仅对存在偏差或缺失快照的用户以有界并发加锁对账。
+
+## 阶段 4 新增能力（推送、语音、可靠性与安全）
+
+- **API 内置 CORS 中间件**（`services/api/v1/cors`）：原生支持 Connect-RPC 请求与响应头（`Connect-Protocol-Version`、`Connect-Timeout-Ms`、`Grpc-Timeout`、`X-Grpc-Web`，暴露 `Grpc-Status`/`Retry-After`）、`Vary: Origin`，并在 `AllowCredentials=true` 时拒绝 `*`。
+- **内部 gRPC mTLS**（`pkg/grpctls`）：全部 11 个服务及 `cmd/grpc-healthcheck -tls` 支持可选 TLS 1.3 双向认证及基于 mtime 的证书热重载。
+- **Presence Redis Streams Outbox**（`services/presence/v1/internal/outbox`）：基于 hash tag 分片 Stream（`presence:outbox:{<shard>}`），支持 `XAUTOCLAIM` 恢复、`:dlq` 死信隔离与 Prometheus 指标。
+- **Message 离线推送**（`pkg/push`）：新增 `RegisterPushToken`、`UnregisterPushToken`、`ListPushTokens`（返回脱敏 `PushDevice` 并限制单用户设备数）及 `user_push_tokens` 表；推送 Worker（`cordis.message.push.v1`）支持 APNs、FCM HTTP v1 与空载荷 VAPID Web Push，结合通知偏好、Presence 前台抑制与失效 token 自动清理。
+- **Guild 语音信令与 SFU Token**（`pkg/sfu`）：新增 `JoinVoiceChannel`、`LeaveVoiceChannel`、`UpdateVoiceState`、`ListGuildVoiceStates`、`RefreshVoiceToken` 及 `guild_voice_states` 表，签发 LiveKit 兼容 HS256 JWT，记录 `MEMBER_VOICE_UPDATE` 审计日志，并在禁言、踢出、退出、封禁、删频道与删 Guild 时自动清理语音状态。

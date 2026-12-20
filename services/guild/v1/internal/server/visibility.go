@@ -87,8 +87,15 @@ func (s *guildServer) GetUserReadyState(
 		return nil, mapStoreError(err)
 	}
 	visibleOverwritesByGuild := groupOverwritesByGuild(visibleOverwrites)
+	visibleVoiceStates, err := s.svcCtx.Store.ListGuildVoiceStatesByChannels(ctx, visibleChannelIDs)
+	if err != nil {
+		return nil, mapStoreError(err)
+	}
+	visibleVoiceStatesByGuild := groupVoiceStatesByGuild(visibleVoiceStates)
 	for _, ready := range readyGuilds {
-		ready.SetPermissionOverwrites(guildChannelOverwritesToProto(visibleOverwritesByGuild[ready.GetGuild().GetId()]))
+		guildID := ready.GetGuild().GetId()
+		ready.SetPermissionOverwrites(guildChannelOverwritesToProto(visibleOverwritesByGuild[guildID]))
+		ready.SetVoiceStates(voiceStatesToProto(visibleVoiceStatesByGuild[guildID]))
 	}
 
 	resp := new(guildv1.GetUserReadyStateResponse)
@@ -171,6 +178,14 @@ func groupOverwritesByGuild(overwrites []*model.ChannelPermissionOverwrite) map[
 	grouped := make(map[int64][]*model.ChannelPermissionOverwrite)
 	for _, overwrite := range overwrites {
 		grouped[overwrite.GuildID] = append(grouped[overwrite.GuildID], overwrite)
+	}
+	return grouped
+}
+
+func groupVoiceStatesByGuild(states []*model.VoiceState) map[int64][]*model.VoiceState {
+	grouped := make(map[int64][]*model.VoiceState)
+	for _, state := range states {
+		grouped[state.GuildID] = append(grouped[state.GuildID], state)
 	}
 	return grouped
 }

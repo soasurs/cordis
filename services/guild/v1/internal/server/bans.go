@@ -95,6 +95,10 @@ func (s *guildServer) BanGuildMember(ctx context.Context, req *guildv1.BanGuildM
 		if err := txStore.DeleteGuildMemberProfile(ctx, req.GetGuildId(), req.GetUserId()); err != nil {
 			return err
 		}
+		voiceDisconnect, err := s.deleteUserVoiceDisconnectEvent(ctx, txStore, req.GetGuildId(), req.GetUserId(), createdAt)
+		if err != nil {
+			return err
+		}
 
 		ban, err = txStore.UpsertGuildBan(ctx, &model.GuildBan{
 			GuildID: req.GetGuildId(), UserID: req.GetUserId(),
@@ -120,7 +124,11 @@ func (s *guildServer) BanGuildMember(ctx context.Context, req *guildv1.BanGuildM
 		if err != nil {
 			return err
 		}
-		return s.enqueueEvents(ctx, txStore, []guildEvent{event})
+		events := []guildEvent{event}
+		if voiceDisconnect != nil {
+			events = append(events, *voiceDisconnect)
+		}
+		return s.enqueueEvents(ctx, txStore, events)
 	})
 	if err != nil {
 		return nil, mapStoreError(err)

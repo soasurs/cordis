@@ -128,14 +128,18 @@ func NewDependencies(cfg config.Config) (Dependencies, error) {
 		return Dependencies{}, err
 	}
 
-	userRPCClient, err := zrpc.NewClient(cfg.Services.User)
+	dialOpts, err := cfg.GRPCTLS.ZRPCDialOptions()
+	if err != nil {
+		return Dependencies{}, err
+	}
+	userRPCClient, err := zrpc.NewClient(cfg.Services.User, dialOpts...)
 	if err != nil {
 		return Dependencies{}, err
 	}
 
 	var mailerClient mailerv1.MailerServiceClient
 	if len(cfg.Services.Mailer.Endpoints) > 0 || cfg.Services.Mailer.Target != "" {
-		mailerRPCClient, err := zrpc.NewClient(cfg.Services.Mailer)
+		mailerRPCClient, err := zrpc.NewClient(cfg.Services.Mailer, dialOpts...)
 		if err != nil {
 			return Dependencies{}, err
 		}

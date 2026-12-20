@@ -86,7 +86,11 @@ type client struct {
 // New creates a Gateway Server backed by the given service context and a pooled
 // gRPC checkpoint sender.
 func New(svcCtx *svc.ServiceContext) *Server {
-	pool := newSessionClientPool(svcCtx.Cfg.Gateway.SessionPoolSize(), nil)
+	creds, err := svcCtx.Cfg.GRPCTLS.ClientTransportCredentials()
+	if err != nil {
+		panic(err)
+	}
+	pool := newSessionClientPool(svcCtx.Cfg.Gateway.SessionPoolSize(), newSessionDialer(creds))
 	return newServerWithPool(svcCtx, newGRPCCheckpointSender(pool), pool)
 }
 

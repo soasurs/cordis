@@ -8,6 +8,7 @@ import (
 	"github.com/zeromicro/go-zero/core/trace"
 	"github.com/zeromicro/go-zero/zrpc"
 
+	"github.com/soasurs/cordis/pkg/grpctls"
 	"github.com/soasurs/cordis/pkg/kafka/partitionconsumer"
 	"github.com/soasurs/cordis/pkg/probe"
 	"github.com/soasurs/cordis/pkg/sessionregistry"
@@ -17,8 +18,9 @@ type Config struct {
 	Name            string
 	ProbeServer     probe.HTTPConfig
 	Log             logx.LogConf
-	Telemetry       trace.Config  `json:",optional"`
-	ShutdownTimeout time.Duration `json:",default=20s"`
+	Telemetry       trace.Config   `json:",optional"`
+	GRPCTLS         grpctls.Config `json:",optional"`
+	ShutdownTimeout time.Duration  `json:",default=20s"`
 	Kafka           KafkaConfig
 	Redis           redis.RedisConf
 	SessionRegistry sessionregistry.Config

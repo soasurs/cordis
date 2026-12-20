@@ -123,3 +123,11 @@ WebSocket JSON 中的 Snowflake ID 使用十进制字符串。`ready` 和领域�
 ## 鉴权边界
 
 公开业务请求携带 actor user ID 到内部服务。Authenticator 校验凭证并签发 token；Gateway 的 IDENTIFY/RESUME 由 Session 调用 Authenticator 验证 access token 或原子兑换 Gateway ticket。浏览器 API 使用 HttpOnly Cookie 和透明刷新，原生客户端使用 Bearer access token 和显式 Refresh；完整轮换与客户端约定见[认证与令牌轮换](authentication.md)。Guild 是成员、角色和频道权限的权威来源，Message 和 Session 不复制权限算法，而是调用 Guild 授权接口。
+
+## 阶段 4 协议与错误扩展（推送、语音、CORS）
+
+- **推送 Token RPC**（`api.v1.MessageService`）：`RegisterPushToken`、`UnregisterPushToken`、`ListPushTokens`（`PushPlatform`：`APNS`、`FCM`、`WEB_PUSH`），仅返回脱敏 `PushDevice` 元数据。
+- **语音信令 RPC**（`api.v1.GuildService`）：`JoinVoiceChannel`、`LeaveVoiceChannel`、`UpdateVoiceState`（presence-aware 部分更新）、`ListGuildVoiceStates`、`RefreshVoiceToken`。
+- **语音权限与审计枚举**：`GUILD_PERMISSION_CONNECT`（`65536`）、`GUILD_PERMISSION_SPEAK`（`131072`）、`GUILD_PERMISSION_MUTE_MEMBERS`（`262144`）、`GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_VOICE_UPDATE`（`25`）。
+- **错误映射**：`guild.cordis` 域的 `voice_unavailable` 映射为 `connect.CodeUnavailable` / `system.unavailable`。
+- **CORS 预检**：`services/api/v1/cors` 处理 `OPTIONS`（`204`/`403`）、设置 `Vary: Origin` 并放行 Connect-RPC 请求与响应头。

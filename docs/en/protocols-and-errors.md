@@ -168,3 +168,11 @@ rotation and client rules are in [Authentication and token rotation](authenticat
 Guild is the authority for membership, roles,
 and channel permissions; Message and Session call Guild instead of duplicating
 its permission algorithm.
+
+## Phase 4 API Additions (Push, Voice, CORS)
+
+- **Push token RPCs** (`api.v1.MessageService`): `RegisterPushToken`, `UnregisterPushToken`, `ListPushTokens` (`PushPlatform`: `APNS`, `FCM`, `WEB_PUSH`). Responses expose redacted `PushDevice` metadata only.
+- **Voice signaling RPCs** (`api.v1.GuildService`): `JoinVoiceChannel`, `LeaveVoiceChannel`, `UpdateVoiceState` (presence-aware partial update), `ListGuildVoiceStates`, `RefreshVoiceToken`.
+- **Voice permissions & audit log**: `GUILD_PERMISSION_CONNECT` (`65536`), `GUILD_PERMISSION_SPEAK` (`131072`), `GUILD_PERMISSION_MUTE_MEMBERS` (`262144`), and `GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_VOICE_UPDATE` (`25`).
+- **Error mapping**: `guild.cordis` reason `voice_unavailable` maps to `connect.CodeUnavailable` / `system.unavailable`.
+- **CORS preflight**: `services/api/v1/cors` handles `OPTIONS` (`204`/`403`), sets `Vary: Origin`, and permits Connect-RPC headers.

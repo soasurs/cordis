@@ -11,6 +11,7 @@ import (
 	userv1 "github.com/soasurs/cordis/gen/user/v1"
 	"github.com/soasurs/cordis/pkg/cursor"
 	"github.com/soasurs/cordis/pkg/database"
+	"github.com/soasurs/cordis/pkg/sfu"
 	"github.com/soasurs/cordis/pkg/snowflake"
 	"github.com/soasurs/cordis/services/guild/v1/config"
 	"github.com/soasurs/cordis/services/guild/v1/internal/store"
@@ -23,6 +24,8 @@ type ServiceContext struct {
 	Cursors     *cursor.Codec
 	UserClient  userv1.UserServiceClient
 	MediaClient mediav1.MediaServiceClient
+	// VoiceIssuer is optional; voice join and token refresh return unavailable when nil.
+	VoiceIssuer sfu.TokenIssuer
 }
 
 type Dependencies struct {
@@ -31,6 +34,7 @@ type Dependencies struct {
 	Cursors     *cursor.Codec
 	UserClient  userv1.UserServiceClient
 	MediaClient mediav1.MediaServiceClient
+	VoiceIssuer sfu.TokenIssuer
 	DB          *pgxpool.Pool
 }
 
@@ -47,15 +51,35 @@ func NewDependencies(cfg config.Config) (Dependencies, error) {
 	if err != nil {
 		return Dependencies{}, err
 	}
-	userRPCClient, err := zrpc.NewClient(cfg.Services.User)
+	dialOpts, err := cfg.GRPCTLS.ZRPCDialOptions()
 	if err != nil {
 		db.Close()
 		return Dependencies{}, err
 	}
-	mediaRPCClient, err := zrpc.NewClient(cfg.Services.Media)
+	userRPCClient, err := zrpc.NewClient(cfg.Services.User, dialOpts...)
 	if err != nil {
 		db.Close()
 		return Dependencies{}, err
+	}
+	mediaRPCClient, err := zrpc.NewClient(cfg.Services.Media, dialOpts...)
+	if err != nil {
+		db.Close()
+		return Dependencies{}, err
+	}
+
+	var voiceIssuer sfu.TokenIssuer
+	if cfg.Voice.SFUURL != "" {
+		issuer, err := sfu.NewLiveKitIssuer(sfu.LiveKitConfig{
+			URL:             cfg.Voice.SFUURL,
+			APIKey:          cfg.Voice.APIKey,
+			APISecret:       cfg.Voice.APISecret,
+			TokenTTLSeconds: cfg.Voice.TokenTTLSeconds,
+		})
+		if err != nil {
+			db.Close()
+			return Dependencies{}, err
+		}
+		voiceIssuer = issuer
 	}
 
 	return Dependencies{
@@ -64,6 +88,7 @@ func NewDependencies(cfg config.Config) (Dependencies, error) {
 		Cursors:     cursors,
 		UserClient:  userv1.NewUserServiceClient(userRPCClient.Conn()),
 		MediaClient: mediav1.NewMediaServiceClient(mediaRPCClient.Conn()),
+		VoiceIssuer: voiceIssuer,
 		DB:          db,
 	}, nil
 }
@@ -99,5 +124,6 @@ func NewServiceContextWithDependencies(cfg config.Config, deps Dependencies) *Se
 		Cursors:     deps.Cursors,
 		UserClient:  deps.UserClient,
 		MediaClient: deps.MediaClient,
+		VoiceIssuer: deps.VoiceIssuer,
 	}
 }

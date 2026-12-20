@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"flag"
+	"time"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/proc"
@@ -34,6 +36,21 @@ func main() {
 	}
 	svcCtx := svc.NewServiceContextWithDependencies(*cfg, deps)
 	server := server.New(svcCtx)
+	if svcCtx.OutboxRelay != nil {
+		relayCtx, cancelRelay := context.WithCancel(context.Background())
+		relayDone := make(chan struct{})
+		proc.AddShutdownListener(func() {
+			cancelRelay()
+			select {
+			case <-relayDone:
+			case <-time.After(5 * time.Second):
+			}
+		})
+		go func() {
+			defer close(relayDone)
+			_ = svcCtx.OutboxRelay.Run(relayCtx)
+		}()
+	}
 	probeState := probe.New()
 	probeState.SetLiveness(true)
 	proc.AddWrapUpListener(func() {
@@ -45,6 +62,11 @@ func main() {
 	})
 	if err != nil {
 		panic(err)
+	}
+	if tlsOpt, err := cfg.GRPCTLS.ServerOption(); err != nil {
+		panic(err)
+	} else if tlsOpt != nil {
+		s.AddOptions(tlsOpt)
 	}
 
 	probeState.SetReadiness(true)

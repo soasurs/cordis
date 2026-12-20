@@ -72,6 +72,12 @@ service MessageService {
   rpc JoinThread(JoinThreadRequest) returns (JoinThreadResponse);
   // LeaveThread removes the caller from one thread.
   rpc LeaveThread(LeaveThreadRequest) returns (LeaveThreadResponse);
+  // RegisterPushToken registers or updates one device push token for the caller.
+  rpc RegisterPushToken(RegisterPushTokenRequest) returns (RegisterPushTokenResponse);
+  // UnregisterPushToken removes one device push token for the caller.
+  rpc UnregisterPushToken(UnregisterPushTokenRequest) returns (UnregisterPushTokenResponse);
+  // ListPushTokens lists the caller's redacted push device registrations.
+  rpc ListPushTokens(ListPushTokensRequest) returns (ListPushTokensResponse);
 }
 
 // ChannelReadState is one user's read position relative to a channel head.
@@ -779,4 +785,78 @@ message LeaveThreadRequest {
 message LeaveThreadResponse {
   // True when the caller is no longer a member of the thread.
   bool ok = 1;
+}
+
+// PushPlatform identifies the transport used to deliver offline push alerts.
+enum PushPlatform {
+  // Zero value; invalid in registration requests.
+  PUSH_PLATFORM_UNSPECIFIED = 0;
+  // Apple Push Notification service (iOS/macOS).
+  PUSH_PLATFORM_APNS = 1;
+  // Firebase Cloud Messaging (Android/cross-platform).
+  PUSH_PLATFORM_FCM = 2;
+  // Web Push API subscription with VAPID authentication.
+  PUSH_PLATFORM_WEB_PUSH = 3;
+}
+
+// PushDevice summarizes one registered push destination without exposing raw
+// device tokens or Web Push encryption keys.
+message PushDevice {
+  // Unique registration ID.
+  int64 id = 1;
+  // Client-supplied stable identifier for the device.
+  string device_id = 2;
+  // Push transport platform.
+  PushPlatform platform = 3;
+  // Optional application bundle or package identifier.
+  string app_id = 4;
+  // Registration creation timestamp in Unix milliseconds.
+  int64 created_at = 5;
+  // Last registration update timestamp in Unix milliseconds.
+  int64 updated_at = 6;
+}
+
+// RegisterPushTokenRequest registers or replaces a push destination for one device.
+message RegisterPushTokenRequest {
+  // Client-supplied stable identifier for the device.
+  string device_id = 1;
+  // Push transport platform.
+  PushPlatform platform = 2;
+  // Native APNs or FCM device token. Required for APNS and FCM platforms.
+  string token = 3;
+  // HTTPS Web Push subscription endpoint. Required for WEB_PUSH platform.
+  string web_push_endpoint = 4;
+  // Web Push P-256 ECDH public key. Required for WEB_PUSH platform.
+  string web_push_p256dh = 5;
+  // Web Push authentication secret. Required for WEB_PUSH platform.
+  string web_push_auth = 6;
+  // Optional application bundle ID or APNs topic override.
+  string app_id = 7;
+}
+
+// RegisterPushTokenResponse returns the stored redacted device metadata.
+message RegisterPushTokenResponse {
+  // Stored device registration metadata.
+  PushDevice device = 1;
+}
+
+// UnregisterPushTokenRequest deletes one device push registration.
+message UnregisterPushTokenRequest {
+  // Client-supplied stable identifier for the device.
+  string device_id = 1;
+}
+
+// UnregisterPushTokenResponse reports whether a registration was deleted.
+message UnregisterPushTokenResponse {
+  // True when an existing device registration was removed.
+  bool ok = 1;
+}
+
+// ListPushTokensRequest lists the caller's registered push destinations.
+message ListPushTokensRequest {}
+
+// ListPushTokensResponse returns redacted push device registrations.
+message ListPushTokensResponse {
+  // Registered push devices ordered most recently updated first.
+  repeated PushDevice devices = 1;
 }

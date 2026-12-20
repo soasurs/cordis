@@ -2,12 +2,14 @@ package config
 
 import (
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/stores/redis"
 	"github.com/zeromicro/go-zero/zrpc"
 
+	"github.com/soasurs/cordis/pkg/grpctls"
 	"github.com/soasurs/cordis/pkg/probe"
 	"github.com/soasurs/cordis/pkg/ratelimit"
 	"github.com/soasurs/cordis/services/api/v1/observability"
@@ -19,11 +21,51 @@ type Config struct {
 	ProbeServer   probe.HTTPConfig
 	Log           logx.LogConf
 	Observability observability.Config
+	GRPCTLS       grpctls.Config `json:",optional"`
+	CORS          CORSConfig     `json:",optional"`
 	Inbound       InboundConfig
 	RateLimit     RateLimitConfig
 	ReadStates    ReadStatesConfig
 	BrowserAuth   BrowserAuthConfig
 	Services      ServiceConfig
+}
+
+// CORSConfig configures built-in Connect-RPC-aware CORS handling on the API server.
+type CORSConfig struct {
+	Enabled          bool          `json:",default=false"`
+	AllowedOrigins   []string      `json:",optional"`
+	AllowedMethods   []string      `json:",optional"`
+	AllowedHeaders   []string      `json:",optional"`
+	ExposedHeaders   []string      `json:",optional"`
+	AllowCredentials bool          `json:",default=true"`
+	MaxAge           time.Duration `json:",default=2h"`
+}
+
+// EffectiveCORSConfig returns CORS with AllowedOrigins defaulting to
+// BrowserAuth.AllowedOrigins when omitted.
+func (c Config) EffectiveCORSConfig() CORSConfig {
+	cfg := c.CORS
+	if len(cfg.AllowedOrigins) == 0 && len(c.BrowserAuth.AllowedOrigins) > 0 {
+		cfg.AllowedOrigins = c.BrowserAuth.AllowedOrigins
+	}
+	return cfg
+}
+
+// Validate checks that CORS settings cannot expose unsafe wildcard credentials.
+func (c CORSConfig) Validate() error {
+	if !c.Enabled {
+		return nil
+	}
+	if len(c.AllowedOrigins) == 0 {
+		return errors.New("cors allowedOrigins must not be empty when enabled")
+	}
+	if c.AllowCredentials && slices.Contains(c.AllowedOrigins, "*") {
+		return errors.New("cors allowedOrigins must not contain '*' when allowCredentials is true")
+	}
+	if c.MaxAge < 0 {
+		return errors.New("cors maxAge must not be negative")
+	}
+	return nil
 }
 
 type BrowserAuthConfig struct {

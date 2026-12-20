@@ -91,6 +91,11 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	if tlsOpt, err := cfg.GRPCTLS.ServerOption(); err != nil {
+		panic(err)
+	} else if tlsOpt != nil {
+		s.AddOptions(tlsOpt)
+	}
 	if traceRPC {
 		s.AddOptions(grpc.StatsHandler(otelgrpc.NewServerHandler(otelgrpc.WithFilter(
 			observability.ExcludeGRPCMethods(sessionv1.SessionService_Connect_FullMethodName),

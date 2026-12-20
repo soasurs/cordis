@@ -10,8 +10,9 @@ import (
 
 const (
 	// GuildStreams and GuildEvents back all guild realtime events.
-	GuildStreams = "guild_event_streams"
-	GuildEvents  = "guild_outbox_events"
+	GuildStreams     = "guild_event_streams"
+	GuildEvents      = "guild_outbox_events"
+	GuildDeadLetters = "guild_outbox_dead_letters"
 
 	// GuildNotifyChannel is the PostgreSQL channel used for commit-after
 	// wakeups.
@@ -24,7 +25,7 @@ const (
 
 // Tables returns the outbox table pair for guild events.
 func Tables() outbox.Tables {
-	return outbox.Tables{Streams: GuildStreams, Events: GuildEvents}
+	return outbox.Tables{Streams: GuildStreams, Events: GuildEvents, DeadLetters: GuildDeadLetters}
 }
 
 // StreamKey returns the per-guild stream key for a guild event.

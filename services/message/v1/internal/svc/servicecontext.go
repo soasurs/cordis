@@ -11,11 +11,13 @@ import (
 
 	guildv1 "github.com/soasurs/cordis/gen/guild/v1"
 	mediav1 "github.com/soasurs/cordis/gen/media/v1"
+	presencev1 "github.com/soasurs/cordis/gen/presence/v1"
 	userv1 "github.com/soasurs/cordis/gen/user/v1"
 	"github.com/soasurs/cordis/pkg/concurrencylimit"
 	"github.com/soasurs/cordis/pkg/cursor"
 	"github.com/soasurs/cordis/pkg/database"
 	"github.com/soasurs/cordis/pkg/kafka"
+	"github.com/soasurs/cordis/pkg/push"
 	"github.com/soasurs/cordis/pkg/snowflake"
 	"github.com/soasurs/cordis/services/message/v1/config"
 	"github.com/soasurs/cordis/services/message/v1/internal/store"
@@ -42,6 +44,10 @@ type ServiceContext struct {
 	ReadStatesLimiter ConcurrencyLimiter
 	// Publisher is optional; transient typing events are skipped when nil.
 	Publisher EventPublisher
+	// PresenceClient is optional; push delivery skips foreground suppression when nil.
+	PresenceClient presencev1.PresenceServiceClient
+	// PushRouter is optional; offline push worker is disabled when nil.
+	PushRouter *push.Router
 }
 
 type Dependencies struct {
@@ -51,6 +57,8 @@ type Dependencies struct {
 	GuildClient       guildv1.GuildServiceClient
 	UserClient        userv1.UserServiceClient
 	MediaClient       mediav1.MediaServiceClient
+	PresenceClient    presencev1.PresenceServiceClient
+	PushRouter        *push.Router
 	ReadStatesLimiter ConcurrencyLimiter
 	DB                *pgxpool.Pool
 	Kafka             *kgo.Client
@@ -75,21 +83,88 @@ func NewDependencies(cfg config.Config) (Dependencies, error) {
 	if err != nil {
 		return Dependencies{}, err
 	}
-	guildRPCClient, err := zrpc.NewClient(cfg.Services.Guild)
+	dialOpts, err := cfg.GRPCTLS.ZRPCDialOptions()
 	if err != nil {
 		db.Close()
 		return Dependencies{}, err
 	}
-	userRPCClient, err := zrpc.NewClient(cfg.Services.User)
+	guildRPCClient, err := zrpc.NewClient(cfg.Services.Guild, dialOpts...)
 	if err != nil {
 		db.Close()
 		return Dependencies{}, err
 	}
-	mediaRPCClient, err := zrpc.NewClient(cfg.Services.Media)
+	userRPCClient, err := zrpc.NewClient(cfg.Services.User, dialOpts...)
 	if err != nil {
 		db.Close()
 		return Dependencies{}, err
 	}
+	mediaRPCClient, err := zrpc.NewClient(cfg.Services.Media, dialOpts...)
+	if err != nil {
+		db.Close()
+		return Dependencies{}, err
+	}
+	var (
+		presenceClient presencev1.PresenceServiceClient
+		pushRouter     *push.Router
+	)
+	if cfg.Push.Enabled {
+		providers := make(map[push.Platform]push.Provider)
+		if cfg.Push.APNS.Enabled {
+			apnsProvider, err := push.NewAPNSProvider(push.APNSConfig{
+				TeamID:         cfg.Push.APNS.TeamID,
+				KeyID:          cfg.Push.APNS.KeyID,
+				BundleID:       cfg.Push.APNS.BundleID,
+				PrivateKeyPEM:  cfg.Push.APNS.PrivateKeyPEM,
+				PrivateKeyPath: cfg.Push.APNS.PrivateKeyPath,
+				Sandbox:        cfg.Push.APNS.Sandbox,
+				BaseURL:        cfg.Push.APNS.BaseURL,
+			})
+			if err != nil {
+				db.Close()
+				return Dependencies{}, err
+			}
+			providers[push.PlatformAPNS] = apnsProvider
+		}
+		if cfg.Push.FCM.Enabled {
+			fcmProvider, err := push.NewFCMProvider(push.FCMConfig{
+				ProjectID:       cfg.Push.FCM.ProjectID,
+				ClientEmail:     cfg.Push.FCM.ClientEmail,
+				PrivateKeyPEM:   cfg.Push.FCM.PrivateKeyPEM,
+				CredentialsFile: cfg.Push.FCM.CredentialsFile,
+				BaseURL:         cfg.Push.FCM.BaseURL,
+				TokenURL:        cfg.Push.FCM.TokenURL,
+			})
+			if err != nil {
+				db.Close()
+				return Dependencies{}, err
+			}
+			providers[push.PlatformFCM] = fcmProvider
+		}
+		if cfg.Push.WebPush.Enabled {
+			webPushProvider, err := push.NewWebPushProvider(push.WebPushConfig{
+				Subject:        cfg.Push.WebPush.Subject,
+				PrivateKey:     cfg.Push.WebPush.PrivateKey,
+				PrivateKeyPEM:  cfg.Push.WebPush.PrivateKeyPEM,
+				PrivateKeyPath: cfg.Push.WebPush.PrivateKeyPath,
+				TTLSeconds:     cfg.Push.WebPush.TTLSeconds,
+			})
+			if err != nil {
+				db.Close()
+				return Dependencies{}, err
+			}
+			providers[push.PlatformWebPush] = webPushProvider
+		}
+		pushRouter = push.NewRouter(providers)
+		if cfg.Push.Presence != nil {
+			presenceRPCClient, err := zrpc.NewClient(*cfg.Push.Presence, dialOpts...)
+			if err != nil {
+				db.Close()
+				return Dependencies{}, err
+			}
+			presenceClient = presencev1.NewPresenceServiceClient(presenceRPCClient.Conn())
+		}
+	}
+
 	var kafkaClient *kgo.Client
 	if len(cfg.Kafka.Seeds) > 0 {
 		kafkaClient, err = kafka.NewProducer(cfg.Kafka.ProducerConfig())
@@ -108,6 +183,8 @@ func NewDependencies(cfg config.Config) (Dependencies, error) {
 		GuildClient:       guildv1.NewGuildServiceClient(guildRPCClient.Conn()),
 		UserClient:        userv1.NewUserServiceClient(userRPCClient.Conn()),
 		MediaClient:       mediav1.NewMediaServiceClient(mediaRPCClient.Conn()),
+		PresenceClient:    presenceClient,
+		PushRouter:        pushRouter,
 		ReadStatesLimiter: readStatesLimiter,
 	}, nil
 }
@@ -156,5 +233,7 @@ func NewServiceContextWithDependencies(cfg config.Config, deps Dependencies) *Se
 		MediaClient:       deps.MediaClient,
 		ReadStatesLimiter: deps.ReadStatesLimiter,
 		Publisher:         publisher,
+		PresenceClient:    deps.PresenceClient,
+		PushRouter:        deps.PushRouter,
 	}
 }

@@ -1,0 +1,15 @@
+apiVersion: v2
+name: cordis
+description: Production Helm chart for the Cordis realtime chat backend microservices.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - cordis
+  - chat
+  - realtime
+  - microservices
+  - grpc
+home: https://github.com/soasurs/cordis
+sources:
+  - https://github.com/soasurs/cordis

@@ -17,6 +17,7 @@ import (
 	apiv1connect "github.com/soasurs/cordis/gen/api/v1/apiv1connect"
 	"github.com/soasurs/cordis/pkg/probe"
 	"github.com/soasurs/cordis/services/api/v1/config"
+	"github.com/soasurs/cordis/services/api/v1/cors"
 	"github.com/soasurs/cordis/services/api/v1/interceptors"
 	"github.com/soasurs/cordis/services/api/v1/observability"
 	apiratelimit "github.com/soasurs/cordis/services/api/v1/ratelimit"
@@ -34,6 +35,10 @@ func main() {
 		panic(err)
 	}
 	if err := cfg.Inbound.Validate(); err != nil {
+		panic(err)
+	}
+	effectiveCORS := cfg.EffectiveCORSConfig()
+	if err := effectiveCORS.Validate(); err != nil {
 		panic(err)
 	}
 	cfg.Log.ServiceName = cfg.Name
@@ -117,7 +122,7 @@ func main() {
 	mux.Handle(messagePath, messageHandler)
 	mux.Handle(guildPath, guildHandler)
 	mux.Handle(presencePath, presenceHandler)
-	publicHandler := http.MaxBytesHandler(mux, cfg.Inbound.MaxRequestBytes)
+	publicHandler := cors.Middleware(effectiveCORS, http.MaxBytesHandler(mux, cfg.Inbound.MaxRequestBytes))
 
 	httpServer := &http.Server{
 		Addr:              cfg.ListenOn,

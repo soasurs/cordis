@@ -65,23 +65,27 @@ func NewDependencies(cfg config.Config) (Dependencies, error) {
 	if err != nil {
 		return Dependencies{}, fmt.Errorf("create read states concurrency limiter: %w", err)
 	}
-	authenticatorClient, err := zrpc.NewClient(cfg.Services.Authenticator)
+	dialOpts, err := cfg.GRPCTLS.ZRPCDialOptions()
 	if err != nil {
 		return Dependencies{}, err
 	}
-	userClient, err := zrpc.NewClient(cfg.Services.User)
+	authenticatorClient, err := zrpc.NewClient(cfg.Services.Authenticator, dialOpts...)
 	if err != nil {
 		return Dependencies{}, err
 	}
-	messageClient, err := zrpc.NewClient(cfg.Services.Message)
+	userClient, err := zrpc.NewClient(cfg.Services.User, dialOpts...)
 	if err != nil {
 		return Dependencies{}, err
 	}
-	guildClient, err := zrpc.NewClient(cfg.Services.Guild)
+	messageClient, err := zrpc.NewClient(cfg.Services.Message, dialOpts...)
 	if err != nil {
 		return Dependencies{}, err
 	}
-	presenceClient, err := zrpc.NewClient(cfg.Services.Presence)
+	guildClient, err := zrpc.NewClient(cfg.Services.Guild, dialOpts...)
+	if err != nil {
+		return Dependencies{}, err
+	}
+	presenceClient, err := zrpc.NewClient(cfg.Services.Presence, dialOpts...)
 	if err != nil {
 		return Dependencies{}, err
 	}

@@ -145,6 +145,18 @@ type ListGuildAuditLogsParams struct {
 	Limit       int
 }
 
+type UpdateGuildVoiceStateParams struct {
+	GuildID    int64
+	UserID     int64
+	SelfMute   *bool
+	SelfDeaf   *bool
+	SelfVideo  *bool
+	SelfStream *bool
+	ServerMute *bool
+	ServerDeaf *bool
+	UpdatedAt  int64
+}
+
 type CreateGuildRoleParams struct {
 	RoleID      int64
 	GuildID     int64
@@ -294,6 +306,14 @@ type Store interface {
 	NotifyOutbox(ctx context.Context, channel string) error
 	CreateGuildAuditLog(ctx context.Context, entry *model.GuildAuditLogEntry) error
 	ListGuildAuditLogs(ctx context.Context, params ListGuildAuditLogsParams) ([]*model.GuildAuditLogEntry, error)
+	UpsertGuildVoiceState(ctx context.Context, state *model.VoiceState) (*model.VoiceState, error)
+	GetGuildVoiceState(ctx context.Context, guildID, userID int64) (*model.VoiceState, error)
+	UpdateGuildVoiceState(ctx context.Context, params UpdateGuildVoiceStateParams) (*model.VoiceState, error)
+	DeleteGuildVoiceState(ctx context.Context, guildID, userID int64) (*model.VoiceState, error)
+	DeleteGuildChannelVoiceStates(ctx context.Context, channelID int64) ([]*model.VoiceState, error)
+	DeleteGuildVoiceStates(ctx context.Context, guildID int64) error
+	ListGuildVoiceStates(ctx context.Context, guildID int64) ([]*model.VoiceState, error)
+	ListGuildVoiceStatesByChannels(ctx context.Context, channelIDs []int64) ([]*model.VoiceState, error)
 }
 
 type SQLStore struct {

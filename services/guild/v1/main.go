@@ -79,6 +79,11 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	if tlsOpt, err := cfg.GRPCTLS.ServerOption(); err != nil {
+		panic(err)
+	} else if tlsOpt != nil {
+		zrpcSrv.AddOptions(tlsOpt)
+	}
 
 	logx.Infow("starting guild service", logx.Field("listen_on", cfg.ListenOn))
 	probeState.SetReadiness(true)

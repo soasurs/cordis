@@ -121,9 +121,15 @@ func TestDispatchRecordRejectsUnderscoreEventName(t *testing.T) {
 
 type captureSessionClient struct {
 	sessionv1.SessionServiceClient
+	guildReqs        []*sessionv1.DispatchGuildEventRequest
 	guildMessageReqs []*sessionv1.DispatchGuildMessageEventRequest
 	userReqs         []*sessionv1.DispatchUserEventRequest
 	err              error
+}
+
+func (c *captureSessionClient) DispatchGuildEvent(_ context.Context, req *sessionv1.DispatchGuildEventRequest, _ ...grpc.CallOption) (*sessionv1.DispatchGuildEventResponse, error) {
+	c.guildReqs = append(c.guildReqs, req)
+	return new(sessionv1.DispatchGuildEventResponse), c.err
 }
 
 func (c *captureSessionClient) DispatchGuildMessageEvent(_ context.Context, req *sessionv1.DispatchGuildMessageEventRequest, _ ...grpc.CallOption) (*sessionv1.DispatchGuildMessageEventResponse, error) {

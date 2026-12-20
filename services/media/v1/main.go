@@ -48,6 +48,11 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	if tlsOpt, err := cfg.GRPCTLS.ServerOption(); err != nil {
+		panic(err)
+	} else if tlsOpt != nil {
+		s.AddOptions(tlsOpt)
+	}
 
 	cleanupInterval := time.Duration(svcCtx.Cfg.Media.StagingCleanupInterval()) * time.Second
 	cleanupCtx, cleanupCancel := context.WithCancel(context.Background())

@@ -24,7 +24,7 @@ var File_api_v1_guild_proto protoreflect.FileDescriptor
 
 const file_api_v1_guild_proto_rawDesc = "" +
 	"\n" +
-	"\x12api/v1/guild.proto\x12\x06api.v1\x1a\x17api/v1/audit_logs.proto\x1a\x15api/v1/channels.proto\x1a\x13api/v1/common.proto\x1a\x14api/v1/invites.proto\x1a\x16api/v1/lifecycle.proto\x1a\x14api/v1/members.proto\x1a\x12api/v1/roles.proto2\xe4#\n" +
+	"\x12api/v1/guild.proto\x12\x06api.v1\x1a\x17api/v1/audit_logs.proto\x1a\x15api/v1/channels.proto\x1a\x13api/v1/common.proto\x1a\x14api/v1/invites.proto\x1a\x16api/v1/lifecycle.proto\x1a\x14api/v1/members.proto\x1a\x12api/v1/roles.proto\x1a\x12api/v1/voice.proto2\xa9'\n" +
 	"\fGuildService\x12F\n" +
 	"\vCreateGuild\x12\x1a.api.v1.CreateGuildRequest\x1a\x1b.api.v1.CreateGuildResponse\x12=\n" +
 	"\bGetGuild\x12\x17.api.v1.GetGuildRequest\x1a\x18.api.v1.GetGuildResponse\x12C\n" +
@@ -76,7 +76,12 @@ const file_api_v1_guild_proto_rawDesc = "" +
 	"\x14ReorderGuildChannels\x12#.api.v1.ReorderGuildChannelsRequest\x1a$.api.v1.ReorderGuildChannelsResponse\x12\x94\x01\n" +
 	"%UpsertGuildChannelPermissionOverwrite\x124.api.v1.UpsertGuildChannelPermissionOverwriteRequest\x1a5.api.v1.UpsertGuildChannelPermissionOverwriteResponse\x12\x94\x01\n" +
 	"%DeleteGuildChannelPermissionOverwrite\x124.api.v1.DeleteGuildChannelPermissionOverwriteRequest\x1a5.api.v1.DeleteGuildChannelPermissionOverwriteResponse\x12\x91\x01\n" +
-	"$ListGuildChannelPermissionOverwrites\x123.api.v1.ListGuildChannelPermissionOverwritesRequest\x1a4.api.v1.ListGuildChannelPermissionOverwritesResponseB}\n" +
+	"$ListGuildChannelPermissionOverwrites\x123.api.v1.ListGuildChannelPermissionOverwritesRequest\x1a4.api.v1.ListGuildChannelPermissionOverwritesResponse\x12U\n" +
+	"\x10JoinVoiceChannel\x12\x1f.api.v1.JoinVoiceChannelRequest\x1a .api.v1.JoinVoiceChannelResponse\x12X\n" +
+	"\x11LeaveVoiceChannel\x12 .api.v1.LeaveVoiceChannelRequest\x1a!.api.v1.LeaveVoiceChannelResponse\x12U\n" +
+	"\x10UpdateVoiceState\x12\x1f.api.v1.UpdateVoiceStateRequest\x1a .api.v1.UpdateVoiceStateResponse\x12a\n" +
+	"\x14ListGuildVoiceStates\x12#.api.v1.ListGuildVoiceStatesRequest\x1a$.api.v1.ListGuildVoiceStatesResponse\x12X\n" +
+	"\x11RefreshVoiceToken\x12 .api.v1.RefreshVoiceTokenRequest\x1a!.api.v1.RefreshVoiceTokenResponseB}\n" +
 	"\n" +
 	"com.api.v1B\n" +
 	"GuildProtoP\x01Z*github.com/soasurs/cordis/gen/api/v1;apiv1\xa2\x02\x03AXX\xaa\x02\x06Api.V1\xca\x02\x06Api\\V1\xe2\x02\x12Api\\V1\\GPBMetadata\xea\x02\aApi::V1b\beditionsp\xe8\a"
@@ -131,160 +136,180 @@ var file_api_v1_guild_proto_goTypes = []any{
 	(*UpsertGuildChannelPermissionOverwriteRequest)(nil),  // 46: api.v1.UpsertGuildChannelPermissionOverwriteRequest
 	(*DeleteGuildChannelPermissionOverwriteRequest)(nil),  // 47: api.v1.DeleteGuildChannelPermissionOverwriteRequest
 	(*ListGuildChannelPermissionOverwritesRequest)(nil),   // 48: api.v1.ListGuildChannelPermissionOverwritesRequest
-	(*CreateGuildResponse)(nil),                           // 49: api.v1.CreateGuildResponse
-	(*GetGuildResponse)(nil),                              // 50: api.v1.GetGuildResponse
-	(*ListGuildsResponse)(nil),                            // 51: api.v1.ListGuildsResponse
-	(*UpdateGuildResponse)(nil),                           // 52: api.v1.UpdateGuildResponse
-	(*CreateGuildIconUploadResponse)(nil),                 // 53: api.v1.CreateGuildIconUploadResponse
-	(*CompleteGuildIconUploadResponse)(nil),               // 54: api.v1.CompleteGuildIconUploadResponse
-	(*AbortGuildIconUploadResponse)(nil),                  // 55: api.v1.AbortGuildIconUploadResponse
-	(*DeleteGuildResponse)(nil),                           // 56: api.v1.DeleteGuildResponse
-	(*AddGuildMemberResponse)(nil),                        // 57: api.v1.AddGuildMemberResponse
-	(*GetGuildMemberResponse)(nil),                        // 58: api.v1.GetGuildMemberResponse
-	(*ListGuildMembersResponse)(nil),                      // 59: api.v1.ListGuildMembersResponse
-	(*UpdateCurrentGuildMemberResponse)(nil),              // 60: api.v1.UpdateCurrentGuildMemberResponse
-	(*UpdateGuildMemberResponse)(nil),                     // 61: api.v1.UpdateGuildMemberResponse
-	(*ListGuildAuditLogsResponse)(nil),                    // 62: api.v1.ListGuildAuditLogsResponse
-	(*KickGuildMemberResponse)(nil),                       // 63: api.v1.KickGuildMemberResponse
-	(*BanGuildMemberResponse)(nil),                        // 64: api.v1.BanGuildMemberResponse
-	(*UnbanGuildMemberResponse)(nil),                      // 65: api.v1.UnbanGuildMemberResponse
-	(*ListGuildBansResponse)(nil),                         // 66: api.v1.ListGuildBansResponse
-	(*LeaveGuildResponse)(nil),                            // 67: api.v1.LeaveGuildResponse
-	(*TransferGuildOwnershipResponse)(nil),                // 68: api.v1.TransferGuildOwnershipResponse
-	(*CreateGuildInviteResponse)(nil),                     // 69: api.v1.CreateGuildInviteResponse
-	(*GetGuildInviteResponse)(nil),                        // 70: api.v1.GetGuildInviteResponse
-	(*ListGuildInvitesResponse)(nil),                      // 71: api.v1.ListGuildInvitesResponse
-	(*DeleteGuildInviteResponse)(nil),                     // 72: api.v1.DeleteGuildInviteResponse
-	(*JoinGuildByInviteResponse)(nil),                     // 73: api.v1.JoinGuildByInviteResponse
-	(*CreateGuildRoleResponse)(nil),                       // 74: api.v1.CreateGuildRoleResponse
-	(*GetGuildRoleResponse)(nil),                          // 75: api.v1.GetGuildRoleResponse
-	(*ListGuildRolesResponse)(nil),                        // 76: api.v1.ListGuildRolesResponse
-	(*UpdateGuildRoleResponse)(nil),                       // 77: api.v1.UpdateGuildRoleResponse
-	(*DeleteGuildRoleResponse)(nil),                       // 78: api.v1.DeleteGuildRoleResponse
-	(*ReorderGuildRolesResponse)(nil),                     // 79: api.v1.ReorderGuildRolesResponse
-	(*AddGuildMemberRoleResponse)(nil),                    // 80: api.v1.AddGuildMemberRoleResponse
-	(*RemoveGuildMemberRoleResponse)(nil),                 // 81: api.v1.RemoveGuildMemberRoleResponse
-	(*AddGuildRoleMembersResponse)(nil),                   // 82: api.v1.AddGuildRoleMembersResponse
-	(*RemoveGuildRoleMembersResponse)(nil),                // 83: api.v1.RemoveGuildRoleMembersResponse
-	(*ListGuildMemberRolesResponse)(nil),                  // 84: api.v1.ListGuildMemberRolesResponse
-	(*ListGuildRoleMembersResponse)(nil),                  // 85: api.v1.ListGuildRoleMembersResponse
-	(*GetGuildMemberPermissionsResponse)(nil),             // 86: api.v1.GetGuildMemberPermissionsResponse
-	(*SearchGuildMentionUsersResponse)(nil),               // 87: api.v1.SearchGuildMentionUsersResponse
-	(*SearchGuildMentionRolesResponse)(nil),               // 88: api.v1.SearchGuildMentionRolesResponse
-	(*CreateGuildChannelResponse)(nil),                    // 89: api.v1.CreateGuildChannelResponse
-	(*GetGuildChannelResponse)(nil),                       // 90: api.v1.GetGuildChannelResponse
-	(*ListGuildChannelsResponse)(nil),                     // 91: api.v1.ListGuildChannelsResponse
-	(*UpdateGuildChannelResponse)(nil),                    // 92: api.v1.UpdateGuildChannelResponse
-	(*DeleteGuildChannelResponse)(nil),                    // 93: api.v1.DeleteGuildChannelResponse
-	(*ReorderGuildChannelsResponse)(nil),                  // 94: api.v1.ReorderGuildChannelsResponse
-	(*UpsertGuildChannelPermissionOverwriteResponse)(nil), // 95: api.v1.UpsertGuildChannelPermissionOverwriteResponse
-	(*DeleteGuildChannelPermissionOverwriteResponse)(nil), // 96: api.v1.DeleteGuildChannelPermissionOverwriteResponse
-	(*ListGuildChannelPermissionOverwritesResponse)(nil),  // 97: api.v1.ListGuildChannelPermissionOverwritesResponse
+	(*JoinVoiceChannelRequest)(nil),                       // 49: api.v1.JoinVoiceChannelRequest
+	(*LeaveVoiceChannelRequest)(nil),                      // 50: api.v1.LeaveVoiceChannelRequest
+	(*UpdateVoiceStateRequest)(nil),                       // 51: api.v1.UpdateVoiceStateRequest
+	(*ListGuildVoiceStatesRequest)(nil),                   // 52: api.v1.ListGuildVoiceStatesRequest
+	(*RefreshVoiceTokenRequest)(nil),                      // 53: api.v1.RefreshVoiceTokenRequest
+	(*CreateGuildResponse)(nil),                           // 54: api.v1.CreateGuildResponse
+	(*GetGuildResponse)(nil),                              // 55: api.v1.GetGuildResponse
+	(*ListGuildsResponse)(nil),                            // 56: api.v1.ListGuildsResponse
+	(*UpdateGuildResponse)(nil),                           // 57: api.v1.UpdateGuildResponse
+	(*CreateGuildIconUploadResponse)(nil),                 // 58: api.v1.CreateGuildIconUploadResponse
+	(*CompleteGuildIconUploadResponse)(nil),               // 59: api.v1.CompleteGuildIconUploadResponse
+	(*AbortGuildIconUploadResponse)(nil),                  // 60: api.v1.AbortGuildIconUploadResponse
+	(*DeleteGuildResponse)(nil),                           // 61: api.v1.DeleteGuildResponse
+	(*AddGuildMemberResponse)(nil),                        // 62: api.v1.AddGuildMemberResponse
+	(*GetGuildMemberResponse)(nil),                        // 63: api.v1.GetGuildMemberResponse
+	(*ListGuildMembersResponse)(nil),                      // 64: api.v1.ListGuildMembersResponse
+	(*UpdateCurrentGuildMemberResponse)(nil),              // 65: api.v1.UpdateCurrentGuildMemberResponse
+	(*UpdateGuildMemberResponse)(nil),                     // 66: api.v1.UpdateGuildMemberResponse
+	(*ListGuildAuditLogsResponse)(nil),                    // 67: api.v1.ListGuildAuditLogsResponse
+	(*KickGuildMemberResponse)(nil),                       // 68: api.v1.KickGuildMemberResponse
+	(*BanGuildMemberResponse)(nil),                        // 69: api.v1.BanGuildMemberResponse
+	(*UnbanGuildMemberResponse)(nil),                      // 70: api.v1.UnbanGuildMemberResponse
+	(*ListGuildBansResponse)(nil),                         // 71: api.v1.ListGuildBansResponse
+	(*LeaveGuildResponse)(nil),                            // 72: api.v1.LeaveGuildResponse
+	(*TransferGuildOwnershipResponse)(nil),                // 73: api.v1.TransferGuildOwnershipResponse
+	(*CreateGuildInviteResponse)(nil),                     // 74: api.v1.CreateGuildInviteResponse
+	(*GetGuildInviteResponse)(nil),                        // 75: api.v1.GetGuildInviteResponse
+	(*ListGuildInvitesResponse)(nil),                      // 76: api.v1.ListGuildInvitesResponse
+	(*DeleteGuildInviteResponse)(nil),                     // 77: api.v1.DeleteGuildInviteResponse
+	(*JoinGuildByInviteResponse)(nil),                     // 78: api.v1.JoinGuildByInviteResponse
+	(*CreateGuildRoleResponse)(nil),                       // 79: api.v1.CreateGuildRoleResponse
+	(*GetGuildRoleResponse)(nil),                          // 80: api.v1.GetGuildRoleResponse
+	(*ListGuildRolesResponse)(nil),                        // 81: api.v1.ListGuildRolesResponse
+	(*UpdateGuildRoleResponse)(nil),                       // 82: api.v1.UpdateGuildRoleResponse
+	(*DeleteGuildRoleResponse)(nil),                       // 83: api.v1.DeleteGuildRoleResponse
+	(*ReorderGuildRolesResponse)(nil),                     // 84: api.v1.ReorderGuildRolesResponse
+	(*AddGuildMemberRoleResponse)(nil),                    // 85: api.v1.AddGuildMemberRoleResponse
+	(*RemoveGuildMemberRoleResponse)(nil),                 // 86: api.v1.RemoveGuildMemberRoleResponse
+	(*AddGuildRoleMembersResponse)(nil),                   // 87: api.v1.AddGuildRoleMembersResponse
+	(*RemoveGuildRoleMembersResponse)(nil),                // 88: api.v1.RemoveGuildRoleMembersResponse
+	(*ListGuildMemberRolesResponse)(nil),                  // 89: api.v1.ListGuildMemberRolesResponse
+	(*ListGuildRoleMembersResponse)(nil),                  // 90: api.v1.ListGuildRoleMembersResponse
+	(*GetGuildMemberPermissionsResponse)(nil),             // 91: api.v1.GetGuildMemberPermissionsResponse
+	(*SearchGuildMentionUsersResponse)(nil),               // 92: api.v1.SearchGuildMentionUsersResponse
+	(*SearchGuildMentionRolesResponse)(nil),               // 93: api.v1.SearchGuildMentionRolesResponse
+	(*CreateGuildChannelResponse)(nil),                    // 94: api.v1.CreateGuildChannelResponse
+	(*GetGuildChannelResponse)(nil),                       // 95: api.v1.GetGuildChannelResponse
+	(*ListGuildChannelsResponse)(nil),                     // 96: api.v1.ListGuildChannelsResponse
+	(*UpdateGuildChannelResponse)(nil),                    // 97: api.v1.UpdateGuildChannelResponse
+	(*DeleteGuildChannelResponse)(nil),                    // 98: api.v1.DeleteGuildChannelResponse
+	(*ReorderGuildChannelsResponse)(nil),                  // 99: api.v1.ReorderGuildChannelsResponse
+	(*UpsertGuildChannelPermissionOverwriteResponse)(nil), // 100: api.v1.UpsertGuildChannelPermissionOverwriteResponse
+	(*DeleteGuildChannelPermissionOverwriteResponse)(nil), // 101: api.v1.DeleteGuildChannelPermissionOverwriteResponse
+	(*ListGuildChannelPermissionOverwritesResponse)(nil),  // 102: api.v1.ListGuildChannelPermissionOverwritesResponse
+	(*JoinVoiceChannelResponse)(nil),                      // 103: api.v1.JoinVoiceChannelResponse
+	(*LeaveVoiceChannelResponse)(nil),                     // 104: api.v1.LeaveVoiceChannelResponse
+	(*UpdateVoiceStateResponse)(nil),                      // 105: api.v1.UpdateVoiceStateResponse
+	(*ListGuildVoiceStatesResponse)(nil),                  // 106: api.v1.ListGuildVoiceStatesResponse
+	(*RefreshVoiceTokenResponse)(nil),                     // 107: api.v1.RefreshVoiceTokenResponse
 }
 var file_api_v1_guild_proto_depIdxs = []int32{
-	0,  // 0: api.v1.GuildService.CreateGuild:input_type -> api.v1.CreateGuildRequest
-	1,  // 1: api.v1.GuildService.GetGuild:input_type -> api.v1.GetGuildRequest
-	2,  // 2: api.v1.GuildService.ListGuilds:input_type -> api.v1.ListGuildsRequest
-	3,  // 3: api.v1.GuildService.UpdateGuild:input_type -> api.v1.UpdateGuildRequest
-	4,  // 4: api.v1.GuildService.CreateGuildIconUpload:input_type -> api.v1.CreateGuildIconUploadRequest
-	5,  // 5: api.v1.GuildService.CompleteGuildIconUpload:input_type -> api.v1.CompleteGuildIconUploadRequest
-	6,  // 6: api.v1.GuildService.AbortGuildIconUpload:input_type -> api.v1.AbortGuildIconUploadRequest
-	7,  // 7: api.v1.GuildService.DeleteGuild:input_type -> api.v1.DeleteGuildRequest
-	8,  // 8: api.v1.GuildService.AddGuildMember:input_type -> api.v1.AddGuildMemberRequest
-	9,  // 9: api.v1.GuildService.GetGuildMember:input_type -> api.v1.GetGuildMemberRequest
-	10, // 10: api.v1.GuildService.ListGuildMembers:input_type -> api.v1.ListGuildMembersRequest
-	11, // 11: api.v1.GuildService.UpdateCurrentGuildMember:input_type -> api.v1.UpdateCurrentGuildMemberRequest
-	12, // 12: api.v1.GuildService.UpdateGuildMember:input_type -> api.v1.UpdateGuildMemberRequest
-	13, // 13: api.v1.GuildService.ListGuildAuditLogs:input_type -> api.v1.ListGuildAuditLogsRequest
-	14, // 14: api.v1.GuildService.KickGuildMember:input_type -> api.v1.KickGuildMemberRequest
-	15, // 15: api.v1.GuildService.BanGuildMember:input_type -> api.v1.BanGuildMemberRequest
-	16, // 16: api.v1.GuildService.UnbanGuildMember:input_type -> api.v1.UnbanGuildMemberRequest
-	17, // 17: api.v1.GuildService.ListGuildBans:input_type -> api.v1.ListGuildBansRequest
-	18, // 18: api.v1.GuildService.LeaveGuild:input_type -> api.v1.LeaveGuildRequest
-	19, // 19: api.v1.GuildService.TransferGuildOwnership:input_type -> api.v1.TransferGuildOwnershipRequest
-	20, // 20: api.v1.GuildService.CreateGuildInvite:input_type -> api.v1.CreateGuildInviteRequest
-	21, // 21: api.v1.GuildService.GetGuildInvite:input_type -> api.v1.GetGuildInviteRequest
-	22, // 22: api.v1.GuildService.ListGuildInvites:input_type -> api.v1.ListGuildInvitesRequest
-	23, // 23: api.v1.GuildService.DeleteGuildInvite:input_type -> api.v1.DeleteGuildInviteRequest
-	24, // 24: api.v1.GuildService.JoinGuildByInvite:input_type -> api.v1.JoinGuildByInviteRequest
-	25, // 25: api.v1.GuildService.CreateGuildRole:input_type -> api.v1.CreateGuildRoleRequest
-	26, // 26: api.v1.GuildService.GetGuildRole:input_type -> api.v1.GetGuildRoleRequest
-	27, // 27: api.v1.GuildService.ListGuildRoles:input_type -> api.v1.ListGuildRolesRequest
-	28, // 28: api.v1.GuildService.UpdateGuildRole:input_type -> api.v1.UpdateGuildRoleRequest
-	29, // 29: api.v1.GuildService.DeleteGuildRole:input_type -> api.v1.DeleteGuildRoleRequest
-	30, // 30: api.v1.GuildService.ReorderGuildRoles:input_type -> api.v1.ReorderGuildRolesRequest
-	31, // 31: api.v1.GuildService.AddGuildMemberRole:input_type -> api.v1.AddGuildMemberRoleRequest
-	32, // 32: api.v1.GuildService.RemoveGuildMemberRole:input_type -> api.v1.RemoveGuildMemberRoleRequest
-	33, // 33: api.v1.GuildService.AddGuildRoleMembers:input_type -> api.v1.AddGuildRoleMembersRequest
-	34, // 34: api.v1.GuildService.RemoveGuildRoleMembers:input_type -> api.v1.RemoveGuildRoleMembersRequest
-	35, // 35: api.v1.GuildService.ListGuildMemberRoles:input_type -> api.v1.ListGuildMemberRolesRequest
-	36, // 36: api.v1.GuildService.ListGuildRoleMembers:input_type -> api.v1.ListGuildRoleMembersRequest
-	37, // 37: api.v1.GuildService.GetGuildMemberPermissions:input_type -> api.v1.GetGuildMemberPermissionsRequest
-	38, // 38: api.v1.GuildService.SearchGuildMentionUsers:input_type -> api.v1.SearchGuildMentionUsersRequest
-	39, // 39: api.v1.GuildService.SearchGuildMentionRoles:input_type -> api.v1.SearchGuildMentionRolesRequest
-	40, // 40: api.v1.GuildService.CreateGuildChannel:input_type -> api.v1.CreateGuildChannelRequest
-	41, // 41: api.v1.GuildService.GetGuildChannel:input_type -> api.v1.GetGuildChannelRequest
-	42, // 42: api.v1.GuildService.ListGuildChannels:input_type -> api.v1.ListGuildChannelsRequest
-	43, // 43: api.v1.GuildService.UpdateGuildChannel:input_type -> api.v1.UpdateGuildChannelRequest
-	44, // 44: api.v1.GuildService.DeleteGuildChannel:input_type -> api.v1.DeleteGuildChannelRequest
-	45, // 45: api.v1.GuildService.ReorderGuildChannels:input_type -> api.v1.ReorderGuildChannelsRequest
-	46, // 46: api.v1.GuildService.UpsertGuildChannelPermissionOverwrite:input_type -> api.v1.UpsertGuildChannelPermissionOverwriteRequest
-	47, // 47: api.v1.GuildService.DeleteGuildChannelPermissionOverwrite:input_type -> api.v1.DeleteGuildChannelPermissionOverwriteRequest
-	48, // 48: api.v1.GuildService.ListGuildChannelPermissionOverwrites:input_type -> api.v1.ListGuildChannelPermissionOverwritesRequest
-	49, // 49: api.v1.GuildService.CreateGuild:output_type -> api.v1.CreateGuildResponse
-	50, // 50: api.v1.GuildService.GetGuild:output_type -> api.v1.GetGuildResponse
-	51, // 51: api.v1.GuildService.ListGuilds:output_type -> api.v1.ListGuildsResponse
-	52, // 52: api.v1.GuildService.UpdateGuild:output_type -> api.v1.UpdateGuildResponse
-	53, // 53: api.v1.GuildService.CreateGuildIconUpload:output_type -> api.v1.CreateGuildIconUploadResponse
-	54, // 54: api.v1.GuildService.CompleteGuildIconUpload:output_type -> api.v1.CompleteGuildIconUploadResponse
-	55, // 55: api.v1.GuildService.AbortGuildIconUpload:output_type -> api.v1.AbortGuildIconUploadResponse
-	56, // 56: api.v1.GuildService.DeleteGuild:output_type -> api.v1.DeleteGuildResponse
-	57, // 57: api.v1.GuildService.AddGuildMember:output_type -> api.v1.AddGuildMemberResponse
-	58, // 58: api.v1.GuildService.GetGuildMember:output_type -> api.v1.GetGuildMemberResponse
-	59, // 59: api.v1.GuildService.ListGuildMembers:output_type -> api.v1.ListGuildMembersResponse
-	60, // 60: api.v1.GuildService.UpdateCurrentGuildMember:output_type -> api.v1.UpdateCurrentGuildMemberResponse
-	61, // 61: api.v1.GuildService.UpdateGuildMember:output_type -> api.v1.UpdateGuildMemberResponse
-	62, // 62: api.v1.GuildService.ListGuildAuditLogs:output_type -> api.v1.ListGuildAuditLogsResponse
-	63, // 63: api.v1.GuildService.KickGuildMember:output_type -> api.v1.KickGuildMemberResponse
-	64, // 64: api.v1.GuildService.BanGuildMember:output_type -> api.v1.BanGuildMemberResponse
-	65, // 65: api.v1.GuildService.UnbanGuildMember:output_type -> api.v1.UnbanGuildMemberResponse
-	66, // 66: api.v1.GuildService.ListGuildBans:output_type -> api.v1.ListGuildBansResponse
-	67, // 67: api.v1.GuildService.LeaveGuild:output_type -> api.v1.LeaveGuildResponse
-	68, // 68: api.v1.GuildService.TransferGuildOwnership:output_type -> api.v1.TransferGuildOwnershipResponse
-	69, // 69: api.v1.GuildService.CreateGuildInvite:output_type -> api.v1.CreateGuildInviteResponse
-	70, // 70: api.v1.GuildService.GetGuildInvite:output_type -> api.v1.GetGuildInviteResponse
-	71, // 71: api.v1.GuildService.ListGuildInvites:output_type -> api.v1.ListGuildInvitesResponse
-	72, // 72: api.v1.GuildService.DeleteGuildInvite:output_type -> api.v1.DeleteGuildInviteResponse
-	73, // 73: api.v1.GuildService.JoinGuildByInvite:output_type -> api.v1.JoinGuildByInviteResponse
-	74, // 74: api.v1.GuildService.CreateGuildRole:output_type -> api.v1.CreateGuildRoleResponse
-	75, // 75: api.v1.GuildService.GetGuildRole:output_type -> api.v1.GetGuildRoleResponse
-	76, // 76: api.v1.GuildService.ListGuildRoles:output_type -> api.v1.ListGuildRolesResponse
-	77, // 77: api.v1.GuildService.UpdateGuildRole:output_type -> api.v1.UpdateGuildRoleResponse
-	78, // 78: api.v1.GuildService.DeleteGuildRole:output_type -> api.v1.DeleteGuildRoleResponse
-	79, // 79: api.v1.GuildService.ReorderGuildRoles:output_type -> api.v1.ReorderGuildRolesResponse
-	80, // 80: api.v1.GuildService.AddGuildMemberRole:output_type -> api.v1.AddGuildMemberRoleResponse
-	81, // 81: api.v1.GuildService.RemoveGuildMemberRole:output_type -> api.v1.RemoveGuildMemberRoleResponse
-	82, // 82: api.v1.GuildService.AddGuildRoleMembers:output_type -> api.v1.AddGuildRoleMembersResponse
-	83, // 83: api.v1.GuildService.RemoveGuildRoleMembers:output_type -> api.v1.RemoveGuildRoleMembersResponse
-	84, // 84: api.v1.GuildService.ListGuildMemberRoles:output_type -> api.v1.ListGuildMemberRolesResponse
-	85, // 85: api.v1.GuildService.ListGuildRoleMembers:output_type -> api.v1.ListGuildRoleMembersResponse
-	86, // 86: api.v1.GuildService.GetGuildMemberPermissions:output_type -> api.v1.GetGuildMemberPermissionsResponse
-	87, // 87: api.v1.GuildService.SearchGuildMentionUsers:output_type -> api.v1.SearchGuildMentionUsersResponse
-	88, // 88: api.v1.GuildService.SearchGuildMentionRoles:output_type -> api.v1.SearchGuildMentionRolesResponse
-	89, // 89: api.v1.GuildService.CreateGuildChannel:output_type -> api.v1.CreateGuildChannelResponse
-	90, // 90: api.v1.GuildService.GetGuildChannel:output_type -> api.v1.GetGuildChannelResponse
-	91, // 91: api.v1.GuildService.ListGuildChannels:output_type -> api.v1.ListGuildChannelsResponse
-	92, // 92: api.v1.GuildService.UpdateGuildChannel:output_type -> api.v1.UpdateGuildChannelResponse
-	93, // 93: api.v1.GuildService.DeleteGuildChannel:output_type -> api.v1.DeleteGuildChannelResponse
-	94, // 94: api.v1.GuildService.ReorderGuildChannels:output_type -> api.v1.ReorderGuildChannelsResponse
-	95, // 95: api.v1.GuildService.UpsertGuildChannelPermissionOverwrite:output_type -> api.v1.UpsertGuildChannelPermissionOverwriteResponse
-	96, // 96: api.v1.GuildService.DeleteGuildChannelPermissionOverwrite:output_type -> api.v1.DeleteGuildChannelPermissionOverwriteResponse
-	97, // 97: api.v1.GuildService.ListGuildChannelPermissionOverwrites:output_type -> api.v1.ListGuildChannelPermissionOverwritesResponse
-	49, // [49:98] is the sub-list for method output_type
-	0,  // [0:49] is the sub-list for method input_type
-	0,  // [0:0] is the sub-list for extension type_name
-	0,  // [0:0] is the sub-list for extension extendee
-	0,  // [0:0] is the sub-list for field type_name
+	0,   // 0: api.v1.GuildService.CreateGuild:input_type -> api.v1.CreateGuildRequest
+	1,   // 1: api.v1.GuildService.GetGuild:input_type -> api.v1.GetGuildRequest
+	2,   // 2: api.v1.GuildService.ListGuilds:input_type -> api.v1.ListGuildsRequest
+	3,   // 3: api.v1.GuildService.UpdateGuild:input_type -> api.v1.UpdateGuildRequest
+	4,   // 4: api.v1.GuildService.CreateGuildIconUpload:input_type -> api.v1.CreateGuildIconUploadRequest
+	5,   // 5: api.v1.GuildService.CompleteGuildIconUpload:input_type -> api.v1.CompleteGuildIconUploadRequest
+	6,   // 6: api.v1.GuildService.AbortGuildIconUpload:input_type -> api.v1.AbortGuildIconUploadRequest
+	7,   // 7: api.v1.GuildService.DeleteGuild:input_type -> api.v1.DeleteGuildRequest
+	8,   // 8: api.v1.GuildService.AddGuildMember:input_type -> api.v1.AddGuildMemberRequest
+	9,   // 9: api.v1.GuildService.GetGuildMember:input_type -> api.v1.GetGuildMemberRequest
+	10,  // 10: api.v1.GuildService.ListGuildMembers:input_type -> api.v1.ListGuildMembersRequest
+	11,  // 11: api.v1.GuildService.UpdateCurrentGuildMember:input_type -> api.v1.UpdateCurrentGuildMemberRequest
+	12,  // 12: api.v1.GuildService.UpdateGuildMember:input_type -> api.v1.UpdateGuildMemberRequest
+	13,  // 13: api.v1.GuildService.ListGuildAuditLogs:input_type -> api.v1.ListGuildAuditLogsRequest
+	14,  // 14: api.v1.GuildService.KickGuildMember:input_type -> api.v1.KickGuildMemberRequest
+	15,  // 15: api.v1.GuildService.BanGuildMember:input_type -> api.v1.BanGuildMemberRequest
+	16,  // 16: api.v1.GuildService.UnbanGuildMember:input_type -> api.v1.UnbanGuildMemberRequest
+	17,  // 17: api.v1.GuildService.ListGuildBans:input_type -> api.v1.ListGuildBansRequest
+	18,  // 18: api.v1.GuildService.LeaveGuild:input_type -> api.v1.LeaveGuildRequest
+	19,  // 19: api.v1.GuildService.TransferGuildOwnership:input_type -> api.v1.TransferGuildOwnershipRequest
+	20,  // 20: api.v1.GuildService.CreateGuildInvite:input_type -> api.v1.CreateGuildInviteRequest
+	21,  // 21: api.v1.GuildService.GetGuildInvite:input_type -> api.v1.GetGuildInviteRequest
+	22,  // 22: api.v1.GuildService.ListGuildInvites:input_type -> api.v1.ListGuildInvitesRequest
+	23,  // 23: api.v1.GuildService.DeleteGuildInvite:input_type -> api.v1.DeleteGuildInviteRequest
+	24,  // 24: api.v1.GuildService.JoinGuildByInvite:input_type -> api.v1.JoinGuildByInviteRequest
+	25,  // 25: api.v1.GuildService.CreateGuildRole:input_type -> api.v1.CreateGuildRoleRequest
+	26,  // 26: api.v1.GuildService.GetGuildRole:input_type -> api.v1.GetGuildRoleRequest
+	27,  // 27: api.v1.GuildService.ListGuildRoles:input_type -> api.v1.ListGuildRolesRequest
+	28,  // 28: api.v1.GuildService.UpdateGuildRole:input_type -> api.v1.UpdateGuildRoleRequest
+	29,  // 29: api.v1.GuildService.DeleteGuildRole:input_type -> api.v1.DeleteGuildRoleRequest
+	30,  // 30: api.v1.GuildService.ReorderGuildRoles:input_type -> api.v1.ReorderGuildRolesRequest
+	31,  // 31: api.v1.GuildService.AddGuildMemberRole:input_type -> api.v1.AddGuildMemberRoleRequest
+	32,  // 32: api.v1.GuildService.RemoveGuildMemberRole:input_type -> api.v1.RemoveGuildMemberRoleRequest
+	33,  // 33: api.v1.GuildService.AddGuildRoleMembers:input_type -> api.v1.AddGuildRoleMembersRequest
+	34,  // 34: api.v1.GuildService.RemoveGuildRoleMembers:input_type -> api.v1.RemoveGuildRoleMembersRequest
+	35,  // 35: api.v1.GuildService.ListGuildMemberRoles:input_type -> api.v1.ListGuildMemberRolesRequest
+	36,  // 36: api.v1.GuildService.ListGuildRoleMembers:input_type -> api.v1.ListGuildRoleMembersRequest
+	37,  // 37: api.v1.GuildService.GetGuildMemberPermissions:input_type -> api.v1.GetGuildMemberPermissionsRequest
+	38,  // 38: api.v1.GuildService.SearchGuildMentionUsers:input_type -> api.v1.SearchGuildMentionUsersRequest
+	39,  // 39: api.v1.GuildService.SearchGuildMentionRoles:input_type -> api.v1.SearchGuildMentionRolesRequest
+	40,  // 40: api.v1.GuildService.CreateGuildChannel:input_type -> api.v1.CreateGuildChannelRequest
+	41,  // 41: api.v1.GuildService.GetGuildChannel:input_type -> api.v1.GetGuildChannelRequest
+	42,  // 42: api.v1.GuildService.ListGuildChannels:input_type -> api.v1.ListGuildChannelsRequest
+	43,  // 43: api.v1.GuildService.UpdateGuildChannel:input_type -> api.v1.UpdateGuildChannelRequest
+	44,  // 44: api.v1.GuildService.DeleteGuildChannel:input_type -> api.v1.DeleteGuildChannelRequest
+	45,  // 45: api.v1.GuildService.ReorderGuildChannels:input_type -> api.v1.ReorderGuildChannelsRequest
+	46,  // 46: api.v1.GuildService.UpsertGuildChannelPermissionOverwrite:input_type -> api.v1.UpsertGuildChannelPermissionOverwriteRequest
+	47,  // 47: api.v1.GuildService.DeleteGuildChannelPermissionOverwrite:input_type -> api.v1.DeleteGuildChannelPermissionOverwriteRequest
+	48,  // 48: api.v1.GuildService.ListGuildChannelPermissionOverwrites:input_type -> api.v1.ListGuildChannelPermissionOverwritesRequest
+	49,  // 49: api.v1.GuildService.JoinVoiceChannel:input_type -> api.v1.JoinVoiceChannelRequest
+	50,  // 50: api.v1.GuildService.LeaveVoiceChannel:input_type -> api.v1.LeaveVoiceChannelRequest
+	51,  // 51: api.v1.GuildService.UpdateVoiceState:input_type -> api.v1.UpdateVoiceStateRequest
+	52,  // 52: api.v1.GuildService.ListGuildVoiceStates:input_type -> api.v1.ListGuildVoiceStatesRequest
+	53,  // 53: api.v1.GuildService.RefreshVoiceToken:input_type -> api.v1.RefreshVoiceTokenRequest
+	54,  // 54: api.v1.GuildService.CreateGuild:output_type -> api.v1.CreateGuildResponse
+	55,  // 55: api.v1.GuildService.GetGuild:output_type -> api.v1.GetGuildResponse
+	56,  // 56: api.v1.GuildService.ListGuilds:output_type -> api.v1.ListGuildsResponse
+	57,  // 57: api.v1.GuildService.UpdateGuild:output_type -> api.v1.UpdateGuildResponse
+	58,  // 58: api.v1.GuildService.CreateGuildIconUpload:output_type -> api.v1.CreateGuildIconUploadResponse
+	59,  // 59: api.v1.GuildService.CompleteGuildIconUpload:output_type -> api.v1.CompleteGuildIconUploadResponse
+	60,  // 60: api.v1.GuildService.AbortGuildIconUpload:output_type -> api.v1.AbortGuildIconUploadResponse
+	61,  // 61: api.v1.GuildService.DeleteGuild:output_type -> api.v1.DeleteGuildResponse
+	62,  // 62: api.v1.GuildService.AddGuildMember:output_type -> api.v1.AddGuildMemberResponse
+	63,  // 63: api.v1.GuildService.GetGuildMember:output_type -> api.v1.GetGuildMemberResponse
+	64,  // 64: api.v1.GuildService.ListGuildMembers:output_type -> api.v1.ListGuildMembersResponse
+	65,  // 65: api.v1.GuildService.UpdateCurrentGuildMember:output_type -> api.v1.UpdateCurrentGuildMemberResponse
+	66,  // 66: api.v1.GuildService.UpdateGuildMember:output_type -> api.v1.UpdateGuildMemberResponse
+	67,  // 67: api.v1.GuildService.ListGuildAuditLogs:output_type -> api.v1.ListGuildAuditLogsResponse
+	68,  // 68: api.v1.GuildService.KickGuildMember:output_type -> api.v1.KickGuildMemberResponse
+	69,  // 69: api.v1.GuildService.BanGuildMember:output_type -> api.v1.BanGuildMemberResponse
+	70,  // 70: api.v1.GuildService.UnbanGuildMember:output_type -> api.v1.UnbanGuildMemberResponse
+	71,  // 71: api.v1.GuildService.ListGuildBans:output_type -> api.v1.ListGuildBansResponse
+	72,  // 72: api.v1.GuildService.LeaveGuild:output_type -> api.v1.LeaveGuildResponse
+	73,  // 73: api.v1.GuildService.TransferGuildOwnership:output_type -> api.v1.TransferGuildOwnershipResponse
+	74,  // 74: api.v1.GuildService.CreateGuildInvite:output_type -> api.v1.CreateGuildInviteResponse
+	75,  // 75: api.v1.GuildService.GetGuildInvite:output_type -> api.v1.GetGuildInviteResponse
+	76,  // 76: api.v1.GuildService.ListGuildInvites:output_type -> api.v1.ListGuildInvitesResponse
+	77,  // 77: api.v1.GuildService.DeleteGuildInvite:output_type -> api.v1.DeleteGuildInviteResponse
+	78,  // 78: api.v1.GuildService.JoinGuildByInvite:output_type -> api.v1.JoinGuildByInviteResponse
+	79,  // 79: api.v1.GuildService.CreateGuildRole:output_type -> api.v1.CreateGuildRoleResponse
+	80,  // 80: api.v1.GuildService.GetGuildRole:output_type -> api.v1.GetGuildRoleResponse
+	81,  // 81: api.v1.GuildService.ListGuildRoles:output_type -> api.v1.ListGuildRolesResponse
+	82,  // 82: api.v1.GuildService.UpdateGuildRole:output_type -> api.v1.UpdateGuildRoleResponse
+	83,  // 83: api.v1.GuildService.DeleteGuildRole:output_type -> api.v1.DeleteGuildRoleResponse
+	84,  // 84: api.v1.GuildService.ReorderGuildRoles:output_type -> api.v1.ReorderGuildRolesResponse
+	85,  // 85: api.v1.GuildService.AddGuildMemberRole:output_type -> api.v1.AddGuildMemberRoleResponse
+	86,  // 86: api.v1.GuildService.RemoveGuildMemberRole:output_type -> api.v1.RemoveGuildMemberRoleResponse
+	87,  // 87: api.v1.GuildService.AddGuildRoleMembers:output_type -> api.v1.AddGuildRoleMembersResponse
+	88,  // 88: api.v1.GuildService.RemoveGuildRoleMembers:output_type -> api.v1.RemoveGuildRoleMembersResponse
+	89,  // 89: api.v1.GuildService.ListGuildMemberRoles:output_type -> api.v1.ListGuildMemberRolesResponse
+	90,  // 90: api.v1.GuildService.ListGuildRoleMembers:output_type -> api.v1.ListGuildRoleMembersResponse
+	91,  // 91: api.v1.GuildService.GetGuildMemberPermissions:output_type -> api.v1.GetGuildMemberPermissionsResponse
+	92,  // 92: api.v1.GuildService.SearchGuildMentionUsers:output_type -> api.v1.SearchGuildMentionUsersResponse
+	93,  // 93: api.v1.GuildService.SearchGuildMentionRoles:output_type -> api.v1.SearchGuildMentionRolesResponse
+	94,  // 94: api.v1.GuildService.CreateGuildChannel:output_type -> api.v1.CreateGuildChannelResponse
+	95,  // 95: api.v1.GuildService.GetGuildChannel:output_type -> api.v1.GetGuildChannelResponse
+	96,  // 96: api.v1.GuildService.ListGuildChannels:output_type -> api.v1.ListGuildChannelsResponse
+	97,  // 97: api.v1.GuildService.UpdateGuildChannel:output_type -> api.v1.UpdateGuildChannelResponse
+	98,  // 98: api.v1.GuildService.DeleteGuildChannel:output_type -> api.v1.DeleteGuildChannelResponse
+	99,  // 99: api.v1.GuildService.ReorderGuildChannels:output_type -> api.v1.ReorderGuildChannelsResponse
+	100, // 100: api.v1.GuildService.UpsertGuildChannelPermissionOverwrite:output_type -> api.v1.UpsertGuildChannelPermissionOverwriteResponse
+	101, // 101: api.v1.GuildService.DeleteGuildChannelPermissionOverwrite:output_type -> api.v1.DeleteGuildChannelPermissionOverwriteResponse
+	102, // 102: api.v1.GuildService.ListGuildChannelPermissionOverwrites:output_type -> api.v1.ListGuildChannelPermissionOverwritesResponse
+	103, // 103: api.v1.GuildService.JoinVoiceChannel:output_type -> api.v1.JoinVoiceChannelResponse
+	104, // 104: api.v1.GuildService.LeaveVoiceChannel:output_type -> api.v1.LeaveVoiceChannelResponse
+	105, // 105: api.v1.GuildService.UpdateVoiceState:output_type -> api.v1.UpdateVoiceStateResponse
+	106, // 106: api.v1.GuildService.ListGuildVoiceStates:output_type -> api.v1.ListGuildVoiceStatesResponse
+	107, // 107: api.v1.GuildService.RefreshVoiceToken:output_type -> api.v1.RefreshVoiceTokenResponse
+	54,  // [54:108] is the sub-list for method output_type
+	0,   // [0:54] is the sub-list for method input_type
+	0,   // [0:0] is the sub-list for extension type_name
+	0,   // [0:0] is the sub-list for extension extendee
+	0,   // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_api_v1_guild_proto_init() }
@@ -299,6 +324,7 @@ func file_api_v1_guild_proto_init() {
 	file_api_v1_lifecycle_proto_init()
 	file_api_v1_members_proto_init()
 	file_api_v1_roles_proto_init()
+	file_api_v1_voice_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

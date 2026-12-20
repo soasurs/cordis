@@ -11,4 +11,5 @@ const (
 	GuildResourceLimitExceeded = "guild_resource_limit_exceeded"
 	GuildChannelLayoutConflict = "guild_channel_layout_conflict"
 	GuildIdempotencyKeyReused  = "guild_idempotency_key_reused"
+	GuildVoiceUnavailable      = "voice_unavailable"
 )

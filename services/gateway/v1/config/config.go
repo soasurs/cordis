@@ -7,6 +7,7 @@ import (
 	"github.com/zeromicro/go-zero/core/stores/redis"
 	"github.com/zeromicro/go-zero/core/trace"
 
+	"github.com/soasurs/cordis/pkg/grpctls"
 	"github.com/soasurs/cordis/pkg/probe"
 	"github.com/soasurs/cordis/pkg/sessionregistry"
 )
@@ -16,8 +17,9 @@ type Config struct {
 	ListenOn        string
 	ProbeServer     probe.HTTPConfig
 	Log             logx.LogConf
-	Telemetry       trace.Config  `json:",optional"`
-	Gateway         GatewayConfig `json:",optional"`
+	Telemetry       trace.Config   `json:",optional"`
+	GRPCTLS         grpctls.Config `json:",optional"`
+	Gateway         GatewayConfig  `json:",optional"`
 	RateLimit       RateLimitConfig
 	Redis           redis.RedisConf
 	SessionRegistry sessionregistry.Config

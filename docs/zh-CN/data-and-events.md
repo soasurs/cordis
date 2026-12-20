@@ -80,3 +80,11 @@ Guild 创建类 RPC（`CreateGuild`、`CreateGuildRole`、`CreateGuildChannel`�
 key 的重试返回同一个上传，不会再次创建 asset 或消耗配额；Media 自身不发布
 创建事件，因此上传幂等不涉及事件抑制。响应会暴露 Media 的状态快照以及
 是否重放已有幂等记录；终态 asset 在幂等记录保留期内仍绑定旧 key。
+
+## Outbox 死信队列与阶段 4 数据表
+
+- **PostgreSQL Outbox 死信队列**：迁移 `000009_add_user_outbox_dlq.sql`、`000019_add_guild_outbox_dlq.sql`、`000018_add_message_outbox_dlq.sql` 新增 `*_outbox_dead_letters` 表。`pkg/outbox/relay` 在超过 `MaxAttempts`（默认 16）后原子性地将毒丸记录移入死信并解除 Stream 阻塞，同时累加 `cordis_outbox_relay_dead_lettered_total{namespace}`；可通过 `outbox.ReplayDeadLetters` 原子回放。
+- **Presence Redis Streams Outbox**：使用带 hash tag 的 `presence:outbox:{<shard>}`、`:dlq` 与 `:attempts` 以兼容 Redis Cluster，并暴露 `cordis_presence_outbox_events_total` 与 `cordis_presence_outbox_dead_lettered_total`。
+- **`user_push_tokens`（Message `000019_create_push_tokens.sql`）**：保存用户设备级 APNs、FCM 与 Web Push 注册信息，约束 `UNIQUE (user_id, device_id)`，对外永不回显原始 token 或密钥。
+- **`guild_voice_states`（Guild `000020_add_voice_states.sql`）**：主键 `(guild_id, user_id)`，索引 `(channel_id, joined_at, user_id)`；同 Guild 内切换语音频道保留 `server_mute` 与 `server_deaf`。
+- **`voice.state.updated`**：Guild 路由实时事件，在加入、切换、状态更新、离开、禁言、踢出、封禁和删除语音频道时发出。

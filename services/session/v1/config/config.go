@@ -9,6 +9,7 @@ import (
 	"github.com/zeromicro/go-zero/core/trace"
 	"github.com/zeromicro/go-zero/zrpc"
 
+	"github.com/soasurs/cordis/pkg/grpctls"
 	"github.com/soasurs/cordis/pkg/sessionregistry"
 )
 
@@ -20,6 +21,7 @@ type Config struct {
 	DevServer       service.DevServerConfig `json:",optional"`
 	Telemetry       trace.Config            `json:",optional"`
 	Middlewares     zrpc.ServerMiddlewaresConf
+	GRPCTLS         grpctls.Config `json:",optional"`
 	Node            NodeConfig
 	RateLimit       RateLimitConfig
 	Redis           redis.RedisConf

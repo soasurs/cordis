@@ -10,8 +10,9 @@ import (
 
 const (
 	// UserStreams and UserEvents back relationship and profile events.
-	UserStreams = "user_event_streams"
-	UserEvents  = "user_outbox_events"
+	UserStreams     = "user_event_streams"
+	UserEvents      = "user_outbox_events"
+	UserDeadLetters = "user_outbox_dead_letters"
 
 	// UserNotifyChannel is the PostgreSQL channel used for commit-after
 	// wakeups.
@@ -24,7 +25,7 @@ const (
 
 // Tables returns the outbox table pair for user events.
 func Tables() outbox.Tables {
-	return outbox.Tables{Streams: UserStreams, Events: UserEvents}
+	return outbox.Tables{Streams: UserStreams, Events: UserEvents, DeadLetters: UserDeadLetters}
 }
 
 // StreamKey returns the per-recipient stream key for a user event.

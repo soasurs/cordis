@@ -1,0 +1,143 @@
+edition = "2023";
+
+package guild.v1;
+
+// VoiceState represents one user's active presence inside a Guild voice channel.
+// All timestamps are Unix time in milliseconds.
+message VoiceState {
+  // Guild owning the voice channel.
+  int64 guild_id = 1;
+  // Voice channel the user is currently connected to. Zero in disconnect events.
+  int64 channel_id = 2;
+  // User connected to the voice channel.
+  int64 user_id = 3;
+  // Optional Gateway session identifier associated with the voice connection.
+  string session_id = 4;
+  // Whether the user muted their own microphone.
+  bool self_mute = 5;
+  // Whether the user deafened their own audio output.
+  bool self_deaf = 6;
+  // Whether the user is publishing camera video.
+  bool self_video = 7;
+  // Whether the user is sharing their screen or stream.
+  bool self_stream = 8;
+  // Whether a moderator muted this user on the server.
+  bool server_mute = 9;
+  // Whether a moderator deafened this user on the server.
+  bool server_deaf = 10;
+  // Timestamp when the user joined the voice session in Unix milliseconds.
+  int64 joined_at = 11;
+  // Timestamp when the voice state was last updated in Unix milliseconds.
+  int64 updated_at = 12;
+}
+
+// VoiceConnectionInfo provides the SFU endpoint and short-lived access token
+// required to connect to a voice room.
+message VoiceConnectionInfo {
+  // WebSocket or HTTP base URL of the SFU server.
+  string sfu_url = 1;
+  // SFU room name corresponding to the Guild voice channel.
+  string room_name = 2;
+  // Signed short-lived SFU access token.
+  string token = 3;
+  // Token expiration timestamp in Unix milliseconds.
+  int64 expires_at = 4;
+}
+
+// JoinVoiceChannelRequest connects or moves one user into a Guild voice channel.
+message JoinVoiceChannelRequest {
+  // Target Guild voice channel ID.
+  int64 channel_id = 1;
+  // Authenticated user joining the voice channel.
+  int64 actor_user_id = 2;
+  // Optional Gateway session identifier.
+  string session_id = 3;
+  // Initial self-mute state.
+  bool self_mute = 4;
+  // Initial self-deaf state.
+  bool self_deaf = 5;
+  // Initial camera video state.
+  bool self_video = 6;
+  // Initial screen-share state.
+  bool self_stream = 7;
+}
+
+// JoinVoiceChannelResponse returns the stored voice state and SFU credentials.
+message JoinVoiceChannelResponse {
+  // Stored voice state for the joined user.
+  VoiceState voice_state = 1;
+  // Short-lived SFU connection credentials.
+  VoiceConnectionInfo connection = 2;
+}
+
+// LeaveVoiceChannelRequest disconnects one user from any voice channel in a Guild.
+message LeaveVoiceChannelRequest {
+  // Guild to leave voice from.
+  int64 guild_id = 1;
+  // Authenticated user leaving voice.
+  int64 actor_user_id = 2;
+}
+
+// LeaveVoiceChannelResponse reports whether an active voice state was removed.
+message LeaveVoiceChannelResponse {
+  // True when an active voice session was disconnected.
+  bool ok = 1;
+}
+
+// UpdateVoiceStateRequest partially updates self media flags or moderator voice flags.
+message UpdateVoiceStateRequest {
+  // Guild containing the voice state.
+  int64 guild_id = 1;
+  // Authenticated user performing the update.
+  int64 actor_user_id = 2;
+  // Target user ID. Zero or equal to actor_user_id targets the caller.
+  int64 target_user_id = 3;
+  // Optional updated self-mute flag (self only).
+  bool self_mute = 4;
+  // Optional updated self-deaf flag (self only).
+  bool self_deaf = 5;
+  // Optional updated camera video flag (self only).
+  bool self_video = 6;
+  // Optional updated screen-share flag (self only).
+  bool self_stream = 7;
+  // Optional updated server-mute flag (requires MUTE_MEMBERS).
+  bool server_mute = 8;
+  // Optional updated server-deaf flag (requires MUTE_MEMBERS).
+  bool server_deaf = 9;
+  // Optional moderator reason recorded in the audit log.
+  string reason = 10;
+}
+
+// UpdateVoiceStateResponse returns the updated voice state.
+message UpdateVoiceStateResponse {
+  // Updated voice state.
+  VoiceState voice_state = 1;
+}
+
+// ListGuildVoiceStatesRequest lists visible active voice states in one Guild.
+message ListGuildVoiceStatesRequest {
+  // Guild whose voice states are queried.
+  int64 guild_id = 1;
+  // Authenticated user whose channel visibility is enforced.
+  int64 actor_user_id = 2;
+}
+
+// ListGuildVoiceStatesResponse returns visible active voice states.
+message ListGuildVoiceStatesResponse {
+  // Active voice states in channels visible to the caller.
+  repeated VoiceState voice_states = 1;
+}
+
+// RefreshVoiceTokenRequest mints a fresh SFU access token for an active voice session.
+message RefreshVoiceTokenRequest {
+  // Guild containing the active voice session.
+  int64 guild_id = 1;
+  // Authenticated user requesting a fresh token.
+  int64 actor_user_id = 2;
+}
+
+// RefreshVoiceTokenResponse returns refreshed SFU connection credentials.
+message RefreshVoiceTokenResponse {
+  // Fresh short-lived SFU connection credentials.
+  VoiceConnectionInfo connection = 1;
+}

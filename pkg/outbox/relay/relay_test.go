@@ -66,6 +66,26 @@ func TestHashNamespaceIsStable(t *testing.T) {
 	require.NotEqual(t, hashNamespace("cordis.message.outbox"), hashNamespace("cordis.guild.outbox"))
 }
 
+func TestNewRequiresDeadLettersWhenMaxAttemptsSet(t *testing.T) {
+	_, err := New(Config{
+		DB:          new(pgxpool.Pool),
+		Tables:      outbox.Tables{Streams: "streams", Events: "events"},
+		Publisher:   &kafka.Publisher{},
+		Namespace:   "cordis.message.outbox",
+		MaxAttempts: 5,
+	})
+	require.Error(t, err)
+
+	var nilPub *kafka.Publisher
+	_, err = New(Config{
+		DB:        new(pgxpool.Pool),
+		Tables:    outbox.Tables{Streams: "streams", Events: "events"},
+		Publisher: nilPub,
+		Namespace: "cordis.message.outbox",
+	})
+	require.Error(t, err)
+}
+
 func TestListenerDelayDoublesAndCaps(t *testing.T) {
 	relay, err := New(Config{
 		DB:         new(pgxpool.Pool),

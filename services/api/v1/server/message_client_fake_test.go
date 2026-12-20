@@ -91,6 +91,16 @@ type fakeMessageClient struct {
 	joinThreadResp     *messagev1.JoinThreadResponse
 	leaveThreadReq     *messagev1.LeaveThreadRequest
 	leaveThreadResp    *messagev1.LeaveThreadResponse
+
+	registerPushTokenReq    *messagev1.RegisterPushTokenRequest
+	registerPushTokenResp   *messagev1.RegisterPushTokenResponse
+	registerPushTokenErr    error
+	unregisterPushTokenReq  *messagev1.UnregisterPushTokenRequest
+	unregisterPushTokenResp *messagev1.UnregisterPushTokenResponse
+	unregisterPushTokenErr  error
+	listPushTokensReq       *messagev1.ListPushTokensRequest
+	listPushTokensResp      *messagev1.ListPushTokensResponse
+	listPushTokensErr       error
 }
 
 func (f *fakeMessageClient) CreateMessage(_ context.Context, req *messagev1.CreateMessageRequest, _ ...grpc.CallOption) (*messagev1.CreateMessageResponse, error) {
@@ -274,4 +284,19 @@ func (f *fakeMessageClient) JoinThread(_ context.Context, req *messagev1.JoinThr
 func (f *fakeMessageClient) LeaveThread(_ context.Context, req *messagev1.LeaveThreadRequest, _ ...grpc.CallOption) (*messagev1.LeaveThreadResponse, error) {
 	f.leaveThreadReq = req
 	return f.leaveThreadResp, nil
+}
+
+func (f *fakeMessageClient) RegisterPushToken(_ context.Context, req *messagev1.RegisterPushTokenRequest, _ ...grpc.CallOption) (*messagev1.RegisterPushTokenResponse, error) {
+	f.registerPushTokenReq = req
+	return f.registerPushTokenResp, f.registerPushTokenErr
+}
+
+func (f *fakeMessageClient) UnregisterPushToken(_ context.Context, req *messagev1.UnregisterPushTokenRequest, _ ...grpc.CallOption) (*messagev1.UnregisterPushTokenResponse, error) {
+	f.unregisterPushTokenReq = req
+	return f.unregisterPushTokenResp, f.unregisterPushTokenErr
+}
+
+func (f *fakeMessageClient) ListPushTokens(_ context.Context, req *messagev1.ListPushTokensRequest, _ ...grpc.CallOption) (*messagev1.ListPushTokensResponse, error) {
+	f.listPushTokensReq = req
+	return f.listPushTokensResp, f.listPushTokensErr
 }

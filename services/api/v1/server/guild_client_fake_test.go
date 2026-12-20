@@ -21,6 +21,16 @@ type fakeGuildClient struct {
 	updateMemberFn        func(*guildv1.UpdateGuildMemberRequest) (*guildv1.UpdateGuildMemberResponse, error)
 	listAuditLogsReq      *guildv1.ListGuildAuditLogsRequest
 	listAuditLogsFn       func(*guildv1.ListGuildAuditLogsRequest) (*guildv1.ListGuildAuditLogsResponse, error)
+	joinVoiceReq          *guildv1.JoinVoiceChannelRequest
+	joinVoiceFn           func(*guildv1.JoinVoiceChannelRequest) (*guildv1.JoinVoiceChannelResponse, error)
+	leaveVoiceReq         *guildv1.LeaveVoiceChannelRequest
+	leaveVoiceFn          func(*guildv1.LeaveVoiceChannelRequest) (*guildv1.LeaveVoiceChannelResponse, error)
+	updateVoiceReq        *guildv1.UpdateVoiceStateRequest
+	updateVoiceFn         func(*guildv1.UpdateVoiceStateRequest) (*guildv1.UpdateVoiceStateResponse, error)
+	listVoiceReq          *guildv1.ListGuildVoiceStatesRequest
+	listVoiceFn           func(*guildv1.ListGuildVoiceStatesRequest) (*guildv1.ListGuildVoiceStatesResponse, error)
+	refreshVoiceReq       *guildv1.RefreshVoiceTokenRequest
+	refreshVoiceFn        func(*guildv1.RefreshVoiceTokenRequest) (*guildv1.RefreshVoiceTokenResponse, error)
 	leaveRequest          *guildv1.LeaveGuildRequest
 	transferRequest       *guildv1.TransferGuildOwnershipRequest
 	createRoleRequest     *guildv1.CreateGuildRoleRequest
@@ -432,4 +442,44 @@ func (f *fakeGuildClient) CreateGuildIconUpload(
 ) (*guildv1.CreateGuildIconUploadResponse, error) {
 	f.createIconRequest = req
 	return f.createIconResponse, f.createIconError
+}
+
+func (f *fakeGuildClient) JoinVoiceChannel(_ context.Context, req *guildv1.JoinVoiceChannelRequest, _ ...grpc.CallOption) (*guildv1.JoinVoiceChannelResponse, error) {
+	f.joinVoiceReq = req
+	if f.joinVoiceFn != nil {
+		return f.joinVoiceFn(req)
+	}
+	return nil, nil
+}
+
+func (f *fakeGuildClient) LeaveVoiceChannel(_ context.Context, req *guildv1.LeaveVoiceChannelRequest, _ ...grpc.CallOption) (*guildv1.LeaveVoiceChannelResponse, error) {
+	f.leaveVoiceReq = req
+	if f.leaveVoiceFn != nil {
+		return f.leaveVoiceFn(req)
+	}
+	return nil, nil
+}
+
+func (f *fakeGuildClient) UpdateVoiceState(_ context.Context, req *guildv1.UpdateVoiceStateRequest, _ ...grpc.CallOption) (*guildv1.UpdateVoiceStateResponse, error) {
+	f.updateVoiceReq = req
+	if f.updateVoiceFn != nil {
+		return f.updateVoiceFn(req)
+	}
+	return nil, nil
+}
+
+func (f *fakeGuildClient) ListGuildVoiceStates(_ context.Context, req *guildv1.ListGuildVoiceStatesRequest, _ ...grpc.CallOption) (*guildv1.ListGuildVoiceStatesResponse, error) {
+	f.listVoiceReq = req
+	if f.listVoiceFn != nil {
+		return f.listVoiceFn(req)
+	}
+	return nil, nil
+}
+
+func (f *fakeGuildClient) RefreshVoiceToken(_ context.Context, req *guildv1.RefreshVoiceTokenRequest, _ ...grpc.CallOption) (*guildv1.RefreshVoiceTokenResponse, error) {
+	f.refreshVoiceReq = req
+	if f.refreshVoiceFn != nil {
+		return f.refreshVoiceFn(req)
+	}
+	return nil, nil
 }

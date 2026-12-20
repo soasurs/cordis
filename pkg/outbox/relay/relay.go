@@ -12,6 +12,7 @@ import (
 	"errors"
 	"math"
 	"math/rand/v2"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -25,14 +26,20 @@ import (
 	"github.com/soasurs/cordis/pkg/outbox"
 )
 
+// BatchPublisher publishes a batch of records to Kafka and returns per-record
+// results in input order. *kafka.Publisher implements this interface.
+type BatchPublisher interface {
+	PublishBatchWithResults(ctx context.Context, batch []kafka.Record) []kafka.PublishResult
+}
+
 // Config configures one outbox relay.
 type Config struct {
 	// DB is the PostgreSQL handle that owns the outbox tables.
 	DB *pgxpool.Pool
-	// Tables identifies the stream and event tables.
+	// Tables identifies the stream, event, and optional dead-letter tables.
 	Tables outbox.Tables
 	// Publisher is the topic-bound Kafka publisher.
-	Publisher *kafka.Publisher
+	Publisher BatchPublisher
 	// Namespace separates advisory locks and NOTIFY listeners between
 	// relays that share a PostgreSQL instance.
 	Namespace string
@@ -47,6 +54,9 @@ type Config struct {
 	Workers int
 	// BatchSize bounds records selected and published per shard iteration.
 	BatchSize int
+	// MaxAttempts quarantines a record into Tables.DeadLetters once its
+	// failed attempt count reaches this value. Zero retries indefinitely.
+	MaxAttempts int
 	// PollInterval is the fallback scan interval when no notification arrives.
 	PollInterval time.Duration
 	// TimeSlice bounds how long one worker keeps a shard before yielding.
@@ -58,9 +68,10 @@ type Config struct {
 
 // Metrics exposes lightweight counters for operational monitoring.
 type Metrics struct {
-	Published atomic.Int64
-	Failed    atomic.Int64
-	Deleted   atomic.Int64
+	Published    atomic.Int64
+	Failed       atomic.Int64
+	Deleted      atomic.Int64
+	DeadLettered atomic.Int64
 }
 
 // Relay runs workers that drain one outbox.
@@ -79,8 +90,14 @@ func New(cfg Config) (*Relay, error) {
 	if cfg.Tables.Streams == "" || cfg.Tables.Events == "" {
 		return nil, errors.New("relay: stream and event table names are required")
 	}
-	if cfg.Publisher == nil {
+	if cfg.Publisher == nil || (reflect.ValueOf(cfg.Publisher).Kind() == reflect.Pointer && reflect.ValueOf(cfg.Publisher).IsNil()) {
 		return nil, errors.New("relay: publisher is required")
+	}
+	if cfg.MaxAttempts < 0 {
+		return nil, errors.New("relay: max attempts must not be negative")
+	}
+	if cfg.MaxAttempts > 0 && cfg.Tables.DeadLetters == "" {
+		return nil, errors.New("relay: dead letters table is required when max attempts is set")
 	}
 	if cfg.Namespace == "" {
 		return nil, errors.New("relay: namespace is required")
@@ -227,10 +244,28 @@ func (r *Relay) processShard(ctx context.Context, conn *pgxpool.Conn, shardID in
 
 		var delivered []int64
 		var failed []outbox.FailedUpdate
+		var deadLetters []outbox.DeadLetterMove
 		now := time.Now().UnixMilli()
 		for index, result := range results {
 			if result.Err != nil {
 				attempts := heads[index].Attempts + 1
+				if r.cfg.MaxAttempts > 0 && r.cfg.Tables.DeadLetters != "" && attempts >= r.cfg.MaxAttempts {
+					deadLetters = append(deadLetters, outbox.DeadLetterMove{
+						OutboxID:       heads[index].OutboxID,
+						Attempts:       attempts,
+						LastError:      result.Err.Error(),
+						DeadLetteredAt: now,
+					})
+					r.metrics.Failed.Add(1)
+					logx.WithContext(ctx).Errorw("outbox record quarantined to dead-letter queue",
+						logx.Field("namespace", r.cfg.Namespace),
+						logx.Field("outbox_id", heads[index].OutboxID),
+						logx.Field("stream_key", heads[index].StreamKey),
+						logx.Field("attempts", attempts),
+						logx.Field("error", result.Err),
+					)
+					continue
+				}
 				failed = append(failed, outbox.FailedUpdate{
 					OutboxID:      heads[index].OutboxID,
 					Attempts:      attempts,
@@ -267,12 +302,21 @@ func (r *Relay) processShard(ctx context.Context, conn *pgxpool.Conn, shardID in
 			_ = tx.Rollback(ctx)
 			return false, err
 		}
+		if err := outbox.MoveToDeadLetters(ctx, tx, r.cfg.Tables.Events, r.cfg.Tables.DeadLetters, deadLetters); err != nil {
+			_ = tx.Rollback(ctx)
+			return false, err
+		}
 		if err := tx.Commit(ctx); err != nil {
 			return false, err
 		}
 		r.metrics.Deleted.Add(int64(len(delivered)))
 		if len(delivered) > 0 {
 			relayEventsTotal.WithLabelValues(r.cfg.Namespace, "deleted").Add(float64(len(delivered)))
+		}
+		if len(deadLetters) > 0 {
+			r.metrics.DeadLettered.Add(int64(len(deadLetters)))
+			relayEventsTotal.WithLabelValues(r.cfg.Namespace, "dead_lettered").Add(float64(len(deadLetters)))
+			relayDeadLetteredTotal.WithLabelValues(r.cfg.Namespace).Add(float64(len(deadLetters)))
 		}
 		relayBatchDurationSeconds.WithLabelValues(r.cfg.Namespace).Observe(time.Since(started).Seconds())
 	}

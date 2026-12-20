@@ -177,6 +177,21 @@ const (
 	// GuildServiceListGuildChannelPermissionOverwritesProcedure is the fully-qualified name of the
 	// GuildService's ListGuildChannelPermissionOverwrites RPC.
 	GuildServiceListGuildChannelPermissionOverwritesProcedure = "/api.v1.GuildService/ListGuildChannelPermissionOverwrites"
+	// GuildServiceJoinVoiceChannelProcedure is the fully-qualified name of the GuildService's
+	// JoinVoiceChannel RPC.
+	GuildServiceJoinVoiceChannelProcedure = "/api.v1.GuildService/JoinVoiceChannel"
+	// GuildServiceLeaveVoiceChannelProcedure is the fully-qualified name of the GuildService's
+	// LeaveVoiceChannel RPC.
+	GuildServiceLeaveVoiceChannelProcedure = "/api.v1.GuildService/LeaveVoiceChannel"
+	// GuildServiceUpdateVoiceStateProcedure is the fully-qualified name of the GuildService's
+	// UpdateVoiceState RPC.
+	GuildServiceUpdateVoiceStateProcedure = "/api.v1.GuildService/UpdateVoiceState"
+	// GuildServiceListGuildVoiceStatesProcedure is the fully-qualified name of the GuildService's
+	// ListGuildVoiceStates RPC.
+	GuildServiceListGuildVoiceStatesProcedure = "/api.v1.GuildService/ListGuildVoiceStates"
+	// GuildServiceRefreshVoiceTokenProcedure is the fully-qualified name of the GuildService's
+	// RefreshVoiceToken RPC.
+	GuildServiceRefreshVoiceTokenProcedure = "/api.v1.GuildService/RefreshVoiceToken"
 )
 
 // GuildServiceClient is a client for the api.v1.GuildService service.
@@ -295,6 +310,17 @@ type GuildServiceClient interface {
 	DeleteGuildChannelPermissionOverwrite(context.Context, *v1.DeleteGuildChannelPermissionOverwriteRequest) (*v1.DeleteGuildChannelPermissionOverwriteResponse, error)
 	// ListGuildChannelPermissionOverwrites lists the overwrites of one channel.
 	ListGuildChannelPermissionOverwrites(context.Context, *v1.ListGuildChannelPermissionOverwritesRequest) (*v1.ListGuildChannelPermissionOverwritesResponse, error)
+	// Voice signaling and SFU token issuance.
+	// JoinVoiceChannel connects or moves the caller into a Guild voice channel.
+	JoinVoiceChannel(context.Context, *v1.JoinVoiceChannelRequest) (*v1.JoinVoiceChannelResponse, error)
+	// LeaveVoiceChannel disconnects the caller from any voice channel in a Guild.
+	LeaveVoiceChannel(context.Context, *v1.LeaveVoiceChannelRequest) (*v1.LeaveVoiceChannelResponse, error)
+	// UpdateVoiceState partially updates self media flags or moderator voice flags.
+	UpdateVoiceState(context.Context, *v1.UpdateVoiceStateRequest) (*v1.UpdateVoiceStateResponse, error)
+	// ListGuildVoiceStates lists active voice states visible to the caller.
+	ListGuildVoiceStates(context.Context, *v1.ListGuildVoiceStatesRequest) (*v1.ListGuildVoiceStatesResponse, error)
+	// RefreshVoiceToken mints a fresh SFU access token for the caller's voice session.
+	RefreshVoiceToken(context.Context, *v1.RefreshVoiceTokenRequest) (*v1.RefreshVoiceTokenResponse, error)
 }
 
 // NewGuildServiceClient constructs a client for the api.v1.GuildService service. By default, it
@@ -602,6 +628,36 @@ func NewGuildServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(guildServiceMethods.ByName("ListGuildChannelPermissionOverwrites")),
 			connect.WithClientOptions(opts...),
 		),
+		joinVoiceChannel: connect.NewClient[v1.JoinVoiceChannelRequest, v1.JoinVoiceChannelResponse](
+			httpClient,
+			baseURL+GuildServiceJoinVoiceChannelProcedure,
+			connect.WithSchema(guildServiceMethods.ByName("JoinVoiceChannel")),
+			connect.WithClientOptions(opts...),
+		),
+		leaveVoiceChannel: connect.NewClient[v1.LeaveVoiceChannelRequest, v1.LeaveVoiceChannelResponse](
+			httpClient,
+			baseURL+GuildServiceLeaveVoiceChannelProcedure,
+			connect.WithSchema(guildServiceMethods.ByName("LeaveVoiceChannel")),
+			connect.WithClientOptions(opts...),
+		),
+		updateVoiceState: connect.NewClient[v1.UpdateVoiceStateRequest, v1.UpdateVoiceStateResponse](
+			httpClient,
+			baseURL+GuildServiceUpdateVoiceStateProcedure,
+			connect.WithSchema(guildServiceMethods.ByName("UpdateVoiceState")),
+			connect.WithClientOptions(opts...),
+		),
+		listGuildVoiceStates: connect.NewClient[v1.ListGuildVoiceStatesRequest, v1.ListGuildVoiceStatesResponse](
+			httpClient,
+			baseURL+GuildServiceListGuildVoiceStatesProcedure,
+			connect.WithSchema(guildServiceMethods.ByName("ListGuildVoiceStates")),
+			connect.WithClientOptions(opts...),
+		),
+		refreshVoiceToken: connect.NewClient[v1.RefreshVoiceTokenRequest, v1.RefreshVoiceTokenResponse](
+			httpClient,
+			baseURL+GuildServiceRefreshVoiceTokenProcedure,
+			connect.WithSchema(guildServiceMethods.ByName("RefreshVoiceToken")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -656,6 +712,11 @@ type guildServiceClient struct {
 	upsertGuildChannelPermissionOverwrite *connect.Client[v1.UpsertGuildChannelPermissionOverwriteRequest, v1.UpsertGuildChannelPermissionOverwriteResponse]
 	deleteGuildChannelPermissionOverwrite *connect.Client[v1.DeleteGuildChannelPermissionOverwriteRequest, v1.DeleteGuildChannelPermissionOverwriteResponse]
 	listGuildChannelPermissionOverwrites  *connect.Client[v1.ListGuildChannelPermissionOverwritesRequest, v1.ListGuildChannelPermissionOverwritesResponse]
+	joinVoiceChannel                      *connect.Client[v1.JoinVoiceChannelRequest, v1.JoinVoiceChannelResponse]
+	leaveVoiceChannel                     *connect.Client[v1.LeaveVoiceChannelRequest, v1.LeaveVoiceChannelResponse]
+	updateVoiceState                      *connect.Client[v1.UpdateVoiceStateRequest, v1.UpdateVoiceStateResponse]
+	listGuildVoiceStates                  *connect.Client[v1.ListGuildVoiceStatesRequest, v1.ListGuildVoiceStatesResponse]
+	refreshVoiceToken                     *connect.Client[v1.RefreshVoiceTokenRequest, v1.RefreshVoiceTokenResponse]
 }
 
 // CreateGuild calls api.v1.GuildService.CreateGuild.
@@ -1102,6 +1163,51 @@ func (c *guildServiceClient) ListGuildChannelPermissionOverwrites(ctx context.Co
 	return nil, err
 }
 
+// JoinVoiceChannel calls api.v1.GuildService.JoinVoiceChannel.
+func (c *guildServiceClient) JoinVoiceChannel(ctx context.Context, req *v1.JoinVoiceChannelRequest) (*v1.JoinVoiceChannelResponse, error) {
+	response, err := c.joinVoiceChannel.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// LeaveVoiceChannel calls api.v1.GuildService.LeaveVoiceChannel.
+func (c *guildServiceClient) LeaveVoiceChannel(ctx context.Context, req *v1.LeaveVoiceChannelRequest) (*v1.LeaveVoiceChannelResponse, error) {
+	response, err := c.leaveVoiceChannel.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UpdateVoiceState calls api.v1.GuildService.UpdateVoiceState.
+func (c *guildServiceClient) UpdateVoiceState(ctx context.Context, req *v1.UpdateVoiceStateRequest) (*v1.UpdateVoiceStateResponse, error) {
+	response, err := c.updateVoiceState.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListGuildVoiceStates calls api.v1.GuildService.ListGuildVoiceStates.
+func (c *guildServiceClient) ListGuildVoiceStates(ctx context.Context, req *v1.ListGuildVoiceStatesRequest) (*v1.ListGuildVoiceStatesResponse, error) {
+	response, err := c.listGuildVoiceStates.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// RefreshVoiceToken calls api.v1.GuildService.RefreshVoiceToken.
+func (c *guildServiceClient) RefreshVoiceToken(ctx context.Context, req *v1.RefreshVoiceTokenRequest) (*v1.RefreshVoiceTokenResponse, error) {
+	response, err := c.refreshVoiceToken.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // GuildServiceHandler is an implementation of the api.v1.GuildService service.
 type GuildServiceHandler interface {
 	// Guild lifecycle.
@@ -1218,6 +1324,17 @@ type GuildServiceHandler interface {
 	DeleteGuildChannelPermissionOverwrite(context.Context, *v1.DeleteGuildChannelPermissionOverwriteRequest) (*v1.DeleteGuildChannelPermissionOverwriteResponse, error)
 	// ListGuildChannelPermissionOverwrites lists the overwrites of one channel.
 	ListGuildChannelPermissionOverwrites(context.Context, *v1.ListGuildChannelPermissionOverwritesRequest) (*v1.ListGuildChannelPermissionOverwritesResponse, error)
+	// Voice signaling and SFU token issuance.
+	// JoinVoiceChannel connects or moves the caller into a Guild voice channel.
+	JoinVoiceChannel(context.Context, *v1.JoinVoiceChannelRequest) (*v1.JoinVoiceChannelResponse, error)
+	// LeaveVoiceChannel disconnects the caller from any voice channel in a Guild.
+	LeaveVoiceChannel(context.Context, *v1.LeaveVoiceChannelRequest) (*v1.LeaveVoiceChannelResponse, error)
+	// UpdateVoiceState partially updates self media flags or moderator voice flags.
+	UpdateVoiceState(context.Context, *v1.UpdateVoiceStateRequest) (*v1.UpdateVoiceStateResponse, error)
+	// ListGuildVoiceStates lists active voice states visible to the caller.
+	ListGuildVoiceStates(context.Context, *v1.ListGuildVoiceStatesRequest) (*v1.ListGuildVoiceStatesResponse, error)
+	// RefreshVoiceToken mints a fresh SFU access token for the caller's voice session.
+	RefreshVoiceToken(context.Context, *v1.RefreshVoiceTokenRequest) (*v1.RefreshVoiceTokenResponse, error)
 }
 
 // NewGuildServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -1521,6 +1638,36 @@ func NewGuildServiceHandler(svc GuildServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(guildServiceMethods.ByName("ListGuildChannelPermissionOverwrites")),
 		connect.WithHandlerOptions(opts...),
 	)
+	guildServiceJoinVoiceChannelHandler := connect.NewUnaryHandlerSimple(
+		GuildServiceJoinVoiceChannelProcedure,
+		svc.JoinVoiceChannel,
+		connect.WithSchema(guildServiceMethods.ByName("JoinVoiceChannel")),
+		connect.WithHandlerOptions(opts...),
+	)
+	guildServiceLeaveVoiceChannelHandler := connect.NewUnaryHandlerSimple(
+		GuildServiceLeaveVoiceChannelProcedure,
+		svc.LeaveVoiceChannel,
+		connect.WithSchema(guildServiceMethods.ByName("LeaveVoiceChannel")),
+		connect.WithHandlerOptions(opts...),
+	)
+	guildServiceUpdateVoiceStateHandler := connect.NewUnaryHandlerSimple(
+		GuildServiceUpdateVoiceStateProcedure,
+		svc.UpdateVoiceState,
+		connect.WithSchema(guildServiceMethods.ByName("UpdateVoiceState")),
+		connect.WithHandlerOptions(opts...),
+	)
+	guildServiceListGuildVoiceStatesHandler := connect.NewUnaryHandlerSimple(
+		GuildServiceListGuildVoiceStatesProcedure,
+		svc.ListGuildVoiceStates,
+		connect.WithSchema(guildServiceMethods.ByName("ListGuildVoiceStates")),
+		connect.WithHandlerOptions(opts...),
+	)
+	guildServiceRefreshVoiceTokenHandler := connect.NewUnaryHandlerSimple(
+		GuildServiceRefreshVoiceTokenProcedure,
+		svc.RefreshVoiceToken,
+		connect.WithSchema(guildServiceMethods.ByName("RefreshVoiceToken")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/api.v1.GuildService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case GuildServiceCreateGuildProcedure:
@@ -1621,6 +1768,16 @@ func NewGuildServiceHandler(svc GuildServiceHandler, opts ...connect.HandlerOpti
 			guildServiceDeleteGuildChannelPermissionOverwriteHandler.ServeHTTP(w, r)
 		case GuildServiceListGuildChannelPermissionOverwritesProcedure:
 			guildServiceListGuildChannelPermissionOverwritesHandler.ServeHTTP(w, r)
+		case GuildServiceJoinVoiceChannelProcedure:
+			guildServiceJoinVoiceChannelHandler.ServeHTTP(w, r)
+		case GuildServiceLeaveVoiceChannelProcedure:
+			guildServiceLeaveVoiceChannelHandler.ServeHTTP(w, r)
+		case GuildServiceUpdateVoiceStateProcedure:
+			guildServiceUpdateVoiceStateHandler.ServeHTTP(w, r)
+		case GuildServiceListGuildVoiceStatesProcedure:
+			guildServiceListGuildVoiceStatesHandler.ServeHTTP(w, r)
+		case GuildServiceRefreshVoiceTokenProcedure:
+			guildServiceRefreshVoiceTokenHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1824,4 +1981,24 @@ func (UnimplementedGuildServiceHandler) DeleteGuildChannelPermissionOverwrite(co
 
 func (UnimplementedGuildServiceHandler) ListGuildChannelPermissionOverwrites(context.Context, *v1.ListGuildChannelPermissionOverwritesRequest) (*v1.ListGuildChannelPermissionOverwritesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.GuildService.ListGuildChannelPermissionOverwrites is not implemented"))
+}
+
+func (UnimplementedGuildServiceHandler) JoinVoiceChannel(context.Context, *v1.JoinVoiceChannelRequest) (*v1.JoinVoiceChannelResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.GuildService.JoinVoiceChannel is not implemented"))
+}
+
+func (UnimplementedGuildServiceHandler) LeaveVoiceChannel(context.Context, *v1.LeaveVoiceChannelRequest) (*v1.LeaveVoiceChannelResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.GuildService.LeaveVoiceChannel is not implemented"))
+}
+
+func (UnimplementedGuildServiceHandler) UpdateVoiceState(context.Context, *v1.UpdateVoiceStateRequest) (*v1.UpdateVoiceStateResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.GuildService.UpdateVoiceState is not implemented"))
+}
+
+func (UnimplementedGuildServiceHandler) ListGuildVoiceStates(context.Context, *v1.ListGuildVoiceStatesRequest) (*v1.ListGuildVoiceStatesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.GuildService.ListGuildVoiceStates is not implemented"))
+}
+
+func (UnimplementedGuildServiceHandler) RefreshVoiceToken(context.Context, *v1.RefreshVoiceTokenRequest) (*v1.RefreshVoiceTokenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.GuildService.RefreshVoiceToken is not implemented"))
 }

@@ -45,4 +45,5 @@ func TestSQLStoreWithPostgres(t *testing.T) {
 	t.Run("idempotency", func(t *testing.T) { testGuildIdempotency(t, store) })
 	t.Run("outbox", func(t *testing.T) { testGuildOutbox(t, store, db) })
 	t.Run("governance", func(t *testing.T) { testGuildGovernance(t, store) })
+	t.Run("voice states", func(t *testing.T) { testGuildVoiceStates(t, store) })
 }

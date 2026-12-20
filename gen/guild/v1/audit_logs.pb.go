@@ -48,6 +48,8 @@ const (
 	GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_UPDATE GuildAuditLogActionType = 23
 	// A member's role assignments were updated.
 	GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_ROLE_UPDATE GuildAuditLogActionType = 24
+	// A member's server voice moderation state was updated.
+	GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_VOICE_UPDATE GuildAuditLogActionType = 25
 	// A role was created.
 	GuildAuditLogActionType_GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_CREATE GuildAuditLogActionType = 30
 	// A role was updated.
@@ -75,6 +77,7 @@ var (
 		22: "GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_BAN_REMOVE",
 		23: "GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_UPDATE",
 		24: "GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_ROLE_UPDATE",
+		25: "GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_VOICE_UPDATE",
 		30: "GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_CREATE",
 		31: "GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_UPDATE",
 		32: "GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_DELETE",
@@ -94,6 +97,7 @@ var (
 		"GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_BAN_REMOVE":        22,
 		"GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_UPDATE":            23,
 		"GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_ROLE_UPDATE":       24,
+		"GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_VOICE_UPDATE":      25,
 		"GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_CREATE":              30,
 		"GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_UPDATE":              31,
 		"GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_DELETE":              32,
@@ -856,7 +860,7 @@ const file_guild_v1_audit_logs_proto_rawDesc = "" +
 	"\x1aListGuildAuditLogsResponse\x126\n" +
 	"\aentries\x18\x01 \x03(\v2\x1c.guild.v1.GuildAuditLogEntryR\aentries\x12\x1f\n" +
 	"\vnext_cursor\x18\x02 \x01(\tR\n" +
-	"nextCursor*\xd0\x06\n" +
+	"nextCursor*\x85\a\n" +
 	"\x17GuildAuditLogActionType\x12+\n" +
 	"'GUILD_AUDIT_LOG_ACTION_TYPE_UNSPECIFIED\x10\x00\x12,\n" +
 	"(GUILD_AUDIT_LOG_ACTION_TYPE_GUILD_UPDATE\x10\x01\x12.\n" +
@@ -870,7 +874,8 @@ const file_guild_v1_audit_logs_proto_rawDesc = "" +
 	"*GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_BAN_ADD\x10\x15\x121\n" +
 	"-GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_BAN_REMOVE\x10\x16\x12-\n" +
 	")GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_UPDATE\x10\x17\x122\n" +
-	".GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_ROLE_UPDATE\x10\x18\x12+\n" +
+	".GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_ROLE_UPDATE\x10\x18\x123\n" +
+	"/GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_VOICE_UPDATE\x10\x19\x12+\n" +
 	"'GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_CREATE\x10\x1e\x12+\n" +
 	"'GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_UPDATE\x10\x1f\x12+\n" +
 	"'GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_DELETE\x10 \x12-\n" +

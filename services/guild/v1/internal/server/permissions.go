@@ -26,6 +26,9 @@ const (
 	PermissionManageNicknames = uint64(guildv1.GuildPermission_GUILD_PERMISSION_MANAGE_NICKNAMES)
 	PermissionModerateMembers = uint64(guildv1.GuildPermission_GUILD_PERMISSION_MODERATE_MEMBERS)
 	PermissionManageThreads   = uint64(guildv1.GuildPermission_GUILD_PERMISSION_MANAGE_THREADS)
+	PermissionConnect         = uint64(guildv1.GuildPermission_GUILD_PERMISSION_CONNECT)
+	PermissionSpeak           = uint64(guildv1.GuildPermission_GUILD_PERMISSION_SPEAK)
+	PermissionMuteMembers     = uint64(guildv1.GuildPermission_GUILD_PERMISSION_MUTE_MEMBERS)
 )
 
 const AllGuildPermissions = PermissionAdministrator |
@@ -43,14 +46,20 @@ const AllGuildPermissions = PermissionAdministrator |
 	PermissionViewAuditLog |
 	PermissionManageNicknames |
 	PermissionModerateMembers |
-	PermissionManageThreads
+	PermissionManageThreads |
+	PermissionConnect |
+	PermissionSpeak |
+	PermissionMuteMembers
 
 const AllChannelPermissions = PermissionViewChannel |
 	PermissionSendMessages |
 	PermissionManageChannels |
 	PermissionManageMessages |
 	PermissionMentionEveryone |
-	PermissionManageThreads
+	PermissionManageThreads |
+	PermissionConnect |
+	PermissionSpeak |
+	PermissionMuteMembers
 
 type memberAuthority struct {
 	Guild                      *model.Guild
@@ -202,7 +211,7 @@ func channelPermissions(authority memberAuthority, roles []*model.Role, overwrit
 		}
 	}
 	if permissions&PermissionViewChannel == 0 {
-		permissions &^= PermissionSendMessages | PermissionManageMessages
+		permissions &^= PermissionSendMessages | PermissionManageMessages | PermissionConnect | PermissionSpeak | PermissionMuteMembers
 	}
 	return permissions
 }

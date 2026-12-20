@@ -18,14 +18,15 @@ import (
 )
 
 type eventRouting struct {
-	ID             string `json:"id"`
-	GuildID        string `json:"guild_id"`
-	ChannelID      string `json:"channel_id"`
-	UserID         string `json:"user_id"`
-	OwnerID        string `json:"owner_id"`
-	AppliesToID    string `json:"applies_to_id"`
-	AppliesTo      int32  `json:"applies_to"`
-	AccessRevision int64  `json:"access_revision"`
+	ID                string `json:"id"`
+	GuildID           string `json:"guild_id"`
+	ChannelID         string `json:"channel_id"`
+	PreviousChannelID string `json:"previous_channel_id"`
+	UserID            string `json:"user_id"`
+	OwnerID           string `json:"owner_id"`
+	AppliesToID       string `json:"applies_to_id"`
+	AppliesTo         int32  `json:"applies_to"`
+	AccessRevision    int64  `json:"access_revision"`
 }
 
 func (s *Server) DispatchGuildEvent(ctx context.Context, req *sessionv1.DispatchGuildEventRequest) (*sessionv1.DispatchGuildEventResponse, error) {
@@ -70,6 +71,10 @@ func (s *Server) DispatchGuildEvent(ctx context.Context, req *sessionv1.Dispatch
 		delivered := s.dispatchPresenceSessions(
 			s.guildSessions(req.GetGuildId()), idempotencyKey, eventType, payload,
 		)
+		return dispatchGuildResponse(delivered), nil
+	}
+	if eventType == realtime.EventVoiceStateUpdated {
+		delivered := s.dispatchGuildVoiceStateEvent(ctx, req.GetGuildId(), routing, eventType, payload)
 		return dispatchGuildResponse(delivered), nil
 	}
 
@@ -411,6 +416,71 @@ func (s *Server) usersWithChannelVisibility(guildID, channelID int64) map[int64]
 		}
 	}
 	return viewers
+}
+
+func (s *Server) dispatchGuildVoiceStateEvent(
+	ctx context.Context,
+	guildID int64,
+	routing eventRouting,
+	eventType string,
+	payload []byte,
+) int {
+	targetUserID := parseID(routing.UserID)
+	channelID := parseID(routing.ChannelID)
+	prevChannelID := parseID(routing.PreviousChannelID)
+	byUser := make(map[int64][]*logicalSession)
+	for _, session := range s.guildSessions(guildID) {
+		byUser[session.userID] = append(byUser[session.userID], session)
+	}
+
+	var maskedPayload []byte
+	maskPayload := func() []byte {
+		if maskedPayload != nil {
+			return maskedPayload
+		}
+		var raw map[string]any
+		if err := json.Unmarshal(payload, &raw); err != nil {
+			return payload
+		}
+		raw["channel_id"] = ""
+		encoded, err := json.Marshal(raw)
+		if err != nil {
+			return payload
+		}
+		maskedPayload = encoded
+		return maskedPayload
+	}
+
+	delivered := 0
+	for userID, sessions := range byUser {
+		if targetUserID > 0 && userID == targetUserID {
+			delivered += s.dispatchSessions(sessions, eventType, payload)
+			continue
+		}
+		snapshot, err := s.ensureVisibilitySnapshot(ctx, userID, guildID)
+		if err != nil {
+			logx.WithContext(ctx).Errorw("reload guild visibility for voice state event",
+				logx.Field("guild_id", guildID),
+				logx.Field("channel_id", channelID),
+				logx.Field("user_id", userID),
+				logx.Field("error", err),
+			)
+			reconcileChannelID := channelID
+			if reconcileChannelID <= 0 {
+				reconcileChannelID = prevChannelID
+			}
+			s.dispatchVisibilityReconcile(sessions, userID, guildID, reconcileChannelID)
+			continue
+		}
+		if channelID > 0 && snapshot.contains(channelID) {
+			delivered += s.dispatchSessions(sessions, eventType, payload)
+			continue
+		}
+		if prevChannelID > 0 && snapshot.contains(prevChannelID) {
+			delivered += s.dispatchSessions(sessions, eventType, maskPayload())
+		}
+	}
+	return delivered
 }
 
 func (s *Server) dispatchSessions(sessions []*logicalSession, eventType string, payload []byte) int {

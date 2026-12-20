@@ -6,11 +6,13 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 
 	"github.com/soasurs/cordis/pkg/database"
+	"github.com/soasurs/cordis/pkg/grpctls"
 	"github.com/soasurs/cordis/pkg/kafka/partitionconsumer"
 )
 
 type Config struct {
 	zrpc.RpcServerConf
+	GRPCTLS         grpctls.Config  `json:",optional"`
 	ShutdownTimeout time.Duration   `json:",default=20s"`
 	Database        database.Config `json:",optional"`
 	Kafka           KafkaConfig     `json:",optional"`
@@ -18,6 +20,7 @@ type Config struct {
 	Outbox          OutboxConfig
 	Limits          ResourceLimitsConfig
 	Idempotency     IdempotencyConfig
+	Voice           VoiceConfig `json:",optional"`
 	Services        ServiceConfig
 }
 
@@ -176,4 +179,12 @@ func (c OutboxConfig) Shards() int {
 		return 64
 	}
 	return c.ShardCount
+}
+
+// VoiceConfig configures LiveKit-compatible SFU token issuance for voice channels.
+type VoiceConfig struct {
+	SFUURL          string `json:",optional"`
+	APIKey          string `json:",optional"`
+	APISecret       string `json:",optional"`
+	TokenTTLSeconds int    `json:",default=3600"`
 }

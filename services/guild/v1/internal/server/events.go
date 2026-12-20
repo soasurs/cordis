@@ -33,6 +33,7 @@ const (
 	EventTypeGuildChannelDeleted          = realtime.EventGuildChannelDeleted
 	EventTypeGuildChannelOverwriteUpdated = realtime.EventGuildChannelOverwriteUpdated
 	EventTypeGuildChannelOverwriteDeleted = realtime.EventGuildChannelOverwriteDeleted
+	EventTypeVoiceStateUpdated            = realtime.EventVoiceStateUpdated
 )
 
 type eventEnvelope[T any] struct {
@@ -184,6 +185,48 @@ type guildChannelOverwriteDeletedPayload struct {
 	GuildID     string `json:"guild_id"`
 	AppliesTo   int32  `json:"applies_to"`
 	AppliesToID string `json:"applies_to_id"`
+}
+
+type voiceStatePayload struct {
+	GuildID           string `json:"guild_id"`
+	ChannelID         string `json:"channel_id"`
+	PreviousChannelID string `json:"previous_channel_id,omitempty"`
+	UserID            string `json:"user_id"`
+	SessionID         string `json:"session_id"`
+	SelfMute          bool   `json:"self_mute"`
+	SelfDeaf          bool   `json:"self_deaf"`
+	SelfVideo         bool   `json:"self_video"`
+	SelfStream        bool   `json:"self_stream"`
+	ServerMute        bool   `json:"server_mute"`
+	ServerDeaf        bool   `json:"server_deaf"`
+	JoinedAt          int64  `json:"joined_at"`
+	UpdatedAt         int64  `json:"updated_at"`
+}
+
+func newVoiceStateUpdatedEvent(state *model.VoiceState, previousChannelID, idempotencyKey int64) (guildEvent, error) {
+	channelID := ""
+	if state.ChannelID > 0 {
+		channelID = strconv.FormatInt(state.ChannelID, 10)
+	}
+	prevChannelID := ""
+	if previousChannelID > 0 {
+		prevChannelID = strconv.FormatInt(previousChannelID, 10)
+	}
+	return newGuildEvent(EventTypeVoiceStateUpdated, state.GuildID, voiceStatePayload{
+		GuildID:           strconv.FormatInt(state.GuildID, 10),
+		ChannelID:         channelID,
+		PreviousChannelID: prevChannelID,
+		UserID:            strconv.FormatInt(state.UserID, 10),
+		SessionID:         state.SessionID,
+		SelfMute:          state.SelfMute,
+		SelfDeaf:          state.SelfDeaf,
+		SelfVideo:         state.SelfVideo,
+		SelfStream:        state.SelfStream,
+		ServerMute:        state.ServerMute,
+		ServerDeaf:        state.ServerDeaf,
+		JoinedAt:          state.JoinedAt,
+		UpdatedAt:         state.UpdatedAt,
+	}, idempotencyKey)
 }
 
 func newGuildCreatedEvent(guild *model.Guild, idempotencyKey int64) (guildEvent, error) {

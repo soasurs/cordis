@@ -804,6 +804,7 @@ type ReadyGuild struct {
 	xxx_hidden_Channels              *[]*GuildChannel                    `protobuf:"bytes,5,rep,name=channels"`
 	xxx_hidden_PermissionOverwrites  *[]*GuildChannelPermissionOverwrite `protobuf:"bytes,6,rep,name=permission_overwrites,json=permissionOverwrites"`
 	xxx_hidden_ChannelLayoutRevision int64                               `protobuf:"varint,7,opt,name=channel_layout_revision,json=channelLayoutRevision"`
+	xxx_hidden_VoiceStates           *[]*VoiceState                      `protobuf:"bytes,8,rep,name=voice_states,json=voiceStates"`
 	XXX_raceDetectHookData           protoimpl.RaceDetectHookData
 	XXX_presence                     [1]uint32
 	unknownFields                    protoimpl.UnknownFields
@@ -890,13 +891,22 @@ func (x *ReadyGuild) GetChannelLayoutRevision() int64 {
 	return 0
 }
 
+func (x *ReadyGuild) GetVoiceStates() []*VoiceState {
+	if x != nil {
+		if x.xxx_hidden_VoiceStates != nil {
+			return *x.xxx_hidden_VoiceStates
+		}
+	}
+	return nil
+}
+
 func (x *ReadyGuild) SetGuild(v *Guild) {
 	x.xxx_hidden_Guild = v
 }
 
 func (x *ReadyGuild) SetAccessRevision(v int64) {
 	x.xxx_hidden_AccessRevision = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
 }
 
 func (x *ReadyGuild) SetRoles(v []*GuildRole) {
@@ -917,7 +927,11 @@ func (x *ReadyGuild) SetPermissionOverwrites(v []*GuildChannelPermissionOverwrit
 
 func (x *ReadyGuild) SetChannelLayoutRevision(v int64) {
 	x.xxx_hidden_ChannelLayoutRevision = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *ReadyGuild) SetVoiceStates(v []*VoiceState) {
+	x.xxx_hidden_VoiceStates = &v
 }
 
 func (x *ReadyGuild) HasGuild() bool {
@@ -972,6 +986,8 @@ type ReadyGuild_builder struct {
 	PermissionOverwrites []*GuildChannelPermissionOverwrite
 	// Revision of the channel layout represented by channels.
 	ChannelLayoutRevision *int64
+	// Active voice states in visible voice channels.
+	VoiceStates []*VoiceState
 }
 
 func (b0 ReadyGuild_builder) Build() *ReadyGuild {
@@ -980,7 +996,7 @@ func (b0 ReadyGuild_builder) Build() *ReadyGuild {
 	_, _ = b, x
 	x.xxx_hidden_Guild = b.Guild
 	if b.AccessRevision != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
 		x.xxx_hidden_AccessRevision = *b.AccessRevision
 	}
 	x.xxx_hidden_Roles = &b.Roles
@@ -988,9 +1004,10 @@ func (b0 ReadyGuild_builder) Build() *ReadyGuild {
 	x.xxx_hidden_Channels = &b.Channels
 	x.xxx_hidden_PermissionOverwrites = &b.PermissionOverwrites
 	if b.ChannelLayoutRevision != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
 		x.xxx_hidden_ChannelLayoutRevision = *b.ChannelLayoutRevision
 	}
+	x.xxx_hidden_VoiceStates = &b.VoiceStates
 	return m0
 }
 
@@ -2566,7 +2583,7 @@ var File_guild_v1_lifecycle_proto protoreflect.FileDescriptor
 
 const file_guild_v1_lifecycle_proto_rawDesc = "" +
 	"\n" +
-	"\x18guild/v1/lifecycle.proto\x12\bguild.v1\x1a\x15guild/v1/common.proto\x1a\x14media/v1/media.proto\"l\n" +
+	"\x18guild/v1/lifecycle.proto\x12\bguild.v1\x1a\x15guild/v1/common.proto\x1a\x14guild/v1/voice.proto\x1a\x14media/v1/media.proto\"l\n" +
 	"\x12CreateGuildRequest\x12\x19\n" +
 	"\bowner_id\x18\x01 \x01(\x03R\aownerId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12'\n" +
@@ -2590,7 +2607,7 @@ const file_guild_v1_lifecycle_proto_rawDesc = "" +
 	"\bguild_id\x18\x01 \x01(\x03R\aguildId\x12'\n" +
 	"\x0faccess_revision\x18\x02 \x01(\x03R\x0eaccessRevision\x12.\n" +
 	"\x13visible_channel_ids\x18\x03 \x03(\x03R\x11visibleChannelIds\x127\n" +
-	"\x18visible_text_channel_ids\x18\x04 \x03(\x03R\x15visibleTextChannelIds\"\xfb\x02\n" +
+	"\x18visible_text_channel_ids\x18\x04 \x03(\x03R\x15visibleTextChannelIds\"\xb4\x03\n" +
 	"\n" +
 	"ReadyGuild\x12%\n" +
 	"\x05guild\x18\x01 \x01(\v2\x0f.guild.v1.GuildR\x05guild\x12'\n" +
@@ -2599,7 +2616,8 @@ const file_guild_v1_lifecycle_proto_rawDesc = "" +
 	"\x0fmember_role_ids\x18\x04 \x03(\x03R\rmemberRoleIds\x122\n" +
 	"\bchannels\x18\x05 \x03(\v2\x16.guild.v1.GuildChannelR\bchannels\x12^\n" +
 	"\x15permission_overwrites\x18\x06 \x03(\v2).guild.v1.GuildChannelPermissionOverwriteR\x14permissionOverwrites\x126\n" +
-	"\x17channel_layout_revision\x18\a \x01(\x03R\x15channelLayoutRevision\"3\n" +
+	"\x17channel_layout_revision\x18\a \x01(\x03R\x15channelLayoutRevision\x127\n" +
+	"\fvoice_states\x18\b \x03(\v2\x14.guild.v1.VoiceStateR\vvoiceStates\"3\n" +
 	"\x18GetUserReadyStateRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\"I\n" +
 	"\x19GetUserReadyStateResponse\x12,\n" +
@@ -2682,7 +2700,8 @@ var file_guild_v1_lifecycle_proto_goTypes = []any{
 	(*GuildRole)(nil),                             // 24: guild.v1.GuildRole
 	(*GuildChannel)(nil),                          // 25: guild.v1.GuildChannel
 	(*GuildChannelPermissionOverwrite)(nil),       // 26: guild.v1.GuildChannelPermissionOverwrite
-	(v1.AssetStatus)(0),                           // 27: media.v1.AssetStatus
+	(*VoiceState)(nil),                            // 27: guild.v1.VoiceState
+	(v1.AssetStatus)(0),                           // 28: media.v1.AssetStatus
 }
 var file_guild_v1_lifecycle_proto_depIdxs = []int32{
 	23, // 0: guild.v1.CreateGuildResponse.guild:type_name -> guild.v1.Guild
@@ -2692,17 +2711,18 @@ var file_guild_v1_lifecycle_proto_depIdxs = []int32{
 	24, // 4: guild.v1.ReadyGuild.roles:type_name -> guild.v1.GuildRole
 	25, // 5: guild.v1.ReadyGuild.channels:type_name -> guild.v1.GuildChannel
 	26, // 6: guild.v1.ReadyGuild.permission_overwrites:type_name -> guild.v1.GuildChannelPermissionOverwrite
-	7,  // 7: guild.v1.GetUserReadyStateResponse.guilds:type_name -> guild.v1.ReadyGuild
-	6,  // 8: guild.v1.GetUserGuildChannelVisibilityResponse.visibility:type_name -> guild.v1.GuildChannelVisibility
-	23, // 9: guild.v1.UpdateGuildResponse.guild:type_name -> guild.v1.Guild
-	22, // 10: guild.v1.CreateGuildIconUploadResponse.request_headers:type_name -> guild.v1.CreateGuildIconUploadResponse.RequestHeadersEntry
-	27, // 11: guild.v1.CreateGuildIconUploadResponse.status:type_name -> media.v1.AssetStatus
-	23, // 12: guild.v1.CompleteGuildIconUploadResponse.guild:type_name -> guild.v1.Guild
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	27, // 7: guild.v1.ReadyGuild.voice_states:type_name -> guild.v1.VoiceState
+	7,  // 8: guild.v1.GetUserReadyStateResponse.guilds:type_name -> guild.v1.ReadyGuild
+	6,  // 9: guild.v1.GetUserGuildChannelVisibilityResponse.visibility:type_name -> guild.v1.GuildChannelVisibility
+	23, // 10: guild.v1.UpdateGuildResponse.guild:type_name -> guild.v1.Guild
+	22, // 11: guild.v1.CreateGuildIconUploadResponse.request_headers:type_name -> guild.v1.CreateGuildIconUploadResponse.RequestHeadersEntry
+	28, // 12: guild.v1.CreateGuildIconUploadResponse.status:type_name -> media.v1.AssetStatus
+	23, // 13: guild.v1.CompleteGuildIconUploadResponse.guild:type_name -> guild.v1.Guild
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_guild_v1_lifecycle_proto_init() }
@@ -2711,6 +2731,7 @@ func file_guild_v1_lifecycle_proto_init() {
 		return
 	}
 	file_guild_v1_common_proto_init()
+	file_guild_v1_voice_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

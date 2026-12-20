@@ -9,6 +9,7 @@ import "api/v1/invites.proto";
 import "api/v1/lifecycle.proto";
 import "api/v1/members.proto";
 import "api/v1/roles.proto";
+import "api/v1/voice.proto";
 
 // GuildService exposes authenticated guild metadata operations.
 service GuildService {
@@ -130,4 +131,16 @@ service GuildService {
   rpc DeleteGuildChannelPermissionOverwrite(DeleteGuildChannelPermissionOverwriteRequest) returns (DeleteGuildChannelPermissionOverwriteResponse);
   // ListGuildChannelPermissionOverwrites lists the overwrites of one channel.
   rpc ListGuildChannelPermissionOverwrites(ListGuildChannelPermissionOverwritesRequest) returns (ListGuildChannelPermissionOverwritesResponse);
+
+  // Voice signaling and SFU token issuance.
+  // JoinVoiceChannel connects or moves the caller into a Guild voice channel.
+  rpc JoinVoiceChannel(JoinVoiceChannelRequest) returns (JoinVoiceChannelResponse);
+  // LeaveVoiceChannel disconnects the caller from any voice channel in a Guild.
+  rpc LeaveVoiceChannel(LeaveVoiceChannelRequest) returns (LeaveVoiceChannelResponse);
+  // UpdateVoiceState partially updates self media flags or moderator voice flags.
+  rpc UpdateVoiceState(UpdateVoiceStateRequest) returns (UpdateVoiceStateResponse);
+  // ListGuildVoiceStates lists active voice states visible to the caller.
+  rpc ListGuildVoiceStates(ListGuildVoiceStatesRequest) returns (ListGuildVoiceStatesResponse);
+  // RefreshVoiceToken mints a fresh SFU access token for the caller's voice session.
+  rpc RefreshVoiceToken(RefreshVoiceTokenRequest) returns (RefreshVoiceTokenResponse);
 }

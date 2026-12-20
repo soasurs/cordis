@@ -50,27 +50,32 @@ func NewDependencies(cfg config.Config) (Dependencies, error) {
 	if err != nil {
 		return Dependencies{}, err
 	}
-	auth, err := zrpc.NewClient(cfg.Services.Authenticator)
+	dialOpts, err := cfg.GRPCTLS.ZRPCDialOptions()
 	if err != nil {
 		_ = registry.Close()
 		return Dependencies{}, err
 	}
-	user, err := zrpc.NewClient(cfg.Services.User)
+	auth, err := zrpc.NewClient(cfg.Services.Authenticator, dialOpts...)
 	if err != nil {
 		_ = registry.Close()
 		return Dependencies{}, err
 	}
-	presence, err := zrpc.NewClient(cfg.Services.Presence)
+	user, err := zrpc.NewClient(cfg.Services.User, dialOpts...)
 	if err != nil {
 		_ = registry.Close()
 		return Dependencies{}, err
 	}
-	guild, err := zrpc.NewClient(cfg.Services.Guild)
+	presence, err := zrpc.NewClient(cfg.Services.Presence, dialOpts...)
 	if err != nil {
 		_ = registry.Close()
 		return Dependencies{}, err
 	}
-	message, err := zrpc.NewClient(cfg.Services.Message)
+	guild, err := zrpc.NewClient(cfg.Services.Guild, dialOpts...)
+	if err != nil {
+		_ = registry.Close()
+		return Dependencies{}, err
+	}
+	message, err := zrpc.NewClient(cfg.Services.Message, dialOpts...)
 	if err != nil {
 		_ = registry.Close()
 		return Dependencies{}, err

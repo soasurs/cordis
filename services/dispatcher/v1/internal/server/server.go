@@ -18,7 +18,6 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 
 	guildv1 "github.com/soasurs/cordis/gen/guild/v1"
 	messagev1 "github.com/soasurs/cordis/gen/message/v1"
@@ -312,6 +311,13 @@ func (s *Server) dispatchRecord(ctx context.Context, record *kgo.Record) (perman
 			}
 			return false, s.dispatchUser(ctx, userID, event, idempotencyKey)
 		}
+		if event.Type == realtime.EventVoiceStateUpdated {
+			guildID := int64(routing.GuildID)
+			if guildID <= 0 {
+				return true, errors.New("voice state event guild id is invalid")
+			}
+			return false, s.dispatchGuild(ctx, guildID, event, routing, idempotencyKey)
+		}
 		if event.Type == realtime.EventPresenceUpdated {
 			userID := int64(routing.UserID)
 			if userID <= 0 {
@@ -579,9 +585,13 @@ func (s *Server) client(address string) (sessionv1.SessionServiceClient, error) 
 	if client := s.clients[address]; client != nil {
 		return client, nil
 	}
+	creds, err := s.cfg.GRPCTLS.ClientTransportCredentials()
+	if err != nil {
+		return nil, err
+	}
 	conn, err := grpc.NewClient(
 		address,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithTransportCredentials(creds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 	)
 	if err != nil {
@@ -631,7 +641,8 @@ func isCanonicalEventType(eventType string) bool {
 		realtime.EventUserProfileUpdated,
 		realtime.EventDmChannelCreated,
 		realtime.EventPresenceUpdated,
-		realtime.EventPresencePreferenceUpdated:
+		realtime.EventPresencePreferenceUpdated,
+		realtime.EventVoiceStateUpdated:
 		return true
 	default:
 		return false

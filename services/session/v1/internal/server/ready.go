@@ -44,6 +44,22 @@ type readyGuild struct {
 	MemberRoleIDs         []string                   `json:"member_role_ids"`
 	Channels              []readyChannel             `json:"channels"`
 	PermissionOverwrites  []readyPermissionOverwrite `json:"permission_overwrites"`
+	VoiceStates           []readyVoiceState          `json:"voice_states"`
+}
+
+type readyVoiceState struct {
+	GuildID    string `json:"guild_id"`
+	ChannelID  string `json:"channel_id"`
+	UserID     string `json:"user_id"`
+	SessionID  string `json:"session_id"`
+	SelfMute   bool   `json:"self_mute"`
+	SelfDeaf   bool   `json:"self_deaf"`
+	SelfVideo  bool   `json:"self_video"`
+	SelfStream bool   `json:"self_stream"`
+	ServerMute bool   `json:"server_mute"`
+	ServerDeaf bool   `json:"server_deaf"`
+	JoinedAt   int64  `json:"joined_at"`
+	UpdatedAt  int64  `json:"updated_at"`
 }
 
 type readyRole struct {
@@ -242,6 +258,7 @@ func readyGuildValues(values []*guildv1.ReadyGuild) []readyGuild {
 			CreatedAt:             guild.GetCreatedAt(), UpdatedAt: guild.GetUpdatedAt(), Roles: roles,
 			MemberRoleIDs: stringifyIDs(value.GetMemberRoleIds()), Channels: channels,
 			PermissionOverwrites: overwrites,
+			VoiceStates:          readyVoiceStateValues(value.GetVoiceStates()),
 		})
 	}
 	return result
@@ -389,6 +406,27 @@ func readyNotificationSettingValues(values []*messagev1.NotificationSetting) []r
 			SuppressEveryone:  value.GetSuppressEveryone(),
 			SuppressRoles:     value.GetSuppressRoles(),
 			UpdatedAt:         value.GetUpdatedAt(),
+		})
+	}
+	return result
+}
+
+func readyVoiceStateValues(values []*guildv1.VoiceState) []readyVoiceState {
+	result := make([]readyVoiceState, 0, len(values))
+	for _, value := range values {
+		result = append(result, readyVoiceState{
+			GuildID:    idString(value.GetGuildId()),
+			ChannelID:  optionalIDString(value.GetChannelId()),
+			UserID:     idString(value.GetUserId()),
+			SessionID:  value.GetSessionId(),
+			SelfMute:   value.GetSelfMute(),
+			SelfDeaf:   value.GetSelfDeaf(),
+			SelfVideo:  value.GetSelfVideo(),
+			SelfStream: value.GetSelfStream(),
+			ServerMute: value.GetServerMute(),
+			ServerDeaf: value.GetServerDeaf(),
+			JoinedAt:   value.GetJoinedAt(),
+			UpdatedAt:  value.GetUpdatedAt(),
 		})
 	}
 	return result

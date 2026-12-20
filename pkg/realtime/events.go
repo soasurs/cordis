@@ -46,4 +46,6 @@ const (
 
 	EventPresenceUpdated           = "presence.updated"
 	EventPresencePreferenceUpdated = "presence.preference.updated"
+
+	EventVoiceStateUpdated = "voice.state.updated"
 )

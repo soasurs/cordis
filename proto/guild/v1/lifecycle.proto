@@ -3,6 +3,7 @@ edition = "2023";
 package guild.v1;
 
 import "guild/v1/common.proto";
+import "guild/v1/voice.proto";
 import "media/v1/media.proto";
 
 // CreateGuildRequest creates a Guild owned by the given user.
@@ -84,6 +85,8 @@ message ReadyGuild {
   repeated GuildChannelPermissionOverwrite permission_overwrites = 6;
   // Revision of the channel layout represented by channels.
   int64 channel_layout_revision = 7;
+  // Active voice states in visible voice channels.
+  repeated VoiceState voice_states = 8;
 }
 
 // GetUserReadyStateRequest requests the complete bootstrap for one user.

@@ -28,6 +28,8 @@ enum GuildAuditLogActionType {
   GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_UPDATE = 23;
   // A member's role assignments were updated.
   GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_ROLE_UPDATE = 24;
+  // A member's server voice moderation state was updated.
+  GUILD_AUDIT_LOG_ACTION_TYPE_MEMBER_VOICE_UPDATE = 25;
   // A role was created.
   GUILD_AUDIT_LOG_ACTION_TYPE_ROLE_CREATE = 30;
   // A role was updated.

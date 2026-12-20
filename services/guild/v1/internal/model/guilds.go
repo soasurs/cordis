@@ -121,3 +121,19 @@ type ChannelPermissionOverwrite struct {
 	CreatedAt   int64
 	UpdatedAt   int64
 }
+
+// VoiceState represents one user's active presence inside a Guild voice channel.
+type VoiceState struct {
+	GuildID    int64
+	ChannelID  int64
+	UserID     int64
+	SessionID  string
+	SelfMute   bool
+	SelfDeaf   bool
+	SelfVideo  bool
+	SelfStream bool
+	ServerMute bool
+	ServerDeaf bool
+	JoinedAt   int64
+	UpdatedAt  int64
+}

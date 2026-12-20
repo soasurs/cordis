@@ -58,6 +58,15 @@ func idempotencyKeyReused() error {
 	)
 }
 
+func voiceUnavailable() error {
+	return rpcerror.New(
+		codes.Unavailable,
+		rpcerror.GuildDomain,
+		rpcerror.GuildVoiceUnavailable,
+		"voice service is not configured",
+	)
+}
+
 func mapStoreError(err error) error {
 	if err == nil {
 		return nil

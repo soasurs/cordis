@@ -22,6 +22,7 @@ type fakeStore struct {
 	defaultRoles map[int64]bool
 	bans         map[int64]map[int64]*model.GuildBan
 	invites      map[string]*model.GuildInvite
+	voiceStates  map[int64]map[int64]*model.VoiceState
 	auditLogs    []*model.GuildAuditLogEntry
 	transactErr  error
 	quotaErr     error
@@ -53,6 +54,7 @@ func newFakeStore() *fakeStore {
 		defaultRoles:         make(map[int64]bool),
 		bans:                 make(map[int64]map[int64]*model.GuildBan),
 		invites:              make(map[string]*model.GuildInvite),
+		voiceStates:          make(map[int64]map[int64]*model.VoiceState),
 		idempotency:          make(map[string]fakeIdempotencyClaim),
 		guildStreamSequences: make(map[string]int64),
 	}

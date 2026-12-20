@@ -50,17 +50,21 @@ func main() {
 		panic(err)
 	}
 	defer registry.Close()
-	userRPCClient, err := zrpc.NewClient(cfg.Services.User)
+	dialOpts, err := cfg.GRPCTLS.ZRPCDialOptions()
+	if err != nil {
+		panic(err)
+	}
+	userRPCClient, err := zrpc.NewClient(cfg.Services.User, dialOpts...)
 	if err != nil {
 		panic(err)
 	}
 	defer userRPCClient.Conn().Close()
-	guildRPCClient, err := zrpc.NewClient(cfg.Services.Guild)
+	guildRPCClient, err := zrpc.NewClient(cfg.Services.Guild, dialOpts...)
 	if err != nil {
 		panic(err)
 	}
 	defer guildRPCClient.Conn().Close()
-	messageRPCClient, err := zrpc.NewClient(cfg.Services.Message)
+	messageRPCClient, err := zrpc.NewClient(cfg.Services.Message, dialOpts...)
 	if err != nil {
 		panic(err)
 	}

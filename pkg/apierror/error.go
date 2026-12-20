@@ -256,6 +256,11 @@ var reasonMappings = map[rpcerror.Key]mapping{
 		publicCode:  CodeIdempotencyKeyReused,
 		message:     "Idempotency key was already used with different request parameters.",
 	},
+	{Domain: rpcerror.GuildDomain, Reason: rpcerror.GuildVoiceUnavailable}: {
+		connectCode: connect.CodeUnavailable,
+		publicCode:  CodeUnavailable,
+		message:     "Voice service is unavailable.",
+	},
 	{Domain: rpcerror.MediaDomain, Reason: rpcerror.MediaIdempotencyKeyReused}: {
 		connectCode: connect.CodeInvalidArgument,
 		publicCode:  CodeIdempotencyKeyReused,

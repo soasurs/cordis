@@ -45,12 +45,21 @@ func (s *fakeStore) CheckUsernameAvailability(context.Context, string) (bool, er
 	return s.usernameAvailable, nil
 }
 
-func (s *fakeStore) UpdateUserEmail(_ context.Context, userID int64, email string) (*model.User, error) {
-	if s.user == nil || s.user.UserID != userID {
+func (s *fakeStore) UpdateUserEmail(_ context.Context, params store.UpdateUserEmailParams) (*model.User, error) {
+	if s.updateEmailErr != nil {
+		return nil, s.updateEmailErr
+	}
+	if s.user == nil || s.user.UserID != params.UserID {
 		return nil, sql.ErrNoRows
 	}
-	if s.user.Email != email {
-		s.user.Email = email
+	if params.ExpectedCurrentEmail != "" && s.user.Email != params.ExpectedCurrentEmail {
+		return nil, store.ErrEmailMismatch
+	}
+	if params.VerifiedAt > 0 {
+		s.user.Email = params.Email
+		s.user.EmailVerifiedAt = params.VerifiedAt
+	} else if s.user.Email != params.Email {
+		s.user.Email = params.Email
 		s.user.EmailVerifiedAt = 0
 	}
 	return s.user, nil

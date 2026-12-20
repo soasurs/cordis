@@ -27,6 +27,11 @@ func TestSMTPSend(t *testing.T) {
 			expectedURL: "http://localhost:5173/verify-email?token=" + url.QueryEscape("secret/token+value"),
 		},
 		{
+			name:        "email change",
+			template:    cordismail.TemplateEmailChange,
+			expectedURL: "http://localhost:5173/confirm-email-change?token=" + url.QueryEscape("secret/token+value"),
+		},
+		{
 			name:        "password reset preserves query",
 			template:    cordismail.TemplatePasswordReset,
 			expectedURL: "http://localhost:5173/reset-password?source=mail&token=" + url.QueryEscape("secret/token+value"),
@@ -41,6 +46,7 @@ func TestSMTPSend(t *testing.T) {
 				Timeout:              time.Second,
 				PasswordResetURL:     "http://localhost:5173/reset-password?source=mail",
 				EmailVerificationURL: "http://localhost:5173/verify-email",
+				EmailChangeURL:       "http://localhost:5173/confirm-email-change",
 			})
 			require.NoError(t, err)
 
@@ -98,6 +104,7 @@ func TestNewSMTPValidation(t *testing.T) {
 		{name: "timeout", mutate: func(cfg *SMTPConfig) { cfg.Timeout = 0 }},
 		{name: "password reset url", mutate: func(cfg *SMTPConfig) { cfg.PasswordResetURL = "ftp://example.com/reset" }},
 		{name: "verification url", mutate: func(cfg *SMTPConfig) { cfg.EmailVerificationURL = "https://user@example.com/verify" }},
+		{name: "email change url", mutate: func(cfg *SMTPConfig) { cfg.EmailChangeURL = "ftp://example.com/change" }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

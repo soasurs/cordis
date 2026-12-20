@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -19,6 +20,17 @@ type ListRelationshipsParams struct {
 	Limit           int
 }
 
+// ErrEmailMismatch is returned when an email update's expected current email
+// does not match the stored active email.
+var ErrEmailMismatch = errors.New("current email does not match")
+
+type UpdateUserEmailParams struct {
+	UserID               int64
+	Email                string
+	VerifiedAt           int64
+	ExpectedCurrentEmail string
+}
+
 type UpdateUserProfileParams struct {
 	UserID        int64
 	Name          *string
@@ -33,7 +45,7 @@ type Store interface {
 	GetUserWithEmail(ctx context.Context, email string) (*model.User, error)
 	CheckEmailAvailability(ctx context.Context, email string) (bool, error)
 	CheckUsernameAvailability(ctx context.Context, username string) (bool, error)
-	UpdateUserEmail(ctx context.Context, userID int64, email string) (*model.User, error)
+	UpdateUserEmail(ctx context.Context, params UpdateUserEmailParams) (*model.User, error)
 	MarkUserEmailVerified(ctx context.Context, userID int64, email string, verifiedAt int64) error
 	CreateUserProfile(ctx context.Context, userID int64, username, name string) (*model.UserProfile, error)
 	GetUserProfile(ctx context.Context, userID int64) (*model.UserProfile, error)

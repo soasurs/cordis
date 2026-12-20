@@ -25,6 +25,7 @@ func New(svcCtx *svc.ServiceContext) mailerv1.MailerServiceServer {
 var knownTemplates = map[string]bool{
 	mail.TemplatePasswordReset:     true,
 	mail.TemplateEmailVerification: true,
+	mail.TemplateEmailChange:       true,
 }
 
 func (s *mailerServer) SendEmail(ctx context.Context, req *mailerv1.SendEmailRequest) (*mailerv1.SendEmailResponse, error) {

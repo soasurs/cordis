@@ -4,6 +4,7 @@ const (
 	UserDomain = "user.cordis"
 
 	UserEmailAlreadyExists = "email_already_exists"
+	UserEmailMismatch      = "email_mismatch"
 	UserUsernameTaken      = "username_taken"
 
 	UserRelationshipNotFound      = "relationship_not_found"

@@ -30,6 +30,8 @@ const (
 	CodeAvatarDimensionsExceeded   = "profile.avatar_dimensions_exceeded"
 	CodeAvatarPixelsExceeded       = "profile.avatar_pixels_exceeded"
 	CodeInvalidArgument            = "request.invalid_argument"
+	CodeFailedPrecondition         = "request.failed_precondition"
+	CodeRateLimitExceeded          = "rate_limit.exceeded"
 	CodeCanceled                   = "request.canceled"
 	CodeDeadlineExceeded           = "request.deadline_exceeded"
 	CodeNotFound                   = "resource.not_found"
@@ -148,6 +150,21 @@ var reasonMappings = map[rpcerror.Key]mapping{
 		connectCode: connect.CodeInvalidArgument,
 		publicCode:  CodeInvalidArgument,
 		message:     "Invalid or expired token.",
+	},
+	{Domain: rpcerror.AuthenticatorDomain, Reason: rpcerror.AuthenticatorInvalidEmailChangeToken}: {
+		connectCode: connect.CodeInvalidArgument,
+		publicCode:  CodeInvalidArgument,
+		message:     "Invalid or expired token.",
+	},
+	{Domain: rpcerror.AuthenticatorDomain, Reason: rpcerror.AuthenticatorEmailChangeRateLimited}: {
+		connectCode: connect.CodeResourceExhausted,
+		publicCode:  CodeRateLimitExceeded,
+		message:     "Too many email change requests. Please try again later.",
+	},
+	{Domain: rpcerror.UserDomain, Reason: rpcerror.UserEmailMismatch}: {
+		connectCode: connect.CodeFailedPrecondition,
+		publicCode:  CodeFailedPrecondition,
+		message:     "Current email address does not match.",
 	},
 	{Domain: rpcerror.UserDomain, Reason: rpcerror.UserUsernameTaken}: {
 		connectCode: connect.CodeAlreadyExists,

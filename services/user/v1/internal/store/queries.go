@@ -66,15 +66,29 @@ const (
 	UPDATE
 		users
 	SET
-		updated_at = CASE WHEN email = $1 THEN updated_at ELSE $2 END,
-		email_verified_at = CASE WHEN email = $1 THEN email_verified_at ELSE 0 END,
+		updated_at = CASE WHEN email = $1 AND $5::BIGINT = 0 THEN updated_at ELSE $2 END,
+		email_verified_at = CASE
+			WHEN $5::BIGINT > 0 THEN $5::BIGINT
+			WHEN email = $1 THEN email_verified_at
+			ELSE 0
+		END,
 		email = $1
 	WHERE
 		user_id = $3
 	AND
 		deleted_at = $4
+	AND
+		($6::TEXT = '' OR email = $6::TEXT)
 	RETURNING
 		user_id, email, created_at, updated_at, deleted_at, email_verified_at
+	`
+
+	UserExistsQuery = `
+	SELECT 1
+	FROM users
+	WHERE user_id = $1
+	AND deleted_at = $2
+	LIMIT 1
 	`
 
 	MarkUserEmailVerifiedStatement = `

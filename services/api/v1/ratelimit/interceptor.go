@@ -34,6 +34,10 @@ const (
 	PolicyLoginEmail = "login_email"
 	// PolicyConfirmPasswordResetIP limits password-reset confirmations by source address.
 	PolicyConfirmPasswordResetIP = "confirm_password_reset_ip"
+	// PolicyConfirmEmailChangeIP limits email-change confirmations by source address.
+	PolicyConfirmEmailChangeIP = "confirm_email_change_ip"
+	// PolicyEmailChangeUser limits email-change requests by authenticated user.
+	PolicyEmailChangeUser = "email_change_user"
 	// PolicyGetUserProfileIP limits anonymous profile reads by source address.
 	PolicyGetUserProfileIP = "get_user_profile_ip"
 	// PolicyCheckEmailAvailabilityIP limits anonymous availability checks by source address.
@@ -54,6 +58,12 @@ const (
 	PolicyCreateMessageUser = "create_message_user"
 	// PolicyCreateMessageChannel limits aggregate message creation in a channel.
 	PolicyCreateMessageChannel = "create_message_channel"
+	// PolicyReactionWriteUser limits reaction mutations by user.
+	PolicyReactionWriteUser = "reaction_write_user"
+	// PolicyTriggerTypingUser limits typing indicators by user.
+	PolicyTriggerTypingUser = "trigger_typing_user"
+	// PolicyNotificationSettingWriteUser limits notification preference writes by user.
+	PolicyNotificationSettingWriteUser = "notification_setting_write_user"
 	// PolicyRelationshipWrite is shared by relationship mutations from one user.
 	PolicyRelationshipWrite = "relationship_write"
 	// PolicySendFriendRequestMinute limits short-term friend requests by sender.
@@ -79,6 +89,7 @@ var ipPolicies = [...]string{
 	PolicyRegisterIP,
 	PolicyLoginIP,
 	PolicyConfirmPasswordResetIP,
+	PolicyConfirmEmailChangeIP,
 	PolicyGetUserProfileIP,
 	PolicyCheckEmailAvailabilityIP,
 	PolicyCheckUsernameAvailabilityIP,
@@ -90,12 +101,16 @@ var ipPolicies = [...]string{
 
 var requiredPolicies = [...]string{
 	PolicyAuthenticatedUser,
+	PolicyEmailChangeUser,
 	PolicyRegisterEmail,
 	PolicyLoginEmail,
 	PolicyCheckUsernameAvailabilityUser,
 	PolicyResolvePresenceUser,
 	PolicyCreateMessageUser,
 	PolicyCreateMessageChannel,
+	PolicyReactionWriteUser,
+	PolicyTriggerTypingUser,
+	PolicyNotificationSettingWriteUser,
 	PolicyRelationshipWrite,
 	PolicySendFriendRequestMinute,
 	PolicySendFriendRequestDay,

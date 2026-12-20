@@ -28,6 +28,8 @@ service AuthenticatorService {
   rpc RequestEmailVerification(RequestEmailVerificationRequest) returns (RequestEmailVerificationResponse);
   // ConfirmEmailVerification marks the email confirmed with a valid token.
   rpc ConfirmEmailVerification(ConfirmEmailVerificationRequest) returns (ConfirmEmailVerificationResponse);
+  // ConfirmEmailChange completes a pending email change with a valid token.
+  rpc ConfirmEmailChange(ConfirmEmailChangeRequest) returns (ConfirmEmailChangeResponse);
   // ListSessions returns the bearer token owner's active sessions.
   rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
   // RevokeSession revokes one session owned by the bearer token owner.
@@ -332,5 +334,16 @@ message ConfirmEmailVerificationRequest {
 
 // ConfirmEmailVerificationResponse confirms the email is verified.
 message ConfirmEmailVerificationResponse {
+  bool ok = 1;
+}
+
+// ConfirmEmailChangeRequest completes a pending email change with a token.
+message ConfirmEmailChangeRequest {
+  // One-time token emailed to the replacement address.
+  string token = 1;
+}
+
+// ConfirmEmailChangeResponse confirms the email change succeeded.
+message ConfirmEmailChangeResponse {
   bool ok = 1;
 }

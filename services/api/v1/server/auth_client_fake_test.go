@@ -68,6 +68,12 @@ type fakeAuthenticatorClient struct {
 	confirmEmailVerificationRequest  *authenticatorv1.ConfirmEmailVerificationRequest
 	confirmEmailVerificationResponse *authenticatorv1.ConfirmEmailVerificationResponse
 	confirmEmailVerificationError    error
+	requestEmailChangeRequest        *authenticatorv1.RequestEmailChangeRequest
+	requestEmailChangeResponse       *authenticatorv1.RequestEmailChangeResponse
+	requestEmailChangeError          error
+	confirmEmailChangeRequest        *authenticatorv1.ConfirmEmailChangeRequest
+	confirmEmailChangeResponse       *authenticatorv1.ConfirmEmailChangeResponse
+	confirmEmailChangeError          error
 	regenRecoveryCodesRequest        *authenticatorv1.RegenerateTwoFactorRecoveryCodesRequest
 	regenRecoveryCodesResponse       *authenticatorv1.RegenerateTwoFactorRecoveryCodesResponse
 	regenRecoveryCodesError          error

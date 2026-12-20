@@ -1444,30 +1444,32 @@ func (b0 GetAvatarUploadConstraintsResponse_builder) Build() *GetAvatarUploadCon
 	return m0
 }
 
-// UpdateEmailRequest changes the bearer token owner's email address.
-type UpdateEmailRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Email       *string                `protobuf:"bytes,1,opt,name=email"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+// RequestEmailChangeRequest starts a verified email change for the bearer
+// token owner.
+type RequestEmailChangeRequest struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_CurrentPassword *string                `protobuf:"bytes,1,opt,name=current_password,json=currentPassword"`
+	xxx_hidden_NewEmail        *string                `protobuf:"bytes,2,opt,name=new_email,json=newEmail"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
 }
 
-func (x *UpdateEmailRequest) Reset() {
-	*x = UpdateEmailRequest{}
+func (x *RequestEmailChangeRequest) Reset() {
+	*x = RequestEmailChangeRequest{}
 	mi := &file_api_v1_user_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateEmailRequest) String() string {
+func (x *RequestEmailChangeRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateEmailRequest) ProtoMessage() {}
+func (*RequestEmailChangeRequest) ProtoMessage() {}
 
-func (x *UpdateEmailRequest) ProtoReflect() protoreflect.Message {
+func (x *RequestEmailChangeRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_api_v1_user_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1479,73 +1481,109 @@ func (x *UpdateEmailRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-func (x *UpdateEmailRequest) GetEmail() string {
+func (x *RequestEmailChangeRequest) GetCurrentPassword() string {
 	if x != nil {
-		if x.xxx_hidden_Email != nil {
-			return *x.xxx_hidden_Email
+		if x.xxx_hidden_CurrentPassword != nil {
+			return *x.xxx_hidden_CurrentPassword
 		}
 		return ""
 	}
 	return ""
 }
 
-func (x *UpdateEmailRequest) SetEmail(v string) {
-	x.xxx_hidden_Email = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+func (x *RequestEmailChangeRequest) GetNewEmail() string {
+	if x != nil {
+		if x.xxx_hidden_NewEmail != nil {
+			return *x.xxx_hidden_NewEmail
+		}
+		return ""
+	}
+	return ""
 }
 
-func (x *UpdateEmailRequest) HasEmail() bool {
+func (x *RequestEmailChangeRequest) SetCurrentPassword(v string) {
+	x.xxx_hidden_CurrentPassword = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *RequestEmailChangeRequest) SetNewEmail(v string) {
+	x.xxx_hidden_NewEmail = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *RequestEmailChangeRequest) HasCurrentPassword() bool {
 	if x == nil {
 		return false
 	}
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
 }
 
-func (x *UpdateEmailRequest) ClearEmail() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
-	x.xxx_hidden_Email = nil
+func (x *RequestEmailChangeRequest) HasNewEmail() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
-type UpdateEmailRequest_builder struct {
+func (x *RequestEmailChangeRequest) ClearCurrentPassword() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_CurrentPassword = nil
+}
+
+func (x *RequestEmailChangeRequest) ClearNewEmail() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_NewEmail = nil
+}
+
+type RequestEmailChangeRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// New email address. Verification is required before it becomes active.
-	Email *string
+	// Current account password used to authorize the email change.
+	CurrentPassword *string
+	// Replacement email address. The current email remains active until the
+	// confirmation token sent to this address is redeemed.
+	NewEmail *string
 }
 
-func (b0 UpdateEmailRequest_builder) Build() *UpdateEmailRequest {
-	m0 := &UpdateEmailRequest{}
+func (b0 RequestEmailChangeRequest_builder) Build() *RequestEmailChangeRequest {
+	m0 := &RequestEmailChangeRequest{}
 	b, x := &b0, m0
 	_, _ = b, x
-	if b.Email != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
-		x.xxx_hidden_Email = b.Email
+	if b.CurrentPassword != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_CurrentPassword = b.CurrentPassword
+	}
+	if b.NewEmail != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_NewEmail = b.NewEmail
 	}
 	return m0
 }
 
-// UpdateEmailResponse returns the updated account.
-type UpdateEmailResponse struct {
-	state           protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_User *User                  `protobuf:"bytes,1,opt,name=user"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+// RequestEmailChangeResponse confirms the email-change request was accepted.
+type RequestEmailChangeResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Ok          bool                   `protobuf:"varint,1,opt,name=ok"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
-func (x *UpdateEmailResponse) Reset() {
-	*x = UpdateEmailResponse{}
+func (x *RequestEmailChangeResponse) Reset() {
+	*x = RequestEmailChangeResponse{}
 	mi := &file_api_v1_user_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateEmailResponse) String() string {
+func (x *RequestEmailChangeResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateEmailResponse) ProtoMessage() {}
+func (*RequestEmailChangeResponse) ProtoMessage() {}
 
-func (x *UpdateEmailResponse) ProtoReflect() protoreflect.Message {
+func (x *RequestEmailChangeResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_api_v1_user_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1557,39 +1595,44 @@ func (x *UpdateEmailResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-func (x *UpdateEmailResponse) GetUser() *User {
+func (x *RequestEmailChangeResponse) GetOk() bool {
 	if x != nil {
-		return x.xxx_hidden_User
+		return x.xxx_hidden_Ok
 	}
-	return nil
+	return false
 }
 
-func (x *UpdateEmailResponse) SetUser(v *User) {
-	x.xxx_hidden_User = v
+func (x *RequestEmailChangeResponse) SetOk(v bool) {
+	x.xxx_hidden_Ok = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
 }
 
-func (x *UpdateEmailResponse) HasUser() bool {
+func (x *RequestEmailChangeResponse) HasOk() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_User != nil
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
 }
 
-func (x *UpdateEmailResponse) ClearUser() {
-	x.xxx_hidden_User = nil
+func (x *RequestEmailChangeResponse) ClearOk() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Ok = false
 }
 
-type UpdateEmailResponse_builder struct {
+type RequestEmailChangeResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	User *User
+	Ok *bool
 }
 
-func (b0 UpdateEmailResponse_builder) Build() *UpdateEmailResponse {
-	m0 := &UpdateEmailResponse{}
+func (b0 RequestEmailChangeResponse_builder) Build() *RequestEmailChangeResponse {
+	m0 := &RequestEmailChangeResponse{}
 	b, x := &b0, m0
 	_, _ = b, x
-	x.xxx_hidden_User = b.User
+	if b.Ok != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Ok = *b.Ok
+	}
 	return m0
 }
 
@@ -4323,11 +4366,12 @@ const file_api_v1_user_proto_rawDesc = "" +
 	"max_pixels\x18\x04 \x01(\x03R\tmaxPixels\x122\n" +
 	"\x15allowed_content_types\x18\x05 \x03(\tR\x13allowedContentTypes\"g\n" +
 	"\"GetAvatarUploadConstraintsResponse\x12A\n" +
-	"\vconstraints\x18\x01 \x01(\v2\x1f.api.v1.AvatarUploadConstraintsR\vconstraints\"*\n" +
-	"\x12UpdateEmailRequest\x12\x14\n" +
-	"\x05email\x18\x01 \x01(\tR\x05email\"7\n" +
-	"\x13UpdateEmailResponse\x12 \n" +
-	"\x04user\x18\x01 \x01(\v2\f.api.v1.UserR\x04user\"h\n" +
+	"\vconstraints\x18\x01 \x01(\v2\x1f.api.v1.AvatarUploadConstraintsR\vconstraints\"c\n" +
+	"\x19RequestEmailChangeRequest\x12)\n" +
+	"\x10current_password\x18\x01 \x01(\tR\x0fcurrentPassword\x12\x1b\n" +
+	"\tnew_email\x18\x02 \x01(\tR\bnewEmail\",\n" +
+	"\x1aRequestEmailChangeResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\"h\n" +
 	"\x18UpdateUserProfileRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03bio\x18\x02 \x01(\tR\x03bio\x12&\n" +
@@ -4414,14 +4458,14 @@ const file_api_v1_user_proto_rawDesc = "" +
 	"\x1aRELATIONSHIP_TYPE_OUTGOING\x10\x01\x12\x1e\n" +
 	"\x1aRELATIONSHIP_TYPE_INCOMING\x10\x02\x12\x1c\n" +
 	"\x18RELATIONSHIP_TYPE_FRIEND\x10\x03\x12\x1d\n" +
-	"\x19RELATIONSHIP_TYPE_BLOCKED\x10\x042\xee\r\n" +
+	"\x19RELATIONSHIP_TYPE_BLOCKED\x10\x042\x83\x0e\n" +
 	"\vUserService\x12O\n" +
 	"\x0eGetCurrentUser\x12\x1d.api.v1.GetCurrentUserRequest\x1a\x1e.api.v1.GetCurrentUserResponse\x12O\n" +
 	"\x0eGetUserProfile\x12\x1d.api.v1.GetUserProfileRequest\x1a\x1e.api.v1.GetUserProfileResponse\x12g\n" +
 	"\x16CheckEmailAvailability\x12%.api.v1.CheckEmailAvailabilityRequest\x1a&.api.v1.CheckEmailAvailabilityResponse\x12p\n" +
 	"\x19CheckUsernameAvailability\x12(.api.v1.CheckUsernameAvailabilityRequest\x1a).api.v1.CheckUsernameAvailabilityResponse\x12s\n" +
-	"\x1aGetAvatarUploadConstraints\x12).api.v1.GetAvatarUploadConstraintsRequest\x1a*.api.v1.GetAvatarUploadConstraintsResponse\x12F\n" +
-	"\vUpdateEmail\x12\x1a.api.v1.UpdateEmailRequest\x1a\x1b.api.v1.UpdateEmailResponse\x12X\n" +
+	"\x1aGetAvatarUploadConstraints\x12).api.v1.GetAvatarUploadConstraintsRequest\x1a*.api.v1.GetAvatarUploadConstraintsResponse\x12[\n" +
+	"\x12RequestEmailChange\x12!.api.v1.RequestEmailChangeRequest\x1a\".api.v1.RequestEmailChangeResponse\x12X\n" +
 	"\x11UpdateUserProfile\x12 .api.v1.UpdateUserProfileRequest\x1a!.api.v1.UpdateUserProfileResponse\x12[\n" +
 	"\x12CreateAvatarUpload\x12!.api.v1.CreateAvatarUploadRequest\x1a\".api.v1.CreateAvatarUploadResponse\x12a\n" +
 	"\x14CompleteAvatarUpload\x12#.api.v1.CompleteAvatarUploadRequest\x1a$.api.v1.CompleteAvatarUploadResponse\x12X\n" +
@@ -4457,8 +4501,8 @@ var file_api_v1_user_proto_goTypes = []any{
 	(*GetAvatarUploadConstraintsRequest)(nil),  // 11: api.v1.GetAvatarUploadConstraintsRequest
 	(*AvatarUploadConstraints)(nil),            // 12: api.v1.AvatarUploadConstraints
 	(*GetAvatarUploadConstraintsResponse)(nil), // 13: api.v1.GetAvatarUploadConstraintsResponse
-	(*UpdateEmailRequest)(nil),                 // 14: api.v1.UpdateEmailRequest
-	(*UpdateEmailResponse)(nil),                // 15: api.v1.UpdateEmailResponse
+	(*RequestEmailChangeRequest)(nil),          // 14: api.v1.RequestEmailChangeRequest
+	(*RequestEmailChangeResponse)(nil),         // 15: api.v1.RequestEmailChangeResponse
 	(*UpdateUserProfileRequest)(nil),           // 16: api.v1.UpdateUserProfileRequest
 	(*UpdateUserProfileResponse)(nil),          // 17: api.v1.UpdateUserProfileResponse
 	(*CreateAvatarUploadRequest)(nil),          // 18: api.v1.CreateAvatarUploadRequest
@@ -4496,65 +4540,64 @@ var file_api_v1_user_proto_depIdxs = []int32{
 	2,  // 1: api.v1.GetCurrentUserResponse.profile:type_name -> api.v1.UserProfile
 	2,  // 2: api.v1.GetUserProfileResponse.profile:type_name -> api.v1.UserProfile
 	12, // 3: api.v1.GetAvatarUploadConstraintsResponse.constraints:type_name -> api.v1.AvatarUploadConstraints
-	1,  // 4: api.v1.UpdateEmailResponse.user:type_name -> api.v1.User
-	2,  // 5: api.v1.UpdateUserProfileResponse.profile:type_name -> api.v1.UserProfile
-	45, // 6: api.v1.CreateAvatarUploadResponse.request_headers:type_name -> api.v1.CreateAvatarUploadResponse.RequestHeadersEntry
-	46, // 7: api.v1.CreateAvatarUploadResponse.status:type_name -> api.v1.UploadStatus
-	2,  // 8: api.v1.CompleteAvatarUploadResponse.profile:type_name -> api.v1.UserProfile
-	0,  // 9: api.v1.Relationship.type:type_name -> api.v1.RelationshipType
-	2,  // 10: api.v1.Relationship.profile:type_name -> api.v1.UserProfile
-	2,  // 11: api.v1.LookupUserResponse.profile:type_name -> api.v1.UserProfile
-	26, // 12: api.v1.SendFriendRequestResponse.relationship:type_name -> api.v1.Relationship
-	26, // 13: api.v1.AcceptFriendRequestResponse.relationship:type_name -> api.v1.Relationship
-	26, // 14: api.v1.BlockUserResponse.relationship:type_name -> api.v1.Relationship
-	0,  // 15: api.v1.ListRelationshipsRequest.type:type_name -> api.v1.RelationshipType
-	26, // 16: api.v1.ListRelationshipsResponse.relationships:type_name -> api.v1.Relationship
-	2,  // 17: api.v1.UpdateUsernameResponse.profile:type_name -> api.v1.UserProfile
-	3,  // 18: api.v1.UserService.GetCurrentUser:input_type -> api.v1.GetCurrentUserRequest
-	5,  // 19: api.v1.UserService.GetUserProfile:input_type -> api.v1.GetUserProfileRequest
-	7,  // 20: api.v1.UserService.CheckEmailAvailability:input_type -> api.v1.CheckEmailAvailabilityRequest
-	9,  // 21: api.v1.UserService.CheckUsernameAvailability:input_type -> api.v1.CheckUsernameAvailabilityRequest
-	11, // 22: api.v1.UserService.GetAvatarUploadConstraints:input_type -> api.v1.GetAvatarUploadConstraintsRequest
-	14, // 23: api.v1.UserService.UpdateEmail:input_type -> api.v1.UpdateEmailRequest
-	16, // 24: api.v1.UserService.UpdateUserProfile:input_type -> api.v1.UpdateUserProfileRequest
-	18, // 25: api.v1.UserService.CreateAvatarUpload:input_type -> api.v1.CreateAvatarUploadRequest
-	20, // 26: api.v1.UserService.CompleteAvatarUpload:input_type -> api.v1.CompleteAvatarUploadRequest
-	22, // 27: api.v1.UserService.AbortAvatarUpload:input_type -> api.v1.AbortAvatarUploadRequest
-	24, // 28: api.v1.UserService.ChangePassword:input_type -> api.v1.ChangePasswordRequest
-	27, // 29: api.v1.UserService.LookupUser:input_type -> api.v1.LookupUserRequest
-	43, // 30: api.v1.UserService.UpdateUsername:input_type -> api.v1.UpdateUsernameRequest
-	29, // 31: api.v1.UserService.SendFriendRequest:input_type -> api.v1.SendFriendRequestRequest
-	31, // 32: api.v1.UserService.AcceptFriendRequest:input_type -> api.v1.AcceptFriendRequestRequest
-	33, // 33: api.v1.UserService.DeclineFriendRequest:input_type -> api.v1.DeclineFriendRequestRequest
-	35, // 34: api.v1.UserService.RemoveFriend:input_type -> api.v1.RemoveFriendRequest
-	37, // 35: api.v1.UserService.BlockUser:input_type -> api.v1.BlockUserRequest
-	39, // 36: api.v1.UserService.UnblockUser:input_type -> api.v1.UnblockUserRequest
-	41, // 37: api.v1.UserService.ListRelationships:input_type -> api.v1.ListRelationshipsRequest
-	4,  // 38: api.v1.UserService.GetCurrentUser:output_type -> api.v1.GetCurrentUserResponse
-	6,  // 39: api.v1.UserService.GetUserProfile:output_type -> api.v1.GetUserProfileResponse
-	8,  // 40: api.v1.UserService.CheckEmailAvailability:output_type -> api.v1.CheckEmailAvailabilityResponse
-	10, // 41: api.v1.UserService.CheckUsernameAvailability:output_type -> api.v1.CheckUsernameAvailabilityResponse
-	13, // 42: api.v1.UserService.GetAvatarUploadConstraints:output_type -> api.v1.GetAvatarUploadConstraintsResponse
-	15, // 43: api.v1.UserService.UpdateEmail:output_type -> api.v1.UpdateEmailResponse
-	17, // 44: api.v1.UserService.UpdateUserProfile:output_type -> api.v1.UpdateUserProfileResponse
-	19, // 45: api.v1.UserService.CreateAvatarUpload:output_type -> api.v1.CreateAvatarUploadResponse
-	21, // 46: api.v1.UserService.CompleteAvatarUpload:output_type -> api.v1.CompleteAvatarUploadResponse
-	23, // 47: api.v1.UserService.AbortAvatarUpload:output_type -> api.v1.AbortAvatarUploadResponse
-	25, // 48: api.v1.UserService.ChangePassword:output_type -> api.v1.ChangePasswordResponse
-	28, // 49: api.v1.UserService.LookupUser:output_type -> api.v1.LookupUserResponse
-	44, // 50: api.v1.UserService.UpdateUsername:output_type -> api.v1.UpdateUsernameResponse
-	30, // 51: api.v1.UserService.SendFriendRequest:output_type -> api.v1.SendFriendRequestResponse
-	32, // 52: api.v1.UserService.AcceptFriendRequest:output_type -> api.v1.AcceptFriendRequestResponse
-	34, // 53: api.v1.UserService.DeclineFriendRequest:output_type -> api.v1.DeclineFriendRequestResponse
-	36, // 54: api.v1.UserService.RemoveFriend:output_type -> api.v1.RemoveFriendResponse
-	38, // 55: api.v1.UserService.BlockUser:output_type -> api.v1.BlockUserResponse
-	40, // 56: api.v1.UserService.UnblockUser:output_type -> api.v1.UnblockUserResponse
-	42, // 57: api.v1.UserService.ListRelationships:output_type -> api.v1.ListRelationshipsResponse
-	38, // [38:58] is the sub-list for method output_type
-	18, // [18:38] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	2,  // 4: api.v1.UpdateUserProfileResponse.profile:type_name -> api.v1.UserProfile
+	45, // 5: api.v1.CreateAvatarUploadResponse.request_headers:type_name -> api.v1.CreateAvatarUploadResponse.RequestHeadersEntry
+	46, // 6: api.v1.CreateAvatarUploadResponse.status:type_name -> api.v1.UploadStatus
+	2,  // 7: api.v1.CompleteAvatarUploadResponse.profile:type_name -> api.v1.UserProfile
+	0,  // 8: api.v1.Relationship.type:type_name -> api.v1.RelationshipType
+	2,  // 9: api.v1.Relationship.profile:type_name -> api.v1.UserProfile
+	2,  // 10: api.v1.LookupUserResponse.profile:type_name -> api.v1.UserProfile
+	26, // 11: api.v1.SendFriendRequestResponse.relationship:type_name -> api.v1.Relationship
+	26, // 12: api.v1.AcceptFriendRequestResponse.relationship:type_name -> api.v1.Relationship
+	26, // 13: api.v1.BlockUserResponse.relationship:type_name -> api.v1.Relationship
+	0,  // 14: api.v1.ListRelationshipsRequest.type:type_name -> api.v1.RelationshipType
+	26, // 15: api.v1.ListRelationshipsResponse.relationships:type_name -> api.v1.Relationship
+	2,  // 16: api.v1.UpdateUsernameResponse.profile:type_name -> api.v1.UserProfile
+	3,  // 17: api.v1.UserService.GetCurrentUser:input_type -> api.v1.GetCurrentUserRequest
+	5,  // 18: api.v1.UserService.GetUserProfile:input_type -> api.v1.GetUserProfileRequest
+	7,  // 19: api.v1.UserService.CheckEmailAvailability:input_type -> api.v1.CheckEmailAvailabilityRequest
+	9,  // 20: api.v1.UserService.CheckUsernameAvailability:input_type -> api.v1.CheckUsernameAvailabilityRequest
+	11, // 21: api.v1.UserService.GetAvatarUploadConstraints:input_type -> api.v1.GetAvatarUploadConstraintsRequest
+	14, // 22: api.v1.UserService.RequestEmailChange:input_type -> api.v1.RequestEmailChangeRequest
+	16, // 23: api.v1.UserService.UpdateUserProfile:input_type -> api.v1.UpdateUserProfileRequest
+	18, // 24: api.v1.UserService.CreateAvatarUpload:input_type -> api.v1.CreateAvatarUploadRequest
+	20, // 25: api.v1.UserService.CompleteAvatarUpload:input_type -> api.v1.CompleteAvatarUploadRequest
+	22, // 26: api.v1.UserService.AbortAvatarUpload:input_type -> api.v1.AbortAvatarUploadRequest
+	24, // 27: api.v1.UserService.ChangePassword:input_type -> api.v1.ChangePasswordRequest
+	27, // 28: api.v1.UserService.LookupUser:input_type -> api.v1.LookupUserRequest
+	43, // 29: api.v1.UserService.UpdateUsername:input_type -> api.v1.UpdateUsernameRequest
+	29, // 30: api.v1.UserService.SendFriendRequest:input_type -> api.v1.SendFriendRequestRequest
+	31, // 31: api.v1.UserService.AcceptFriendRequest:input_type -> api.v1.AcceptFriendRequestRequest
+	33, // 32: api.v1.UserService.DeclineFriendRequest:input_type -> api.v1.DeclineFriendRequestRequest
+	35, // 33: api.v1.UserService.RemoveFriend:input_type -> api.v1.RemoveFriendRequest
+	37, // 34: api.v1.UserService.BlockUser:input_type -> api.v1.BlockUserRequest
+	39, // 35: api.v1.UserService.UnblockUser:input_type -> api.v1.UnblockUserRequest
+	41, // 36: api.v1.UserService.ListRelationships:input_type -> api.v1.ListRelationshipsRequest
+	4,  // 37: api.v1.UserService.GetCurrentUser:output_type -> api.v1.GetCurrentUserResponse
+	6,  // 38: api.v1.UserService.GetUserProfile:output_type -> api.v1.GetUserProfileResponse
+	8,  // 39: api.v1.UserService.CheckEmailAvailability:output_type -> api.v1.CheckEmailAvailabilityResponse
+	10, // 40: api.v1.UserService.CheckUsernameAvailability:output_type -> api.v1.CheckUsernameAvailabilityResponse
+	13, // 41: api.v1.UserService.GetAvatarUploadConstraints:output_type -> api.v1.GetAvatarUploadConstraintsResponse
+	15, // 42: api.v1.UserService.RequestEmailChange:output_type -> api.v1.RequestEmailChangeResponse
+	17, // 43: api.v1.UserService.UpdateUserProfile:output_type -> api.v1.UpdateUserProfileResponse
+	19, // 44: api.v1.UserService.CreateAvatarUpload:output_type -> api.v1.CreateAvatarUploadResponse
+	21, // 45: api.v1.UserService.CompleteAvatarUpload:output_type -> api.v1.CompleteAvatarUploadResponse
+	23, // 46: api.v1.UserService.AbortAvatarUpload:output_type -> api.v1.AbortAvatarUploadResponse
+	25, // 47: api.v1.UserService.ChangePassword:output_type -> api.v1.ChangePasswordResponse
+	28, // 48: api.v1.UserService.LookupUser:output_type -> api.v1.LookupUserResponse
+	44, // 49: api.v1.UserService.UpdateUsername:output_type -> api.v1.UpdateUsernameResponse
+	30, // 50: api.v1.UserService.SendFriendRequest:output_type -> api.v1.SendFriendRequestResponse
+	32, // 51: api.v1.UserService.AcceptFriendRequest:output_type -> api.v1.AcceptFriendRequestResponse
+	34, // 52: api.v1.UserService.DeclineFriendRequest:output_type -> api.v1.DeclineFriendRequestResponse
+	36, // 53: api.v1.UserService.RemoveFriend:output_type -> api.v1.RemoveFriendResponse
+	38, // 54: api.v1.UserService.BlockUser:output_type -> api.v1.BlockUserResponse
+	40, // 55: api.v1.UserService.UnblockUser:output_type -> api.v1.UnblockUserResponse
+	42, // 56: api.v1.UserService.ListRelationships:output_type -> api.v1.ListRelationshipsResponse
+	37, // [37:57] is the sub-list for method output_type
+	17, // [17:37] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_api_v1_user_proto_init() }

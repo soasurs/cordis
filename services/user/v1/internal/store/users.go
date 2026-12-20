@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -59,9 +60,28 @@ func (s *SQLStore) CheckEmailAvailability(ctx context.Context, email string) (bo
 	return available, nil
 }
 
-func (s *SQLStore) UpdateUserEmail(ctx context.Context, userID int64, email string) (*model.User, error) {
-	row, err := scanOne(ctx, s.q, UpdateUserEmailQuery, pgx.RowToStructByName[userRow], email, time.Now().UnixMilli(), userID, 0)
+func (s *SQLStore) UpdateUserEmail(ctx context.Context, params UpdateUserEmailParams) (*model.User, error) {
+	now := time.Now().UnixMilli()
+	row, err := scanOne(
+		ctx,
+		s.q,
+		UpdateUserEmailQuery,
+		pgx.RowToStructByName[userRow],
+		params.Email,
+		now,
+		params.UserID,
+		0,
+		params.VerifiedAt,
+		params.ExpectedCurrentEmail,
+	)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) && params.ExpectedCurrentEmail != "" {
+			if _, existsErr := scanOne(ctx, s.q, UserExistsQuery, pgx.RowTo[int], params.UserID, 0); existsErr == nil {
+				return nil, ErrEmailMismatch
+			} else if !errors.Is(existsErr, sql.ErrNoRows) {
+				return nil, existsErr
+			}
+		}
 		return nil, err
 	}
 	return userFromRow(&row), nil

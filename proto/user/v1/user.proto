@@ -207,6 +207,12 @@ message UpdateEmailRequest {
   int64 user_id = 1;
   // New email address. Verification is required before it becomes active.
   string email = 2;
+  // Optional verification timestamp as Unix milliseconds. When positive,
+  // email_verified_at is set atomically to this value instead of cleared.
+  int64 verified_at = 3;
+  // Optional current email guard. When non-empty, the update succeeds only
+  // while the stored email still matches this value.
+  string expected_current_email = 4;
 }
 
 // UpdateEmailResponse returns the updated identity.

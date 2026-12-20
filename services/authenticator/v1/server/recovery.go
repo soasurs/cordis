@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -298,6 +299,119 @@ func invalidPasswordResetTokenError() error {
 	return rpcerror.New(codes.InvalidArgument, rpcerror.AuthenticatorDomain, rpcerror.AuthenticatorInvalidPasswordResetToken, "invalid or expired password reset token")
 }
 
+func (s *authenticatorServer) RequestEmailChange(ctx context.Context, req *authenticatorv1.RequestEmailChangeRequest) (*authenticatorv1.RequestEmailChangeResponse, error) {
+	userID := req.GetUserId()
+	if userID <= 0 {
+		return nil, status.Error(codes.InvalidArgument, "user id is required")
+	}
+	if req.GetCurrentPassword() == "" {
+		return nil, status.Error(codes.InvalidArgument, "current password is required")
+	}
+	newEmail := strings.ToLower(strings.TrimSpace(req.GetNewEmail()))
+	if newEmail == "" {
+		return nil, status.Error(codes.InvalidArgument, "new email is required")
+	}
+	if !isValidEmail(newEmail) {
+		return nil, status.Error(codes.InvalidArgument, "invalid email format")
+	}
+
+	currentEmail, err := s.verifyCurrentUserPassword(ctx, userID, req.GetCurrentPassword())
+	if err != nil {
+		return nil, err
+	}
+	currentEmail = strings.ToLower(strings.TrimSpace(currentEmail))
+	if newEmail == currentEmail {
+		return nil, status.Error(codes.InvalidArgument, "new email must differ from current email")
+	}
+	if !s.allowRecoveryRequest(ctx, "emailchange:"+strconv.FormatInt(userID, 10)) {
+		return nil, rpcerror.New(codes.ResourceExhausted, rpcerror.AuthenticatorDomain, rpcerror.AuthenticatorEmailChangeRateLimited, "too many email change requests")
+	}
+
+	availReq := new(userv1.CheckEmailAvailabilityRequest)
+	availReq.SetEmail(newEmail)
+	availResp, err := s.svcCtx.UserClient.CheckEmailAvailability(ctx, availReq)
+	if err != nil {
+		return nil, err
+	}
+	if !availResp.GetAvailable() {
+		return nil, rpcerror.New(codes.AlreadyExists, rpcerror.UserDomain, rpcerror.UserEmailAlreadyExists, "email already exists")
+	}
+
+	rawToken, err := token.GenerateOpaqueToken()
+	if err != nil {
+		return nil, err
+	}
+	now := time.Now()
+	if err := s.svcCtx.Store.UpsertEmailChangeToken(ctx, &model.EmailChangeToken{
+		UserID:       userID,
+		TokenHash:    token.Hash(rawToken),
+		CurrentEmail: currentEmail,
+		NewEmail:     newEmail,
+		CreatedAt:    now.UnixMilli(),
+		ExpiresAt:    now.Add(s.svcCtx.Cfg.Recovery.EmailVerificationTTL).UnixMilli(),
+	}); err != nil {
+		return nil, err
+	}
+
+	s.sendRecoveryMail(ctx, newEmail, mail.TemplateEmailChange, rawToken)
+
+	resp := new(authenticatorv1.RequestEmailChangeResponse)
+	resp.SetOk(true)
+	return resp, nil
+}
+
+func (s *authenticatorServer) ConfirmEmailChange(ctx context.Context, req *authenticatorv1.ConfirmEmailChangeRequest) (*authenticatorv1.ConfirmEmailChangeResponse, error) {
+	rawToken := strings.TrimSpace(req.GetToken())
+	if rawToken == "" {
+		return nil, status.Error(codes.InvalidArgument, "token is required")
+	}
+
+	tokenHash := token.Hash(rawToken)
+	now := time.Now().UnixMilli()
+	err := s.svcCtx.Store.Transact(ctx, func(tx store.Store) error {
+		change, err := tx.GetEmailChangeTokenForUpdate(ctx, tokenHash)
+		if errors.Is(err, sql.ErrNoRows) {
+			return invalidEmailChangeTokenError()
+		}
+		if err != nil {
+			return err
+		}
+		if change.ConsumedAt != 0 || change.ExpiresAt <= now {
+			return invalidEmailChangeTokenError()
+		}
+		if err := tx.ConsumeEmailChangeToken(ctx, change.UserID, now); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return invalidEmailChangeTokenError()
+			}
+			return err
+		}
+
+		updateReq := new(userv1.UpdateEmailRequest)
+		updateReq.SetUserId(change.UserID)
+		updateReq.SetEmail(change.NewEmail)
+		updateReq.SetVerifiedAt(now)
+		updateReq.SetExpectedCurrentEmail(change.CurrentEmail)
+		if _, err := s.svcCtx.UserClient.UpdateEmail(ctx, updateReq); err != nil {
+			if code := status.Code(err); code == codes.NotFound || code == codes.FailedPrecondition {
+				return invalidEmailChangeTokenError()
+			}
+			return err
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	resp := new(authenticatorv1.ConfirmEmailChangeResponse)
+	resp.SetOk(true)
+	return resp, nil
+}
+
 func invalidEmailVerificationTokenError() error {
 	return rpcerror.New(codes.InvalidArgument, rpcerror.AuthenticatorDomain, rpcerror.AuthenticatorInvalidEmailVerificationToken, "invalid or expired email verification token")
+}
+
+func invalidEmailChangeTokenError() error {
+	return rpcerror.New(codes.InvalidArgument, rpcerror.AuthenticatorDomain, rpcerror.AuthenticatorInvalidEmailChangeToken, "invalid or expired email change token")
 }

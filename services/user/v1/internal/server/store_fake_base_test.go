@@ -16,6 +16,7 @@ type fakeStore struct {
 	listProfileIDs      []int64
 	createUserErr       error
 	createProfileErr    error
+	updateEmailErr      error
 	updateUsernameErr   error
 	getUserWithEmailErr error
 	emailAvailable      bool

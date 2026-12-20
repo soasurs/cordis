@@ -18,6 +18,38 @@ type fakeUserClient struct {
 
 	markEmailVerifiedRequest *userv1.MarkEmailVerifiedRequest
 	markEmailVerifiedErr     error
+
+	checkEmailAvailabilityRequest  *userv1.CheckEmailAvailabilityRequest
+	checkEmailAvailabilityResponse *userv1.CheckEmailAvailabilityResponse
+	checkEmailAvailabilityErr      error
+
+	updateEmailRequest  *userv1.UpdateEmailRequest
+	updateEmailResponse *userv1.UpdateEmailResponse
+	updateEmailErr      error
+}
+
+func (c *fakeUserClient) CheckEmailAvailability(_ context.Context, req *userv1.CheckEmailAvailabilityRequest, _ ...grpc.CallOption) (*userv1.CheckEmailAvailabilityResponse, error) {
+	c.checkEmailAvailabilityRequest = req
+	if c.checkEmailAvailabilityErr != nil {
+		return nil, c.checkEmailAvailabilityErr
+	}
+	if c.checkEmailAvailabilityResponse != nil {
+		return c.checkEmailAvailabilityResponse, nil
+	}
+	resp := new(userv1.CheckEmailAvailabilityResponse)
+	resp.SetAvailable(true)
+	return resp, nil
+}
+
+func (c *fakeUserClient) UpdateEmail(_ context.Context, req *userv1.UpdateEmailRequest, _ ...grpc.CallOption) (*userv1.UpdateEmailResponse, error) {
+	c.updateEmailRequest = req
+	if c.updateEmailErr != nil {
+		return nil, c.updateEmailErr
+	}
+	if c.updateEmailResponse != nil {
+		return c.updateEmailResponse, nil
+	}
+	return new(userv1.UpdateEmailResponse), nil
 }
 
 func (c *fakeUserClient) MarkEmailVerified(_ context.Context, req *userv1.MarkEmailVerifiedRequest, _ ...grpc.CallOption) (*userv1.MarkEmailVerifiedResponse, error) {

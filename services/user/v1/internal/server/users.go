@@ -2,7 +2,7 @@ package server
 
 import (
 	"context"
-	"strings"
+	"errors"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -131,8 +131,26 @@ func (s *userServer) UpdateEmail(ctx context.Context, req *userv1.UpdateEmailReq
 	if err := isValidEmail(email); err != nil {
 		return nil, err
 	}
-	user, err := s.svcCtx.Store.UpdateUserEmail(ctx, req.GetUserId(), email)
+	if req.GetVerifiedAt() < 0 {
+		return nil, status.Error(codes.InvalidArgument, "verified_at must be non-negative")
+	}
+	expectedCurrentEmail := ""
+	if req.HasExpectedCurrentEmail() && normalizeEmail(req.GetExpectedCurrentEmail()) != "" {
+		expectedCurrentEmail = normalizeEmail(req.GetExpectedCurrentEmail())
+	}
+	user, err := s.svcCtx.Store.UpdateUserEmail(ctx, store.UpdateUserEmailParams{
+		UserID:               req.GetUserId(),
+		Email:                email,
+		VerifiedAt:           req.GetVerifiedAt(),
+		ExpectedCurrentEmail: expectedCurrentEmail,
+	})
 	if err != nil {
+		if isUniqueViolation(err) {
+			return nil, rpcerror.New(codes.AlreadyExists, rpcerror.UserDomain, rpcerror.UserEmailAlreadyExists, "email already exists")
+		}
+		if errors.Is(err, store.ErrEmailMismatch) {
+			return nil, rpcerror.New(codes.FailedPrecondition, rpcerror.UserDomain, rpcerror.UserEmailMismatch, "current email does not match")
+		}
 		return nil, mapStoreError(err)
 	}
 
@@ -145,7 +163,8 @@ func (s *userServer) MarkEmailVerified(ctx context.Context, req *userv1.MarkEmai
 	if req.GetUserId() <= 0 {
 		return nil, errUserIDRequired
 	}
-	if strings.TrimSpace(req.GetEmail()) == "" {
+	email := normalizeEmail(req.GetEmail())
+	if email == "" {
 		return nil, errEmailRequired
 	}
 
@@ -155,7 +174,7 @@ func (s *userServer) MarkEmailVerified(ctx context.Context, req *userv1.MarkEmai
 	}
 	// The email predicate keeps stale verification tokens from confirming an
 	// address the user has since replaced.
-	if err := s.svcCtx.Store.MarkUserEmailVerified(ctx, req.GetUserId(), req.GetEmail(), verifiedAt); err != nil {
+	if err := s.svcCtx.Store.MarkUserEmailVerified(ctx, req.GetUserId(), email, verifiedAt); err != nil {
 		return nil, mapStoreError(err)
 	}
 

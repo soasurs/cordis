@@ -16,6 +16,7 @@ mailer:
   from: "Cordis <no-reply@cordis.localhost>"
   passwordResetURL: "${CORDIS_PASSWORD_RESET_URL}"
   emailVerificationURL: "${CORDIS_EMAIL_VERIFICATION_URL}"
+  emailChangeURL: "${CORDIS_EMAIL_CHANGE_URL}"
   smtp:
     address: mailpit:1025
     requireTLS: false

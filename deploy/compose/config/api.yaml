@@ -78,6 +78,15 @@ rateLimit:
     confirm_password_reset_ip_ipv6:
       limit: 30
       window: 10m
+    confirm_email_change_ip_ipv4:
+      limit: 300
+      window: 10m
+    confirm_email_change_ip_ipv6:
+      limit: 30
+      window: 10m
+    email_change_user:
+      limit: 5
+      window: 10m
     get_user_profile_ip_ipv4:
       limit: 6000
       window: 1m
@@ -126,6 +135,15 @@ rateLimit:
     create_message_channel:
       limit: 120
       window: 10s
+    reaction_write_user:
+      limit: 30
+      window: 10s
+    trigger_typing_user:
+      limit: 15
+      window: 10s
+    notification_setting_write_user:
+      limit: 30
+      window: 1m
     relationship_write:
       limit: 60
       window: 1m

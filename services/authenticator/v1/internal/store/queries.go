@@ -216,6 +216,27 @@ const (
 	ConsumeEmailVerificationTokenStatement = `
 	UPDATE email_verification_tokens SET consumed_at = $1 WHERE token_hash = $2 AND consumed_at = 0`
 
+	UpsertEmailChangeTokenStatement = `
+	INSERT INTO email_change_tokens (user_id, token_hash, current_email, new_email, created_at, expires_at, consumed_at)
+	VALUES ($1, $2, $3, $4, $5, $6, 0)
+	ON CONFLICT (user_id) DO UPDATE SET
+		token_hash = EXCLUDED.token_hash,
+		current_email = EXCLUDED.current_email,
+		new_email = EXCLUDED.new_email,
+		created_at = EXCLUDED.created_at,
+		expires_at = EXCLUDED.expires_at,
+		consumed_at = 0`
+
+	GetEmailChangeTokenForUpdateQuery = `
+	SELECT user_id, token_hash, current_email, new_email, created_at, expires_at, consumed_at
+	FROM email_change_tokens
+	WHERE token_hash = $1
+	LIMIT 1
+	FOR UPDATE`
+
+	ConsumeEmailChangeTokenStatement = `
+	UPDATE email_change_tokens SET consumed_at = $1 WHERE user_id = $2 AND consumed_at = 0`
+
 	CreateRegistrationInviteStatement = `
 	INSERT INTO registration_invites (
 		id, code_hash, bound_email, reserved_email, reserved_until,

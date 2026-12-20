@@ -2,8 +2,13 @@
 
 ## Connection lifecycle
 
-1. The client opens a Gateway WebSocket.
-2. Gateway sends `hello` with a 45-second heartbeat interval.
+1. The client opens a Gateway WebSocket with optional query parameters
+   (`v=1`, `encoding=json`, `compress=permessage-deflate|none`). Unsupported
+   values fail the HTTP upgrade with `400 Bad Request`; `permessage-deflate` is
+   downgraded to `none` when server compression is disabled or the client omits
+   `Sec-WebSocket-Extensions: permessage-deflate`.
+2. Gateway sends `hello` with a 45-second heartbeat interval plus negotiated
+   `protocol_version`, `encoding`, and `compression`.
 3. The client sends `identify`, or `resume` with a session ID and sequence.
    Native clients provide an access token in `token`; browsers obtain a
    single-use ticket from API and provide `gateway_ticket`.
@@ -70,10 +75,11 @@ invalid status, and `presence_client_state_invalid` for an invalid client
 state. Session and the internal Presence service also reject invalid values
 that bypass Gateway with `InvalidArgument`.
 
-The `ready` payload includes `notification_settings` (the user's Guild and
-channel mute/notification preferences) and DM channel activity fields
-(`last_message_id`, `last_activity_at`), in addition to `presence_preference`
-containing the current
+The `ready` payload includes extended role metadata (`color`, `hoist`,
+`mentionable`), extended channel metadata (`rate_limit_per_user`, `nsfw`),
+`notification_settings` (the user's Guild and channel mute/notification
+preferences), and DM channel activity fields (`last_message_id`,
+`last_activity_at`), in addition to `presence_preference` containing the current
 user's private `status` and preference `version`, plus a `presences` array for
 the current user and every
 unique DM peer, but not all members of the user's Guilds. Each item contains
@@ -104,10 +110,12 @@ cannot move between nodes.
 
 ## Routing and permissions
 
-IDENTIFY creates user and Guild routes. Dispatcher routes Guild messages to
-candidate Session nodes by Guild, and Session checks its revisioned
-per-user visibility snapshot before delivering to all of that user's local
-logical sessions. Access events capture prior channel visibility, invalidate and
+IDENTIFY creates user and Guild routes. Dispatcher routes Guild messages and thread events to candidate Session nodes
+by Guild, passing any `parent_channel_id` as `visibility_channel_id`. Session
+checks its revisioned per-user visibility snapshot against
+`visibility_channel_id` (keeping `stream_sequence` watermarks independent per
+thread `channel_id`) before delivering to all of that user's local logical
+sessions. Access events capture prior channel visibility, invalidate and
 rebuild affected snapshots with bounded concurrency, and are delivered to the
 union of previous and current viewers. Rebuilds fail closed; a failed rebuild
 produces one sequenced `session.reconcile` hint for the current invalid snapshot

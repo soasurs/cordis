@@ -157,8 +157,19 @@ The graceful shutdown budget is configured by `shutdownTimeout`; go-zero's
 force-quit deadline is set to that budget plus its one-second wrap-up phase so
 the worker can finish its bounded shutdown and final offset commit.
 
-Permissions are a `uint64` bit set. Owners and administrators receive all
-permissions. Channel evaluation applies the default role, member roles, and
+Permissions are a `uint64` bit set, including extended governance bits
+`VIEW_AUDIT_LOG`, `MANAGE_NICKNAMES`, `MODERATE_MEMBERS`, and `MANAGE_THREADS`.
+Owners and administrators receive all permissions. Roles carry extended metadata
+(`color`, `hoist`, `mentionable`), and channels carry `rate_limit_per_user`
+(slowmode seconds) and `nsfw`. Active member timeouts
+(`communication_disabled_until`) are enforced by `AuthorizeGuildChannel` and can
+be managed by moderators holding `MODERATE_MEMBERS` via `UpdateGuildMember`
+(alongside moderator nickname edits under `MANAGE_NICKNAMES`). Administrative
+actions record entries transactionally in `guild_audit_logs`, paged via
+`ListGuildAuditLogs` under `VIEW_AUDIT_LOG`. User mention search uses
+`pg_trgm`-backed substring/fuzzy matching in addition to prefix matching, and
+`SearchGuildMentionRoles` hides non-`mentionable` roles when the actor lacks
+`MENTION_EVERYONE`. Channel evaluation applies the default role, member roles, and
 member overwrites. Creating a channel always inserts an empty `@everyone`
 overwrite (`applies_to=ROLE`, `applies_to_id=guild_id`, allow/deny zero) so
 clients receive it without synthesizing one; that overwrite and the default
@@ -226,8 +237,8 @@ the Guild still exists.
 ## Message
 
 gRPC on `:3002`. Owns messages, attachments, mentions, replies, Unicode emoji
-reactions, pinned messages, and per-user Guild/channel notification settings.
-Create, read, update, and delete operations ask Guild for authorization.
+reactions, pinned messages, threads, and per-user Guild/channel notification
+settings. Create, read, update, and delete operations ask Guild for authorization.
 Listing uses `before`, `after`, or `around` message-ID cursor pagination. DM
 channel listing is ordered by `(last_activity_at DESC, id DESC)` using opaque
 `cursor` / `next_cursor` and exposes `last_message_id` and `last_activity_at`.
@@ -238,7 +249,23 @@ are not implemented. `PinMessage`, `UnpinMessage`, and `ListPinnedMessages`
 require `MANAGE_MESSAGES` in Guild channels (or DM participant membership with
 block checks) and enforce `limits.pinnedMessagesPerChannel` (default 50).
 `DeleteMessage` automatically unpins the message and emits `message.unpinned`
-alongside `message.deleted`. `TriggerTyping` publishes best-effort transient
+alongside `message.deleted`. `BulkDeleteMessages` removes 2–100 unique messages
+in one Guild channel or thread under `MANAGE_MESSAGES` (skipping
+`MESSAGE_TYPE_THREAD_STARTER`), unpins deleted entries, and emits
+`message.deleted.bulk`. `SearchMessages` searches visible Guild text channels
+and their threads (or a single channel/thread) using PostgreSQL `'simple'` FTS
+combined with `pg_trgm` substring/CJK matching, with optional `author_id`,
+`has_attachments`, and bound opaque cursor pagination. Message-owned threads
+(`channel_threads`, `thread_members`) expose `CreateThread`, `GetThread`,
+`ListThreads`, `UpdateThread`, `DeleteThread`, `JoinThread`, and `LeaveThread`.
+Threads set `MESSAGE_FLAG_HAS_THREAD` on starter messages, emit
+`MESSAGE_TYPE_THREAD_STARTER` system messages referencing the starter (protected
+from edit, delete, and bulk delete), enforce creator/`SEND_MESSAGES`/locked and
+`MANAGE_THREADS` permissions, and batch member stats in `ListThreads`.
+Guild channels and threads enforce Postgres-backed per-user slowmode
+(`rate_limit_per_user`) serialized with advisory locks; `MANAGE_MESSAGES` or
+`MANAGE_CHANNELS` bypass slowmode, and blocked sends return `slowmode_active`.
+`TriggerTyping` publishes best-effort transient
 `typing.started` events directly to Kafka (skipping the actor on DMs).
 `ListNotificationSettings` and `UpdateNotificationSetting` manage partial,
 presence-aware mute and notification preferences stored in
@@ -264,12 +291,15 @@ itself because events do not pass through the API.
 Create and update requests allow at most 10 attachments and 100 unique user
 plus role mentions by default. Both limits are configured by the Message
 service. Mentions are parsed server-side from content using `<@user>`,
-`<@&role>`, and `@everyone` markup; clients no longer submit mention ID
-lists. Role and `@everyone` mentions require the Guild `MENTION_EVERYONE`
-channel permission, roles must exist in the Guild, and users must exist;
-unknown entities are dropped from the parsed set. Guild direct user mentions
-also pass through Guild's channel-visible-user batch check at write time. DM
-channels only support user mentions.
+`<@&role>`, `<#channel>`, `@everyone`, and `@here` markup; clients no longer
+submit mention ID lists, and may supply `allowed_mentions` (requires `content`
+on `UpdateMessage`) to restrict parsed users, roles, or everyone/here targets.
+`@everyone` and `@here` require the Guild `MENTION_EVERYONE` channel permission;
+role mentions ignore the default role and require either `MENTION_EVERYONE` or
+`role.mentionable = true`. Channel mentions `<#channel>` keep only visible
+channels in the Guild. Unknown users/roles/channels are dropped from the parsed
+set. Guild direct user mentions also pass through Guild's channel-visible-user
+batch check at write time. DM channels only support user mentions.
 Expanded role/everyone targets are materialized asynchronously by a worker
 consuming the message event topic, and unread `mention_count` includes them.
 See [mention-expansion.md](mention-expansion.md) for the full design. Image
@@ -300,8 +330,9 @@ query work with a process-local weighted limiter. Large server-derived scopes
 are split into capacity-sized database batches; each batch acquires its exact
 channel count rather than clamping one oversized query to the limiter capacity.
 
-Client message types are currently `DEFAULT` and `REPLY`; `THREAD_STARTER` is
-reserved. The only client-settable flag is `SUPPRESS_NOTIFICATIONS`. After a
+Client message types are `DEFAULT` and `REPLY`; `THREAD_STARTER` is created
+internally for threads. The only client-settable flag is `SUPPRESS_NOTIFICATIONS`
+(`HAS_THREAD` is managed server-side and preserved on flag updates). After a
 write transaction commits, outbox rows are inserted in the same transaction and
 a separate relay publishes them to `cordis.message.events.v1`. Guild message
 records carry `guild_id`; Message `created`, `updated`, and `deleted` records
@@ -362,7 +393,12 @@ connection pool per Session node (`sessionPoolSizePerNode`, default 4) shared
 between streams and checkpoint syncs; a single client timeout or disconnect
 cancels only its own stream context without affecting other clients on the
 shared connection. It owns no logical routing state
-and consumes no Kafka events. WebSocket handshakes validate cross-origin
+and consumes no Kafka events. Upgrade requests negotiate query parameters
+(`v=1`, `encoding=json`, `compress=permessage-deflate|none`) and echo the
+negotiated `protocol_version`, `encoding`, and `compression` in `hello`;
+`permessage-deflate` uses `CompressionNoContextTakeover` with a configurable
+threshold and downgrades to `none` when disabled or not offered in
+`Sec-WebSocket-Extensions`. WebSocket handshakes validate cross-origin
 requests against the configured `originPatterns`; production deployments should
 list the frontend application's origin.
 
@@ -433,9 +469,12 @@ sessions, such as separate browser tabs or devices. Each has an independent
 session ID, replay window, Presence lease, and transport binding.
 
 Dispatcher resolves Guild messages through aggregate Guild routes and includes
-the Guild and channel IDs in a dedicated Guild-message dispatch RPC. Session checks the server-owned
-visibility snapshot once per local user and forwards the message to all of that
-user's logical sessions. DM message records resolve directly through aggregate
+the Guild, channel, and optional `visibility_channel_id` (populated from a
+thread event's `parent_channel_id`) in a dedicated Guild-message dispatch RPC.
+Session checks the server-owned visibility snapshot against
+`visibility_channel_id` while keeping per-thread `stream_sequence` watermarks
+independent on `channel_id`, and forwards the event to all of that user's local
+logical sessions. DM message records resolve directly through aggregate
 user routes. Message records without exactly one aggregate Guild/user route are
 rejected.
 

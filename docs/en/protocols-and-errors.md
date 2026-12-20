@@ -120,7 +120,10 @@ stable internal `media.cordis` reasons; the API maps them to the public codes
 `GetAvatarUploadConstraints` returns Media's current `userAvatar` image limits
 clients should enforce before requesting a presigned PUT.
 
-WebSocket envelopes contain `op`, optional `s`, optional `t`, and `d`. Important
+WebSocket envelopes contain `op`, optional `s`, optional `t`, and `d`. Upgrade
+requests accept `v=1`, `encoding=json`, and `compress=permessage-deflate|none`,
+and `hello` reports the negotiated `protocol_version`, `encoding`, and
+`compression`. Important
 opcodes are dispatch `0`, heartbeat `1`, identify `2`, presence `3`, resume `6`,
 invalid session `9`, hello `10`, and heartbeat ACK `11`.
 The `identify` and `resume` data objects contain exactly one credential:
@@ -149,11 +152,13 @@ use `apierror.FromRPC` to produce public codes and `api.v1.PublicErrorInfo`
 without exposing unknown internal errors. Some Gateway and Presence validation
 still uses plain gRPC status errors.
 
-Email-change and rate-limit flows add internal reasons
-`invalid_email_change_token`, `email_change_rate_limited`, and
-`email_mismatch`, mapped to public codes including `request.failed_precondition`
-and `rate_limit.exceeded`. List pagination also defines the `reaction_users` cursor
-kind and extends `dm_channels` cursors with `(last_activity_at, id)`.
+Email-change, slowmode, and rate-limit flows add internal reasons
+`invalid_email_change_token`, `email_change_rate_limited`, `email_mismatch`,
+and `slowmode_active`, mapped to public codes including
+`request.failed_precondition` and `rate_limit.exceeded`. List pagination also
+defines `reaction_users`, `guild_audit_logs`, `message_search`, and
+`channel_threads` cursor kinds and extends `dm_channels` cursors with
+`(last_activity_at, id)`.
 
 Authenticator owns credential verification and token issuance. Session calls
 Authenticator to verify access tokens or atomically redeem Gateway tickets for

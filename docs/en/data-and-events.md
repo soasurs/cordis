@@ -2,11 +2,15 @@
 
 PostgreSQL ownership is divided by service: User owns users/profiles,
 Authenticator owns authentication sessions and `email_change_tokens`, Guild
-owns guild domain tables, Media owns `assets` (including `ready_at` and
-`unreferenced_at`) and `asset_references`, and Message owns messages, mentions,
-serialized attachment data, `message_reactions`, `channel_pinned_messages`,
-`dm_channels` (with `last_message_id` and `last_activity_at`), and
-`user_notification_settings`. Message uses a transactional outbox for durable
+owns guild domain tables (including `guild_audit_logs`,
+`guild_members.communication_disabled_until`, `guild_roles.{color,hoist,mentionable}`,
+`guild_channels.{rate_limit_per_user,nsfw}`, and `pg_trgm` member-search indexes),
+Media owns `assets` (including `ready_at` and `unreferenced_at`) and
+`asset_references`, and Message owns messages (including `mention_channel_ids`
+and FTS/`pg_trgm` search indexes), mentions, serialized attachment data,
+`message_reactions`, `channel_pinned_messages`, `channel_threads`,
+`thread_members`, `dm_channels` (with `last_message_id` and `last_activity_at`),
+and `user_notification_settings`. Message uses a transactional outbox for durable
 event delivery and publishes `typing.started` directly to Kafka best-effort.
 
 SQL migrations are embedded into service binaries and applied lexicographically
@@ -41,8 +45,10 @@ Kafka events use:
 
 Stable names live in `pkg/realtime` and use dot-separated hierarchy.
 Message created/updated events carry the parsed mention set
-(`mention_user_ids`, `mention_role_ids`, `mention_everyone`) and, for updates,
-a best-effort previous set. The Message service's mention expansion consumer
+(`mention_user_ids`, `mention_role_ids`, `mention_channel_ids`,
+`mention_everyone`) and, for updates, a best-effort previous set. Thread events
+and messages emitted inside threads carry `parent_channel_id` so Dispatcher and
+Session check parent-channel visibility while preserving per-thread ordering. The Message service's mention expansion consumer
 (`cordis.message.mentions.v1`) reads the same transactional outbox event topic,
 so role and `@everyone` targets are materialized from the same reliable event
 stream that delivers events to clients; see
@@ -78,8 +84,9 @@ Message uses a PostgreSQL transactional outbox. The business transaction
 inserts outbox rows together with message state changes, and a separate relay
 publishes them to `cordis.message.events.v1`. Message events
 (`message.created`, `message.updated`, `message.deleted`,
-`message.reaction.added`, `message.reaction.removed`, `message.pinned`,
-`message.unpinned`, and `dm.channel.created`) use `channel_id` as both the
+`message.deleted.bulk`, `message.reaction.added`, `message.reaction.removed`,
+`message.pinned`, `message.unpinned`, `thread.created`, `thread.updated`,
+`thread.deleted`, and `dm.channel.created`) use `channel_id` as both the
 stream key and Kafka key. Reaction and typing payloads use `actor_user_id` for
 the acting user so `user_id` stays reserved for DM recipient routing.
 Read-state events (`message.read.updated`) and notification setting updates

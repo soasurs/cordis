@@ -84,7 +84,7 @@ key 搭配不同参数时返回 `InvalidArgument`，公开 code 为
 
 ## WebSocket envelope
 
-WebSocket 消息采用 `op`、可选 `s`、可选 `t` 和 `d`。主要 opcode：
+WebSocket 消息采用 `op`、可选 `s`、可选 `t` 和 `d`。升级请求支持 `v=1`、`encoding=json` 和 `compress=permessage-deflate|none`，`hello` 回显协商后的 `protocol_version`、`encoding` 与 `compression`。主要 opcode：
 
 - `0`：服务端 dispatch；
 - `1`：heartbeat；
@@ -118,7 +118,7 @@ WebSocket JSON 中的 Snowflake ID 使用十进制字符串。`ready` 和领域�
 
 公开 API 通过 `apierror.FromRPC` 映射已知错误，并附加 `api.v1.PublicErrorInfo`。未知错误不会泄露内部实现细节。Gateway 和 Presence 的部分校验目前仍直接使用普通 gRPC status。
 
-邮箱换绑与限流流程新增内部 reason `invalid_email_change_token`、`email_change_rate_limited` 和 `email_mismatch`，并新增 `request.failed_precondition`、`rate_limit.exceeded` 等公开错误码。分页游标新增 `reaction_users` 类型，并将 `dm_channels` 游标扩展为 `(last_activity_at, id)` 复合键。
+邮箱换绑、慢速模式与限流流程新增内部 reason `invalid_email_change_token`、`email_change_rate_limited`、`email_mismatch` 和 `slowmode_active`，并新增 `request.failed_precondition`、`rate_limit.exceeded` 等公开错误码。分页游标新增 `reaction_users`、`guild_audit_logs`、`message_search` 与 `channel_threads` 类型，并将 `dm_channels` 游标扩展为 `(last_activity_at, id)` 复合键。
 
 ## 鉴权边界
 

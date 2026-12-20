@@ -42,6 +42,34 @@ type fakeMessageClient struct {
 	getReadStatesRequest  *messagev1.GetReadStatesRequest
 	getReadStatesResponse *messagev1.GetReadStatesResponse
 	getReadStatesError    error
+
+	addReactionRequest                *messagev1.AddReactionRequest
+	addReactionResponse               *messagev1.AddReactionResponse
+	addReactionError                  error
+	removeReactionRequest             *messagev1.RemoveReactionRequest
+	removeReactionResponse            *messagev1.RemoveReactionResponse
+	removeReactionError               error
+	listReactionUsersRequest          *messagev1.ListReactionUsersRequest
+	listReactionUsersResponse         *messagev1.ListReactionUsersResponse
+	listReactionUsersError            error
+	pinMessageRequest                 *messagev1.PinMessageRequest
+	pinMessageResponse                *messagev1.PinMessageResponse
+	pinMessageError                   error
+	unpinMessageRequest               *messagev1.UnpinMessageRequest
+	unpinMessageResponse              *messagev1.UnpinMessageResponse
+	unpinMessageError                 error
+	listPinnedMessagesRequest         *messagev1.ListPinnedMessagesRequest
+	listPinnedMessagesResponse        *messagev1.ListPinnedMessagesResponse
+	listPinnedMessagesError           error
+	triggerTypingRequest              *messagev1.TriggerTypingRequest
+	triggerTypingResponse             *messagev1.TriggerTypingResponse
+	triggerTypingError                error
+	listNotificationSettingsRequest   *messagev1.ListNotificationSettingsRequest
+	listNotificationSettingsResponse  *messagev1.ListNotificationSettingsResponse
+	listNotificationSettingsError     error
+	updateNotificationSettingRequest  *messagev1.UpdateNotificationSettingRequest
+	updateNotificationSettingResponse *messagev1.UpdateNotificationSettingResponse
+	updateNotificationSettingError    error
 }
 
 func (f *fakeMessageClient) CreateMessage(_ context.Context, req *messagev1.CreateMessageRequest, _ ...grpc.CallOption) (*messagev1.CreateMessageResponse, error) {
@@ -108,4 +136,76 @@ func (f *fakeMessageClient) GetReadStates(_ context.Context, req *messagev1.GetR
 		return nil, f.getReadStatesError
 	}
 	return f.getReadStatesResponse, nil
+}
+
+func (f *fakeMessageClient) AddReaction(_ context.Context, req *messagev1.AddReactionRequest, _ ...grpc.CallOption) (*messagev1.AddReactionResponse, error) {
+	f.addReactionRequest = req
+	if f.addReactionError != nil {
+		return nil, f.addReactionError
+	}
+	return f.addReactionResponse, nil
+}
+
+func (f *fakeMessageClient) RemoveReaction(_ context.Context, req *messagev1.RemoveReactionRequest, _ ...grpc.CallOption) (*messagev1.RemoveReactionResponse, error) {
+	f.removeReactionRequest = req
+	if f.removeReactionError != nil {
+		return nil, f.removeReactionError
+	}
+	return f.removeReactionResponse, nil
+}
+
+func (f *fakeMessageClient) ListReactionUsers(_ context.Context, req *messagev1.ListReactionUsersRequest, _ ...grpc.CallOption) (*messagev1.ListReactionUsersResponse, error) {
+	f.listReactionUsersRequest = req
+	if f.listReactionUsersError != nil {
+		return nil, f.listReactionUsersError
+	}
+	return f.listReactionUsersResponse, nil
+}
+
+func (f *fakeMessageClient) PinMessage(_ context.Context, req *messagev1.PinMessageRequest, _ ...grpc.CallOption) (*messagev1.PinMessageResponse, error) {
+	f.pinMessageRequest = req
+	if f.pinMessageError != nil {
+		return nil, f.pinMessageError
+	}
+	return f.pinMessageResponse, nil
+}
+
+func (f *fakeMessageClient) UnpinMessage(_ context.Context, req *messagev1.UnpinMessageRequest, _ ...grpc.CallOption) (*messagev1.UnpinMessageResponse, error) {
+	f.unpinMessageRequest = req
+	if f.unpinMessageError != nil {
+		return nil, f.unpinMessageError
+	}
+	return f.unpinMessageResponse, nil
+}
+
+func (f *fakeMessageClient) ListPinnedMessages(_ context.Context, req *messagev1.ListPinnedMessagesRequest, _ ...grpc.CallOption) (*messagev1.ListPinnedMessagesResponse, error) {
+	f.listPinnedMessagesRequest = req
+	if f.listPinnedMessagesError != nil {
+		return nil, f.listPinnedMessagesError
+	}
+	return f.listPinnedMessagesResponse, nil
+}
+
+func (f *fakeMessageClient) TriggerTyping(_ context.Context, req *messagev1.TriggerTypingRequest, _ ...grpc.CallOption) (*messagev1.TriggerTypingResponse, error) {
+	f.triggerTypingRequest = req
+	if f.triggerTypingError != nil {
+		return nil, f.triggerTypingError
+	}
+	return f.triggerTypingResponse, nil
+}
+
+func (f *fakeMessageClient) ListNotificationSettings(_ context.Context, req *messagev1.ListNotificationSettingsRequest, _ ...grpc.CallOption) (*messagev1.ListNotificationSettingsResponse, error) {
+	f.listNotificationSettingsRequest = req
+	if f.listNotificationSettingsError != nil {
+		return nil, f.listNotificationSettingsError
+	}
+	return f.listNotificationSettingsResponse, nil
+}
+
+func (f *fakeMessageClient) UpdateNotificationSetting(_ context.Context, req *messagev1.UpdateNotificationSettingRequest, _ ...grpc.CallOption) (*messagev1.UpdateNotificationSettingResponse, error) {
+	f.updateNotificationSettingRequest = req
+	if f.updateNotificationSettingError != nil {
+		return nil, f.updateNotificationSettingError
+	}
+	return f.updateNotificationSettingResponse, nil
 }

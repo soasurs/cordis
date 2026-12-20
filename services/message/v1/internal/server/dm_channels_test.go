@@ -140,7 +140,7 @@ func friendedUserClient(a, b int64) *fakeUserClient {
 }
 
 func seedDmChannel(fake *fakeStore, channelID, userLo, userHi int64) *model.DmChannel {
-	channel := &model.DmChannel{ID: channelID, UserLo: userLo, UserHi: userHi, CreatedAt: 1}
+	channel := &model.DmChannel{ID: channelID, UserLo: userLo, UserHi: userHi, CreatedAt: 1, LastActivityAt: 1}
 	fake.dmChannels[channelID] = channel
 	return channel
 }
@@ -337,7 +337,7 @@ func TestListDmChannelsPaginates(t *testing.T) {
 
 	codec, err := cursor.NewCodec("test-cursor-secret-at-least-32-bytes!")
 	require.NoError(t, err)
-	token, err := codec.Encode(cursor.KindDmChannels, dmChannelsPayload{UserID: 1001, ID: 502})
+	token, err := codec.Encode(cursor.KindDmChannels, dmChannelsPayload{UserID: 1001, LastActivityAt: fake.dmChannels[502].LastActivityAt, ID: 502})
 	require.NoError(t, err)
 	req.SetCursor(token)
 	req.SetLimit(1)
@@ -377,7 +377,7 @@ func TestListDmChannelsRejectsBadCursors(t *testing.T) {
 	seedDmChannel(fake, 501, 1001, 2002)
 	server := newDmTestServer(t, fake, nil, newFakeUserClient())
 
-	assertRejectsBadCursors(t, cursor.KindDmChannels, dmChannelsPayload{UserID: 1001, ID: 501}, func(token string) error {
+	assertRejectsBadCursors(t, cursor.KindDmChannels, dmChannelsPayload{UserID: 1001, LastActivityAt: 1, ID: 501}, func(token string) error {
 		req := new(messagev1.ListDmChannelsRequest)
 		req.SetUserId(1001)
 		req.SetCursor(token)
@@ -393,7 +393,7 @@ func TestListDmChannelsRejectsCrossUserCursor(t *testing.T) {
 
 	codec, err := cursor.NewCodec("test-cursor-secret-at-least-32-bytes!")
 	require.NoError(t, err)
-	token, err := codec.Encode(cursor.KindDmChannels, dmChannelsPayload{UserID: 2002, ID: 501})
+	token, err := codec.Encode(cursor.KindDmChannels, dmChannelsPayload{UserID: 2002, LastActivityAt: 1, ID: 501})
 	require.NoError(t, err)
 	req := new(messagev1.ListDmChannelsRequest)
 	req.SetUserId(1001)

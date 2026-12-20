@@ -19,19 +19,28 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MessageService_CreateMessage_FullMethodName            = "/message.v1.MessageService/CreateMessage"
-	MessageService_UpdateMessage_FullMethodName            = "/message.v1.MessageService/UpdateMessage"
-	MessageService_DeleteMessage_FullMethodName            = "/message.v1.MessageService/DeleteMessage"
-	MessageService_GetMessage_FullMethodName               = "/message.v1.MessageService/GetMessage"
-	MessageService_ListMessages_FullMethodName             = "/message.v1.MessageService/ListMessages"
-	MessageService_CreateAttachmentUpload_FullMethodName   = "/message.v1.MessageService/CreateAttachmentUpload"
-	MessageService_CompleteAttachmentUpload_FullMethodName = "/message.v1.MessageService/CompleteAttachmentUpload"
-	MessageService_AbortAttachmentUpload_FullMethodName    = "/message.v1.MessageService/AbortAttachmentUpload"
-	MessageService_CreateDmChannel_FullMethodName          = "/message.v1.MessageService/CreateDmChannel"
-	MessageService_ListDmChannels_FullMethodName           = "/message.v1.MessageService/ListDmChannels"
-	MessageService_AckMessage_FullMethodName               = "/message.v1.MessageService/AckMessage"
-	MessageService_GetUserReadyState_FullMethodName        = "/message.v1.MessageService/GetUserReadyState"
-	MessageService_GetReadStates_FullMethodName            = "/message.v1.MessageService/GetReadStates"
+	MessageService_CreateMessage_FullMethodName             = "/message.v1.MessageService/CreateMessage"
+	MessageService_UpdateMessage_FullMethodName             = "/message.v1.MessageService/UpdateMessage"
+	MessageService_DeleteMessage_FullMethodName             = "/message.v1.MessageService/DeleteMessage"
+	MessageService_GetMessage_FullMethodName                = "/message.v1.MessageService/GetMessage"
+	MessageService_ListMessages_FullMethodName              = "/message.v1.MessageService/ListMessages"
+	MessageService_CreateAttachmentUpload_FullMethodName    = "/message.v1.MessageService/CreateAttachmentUpload"
+	MessageService_CompleteAttachmentUpload_FullMethodName  = "/message.v1.MessageService/CompleteAttachmentUpload"
+	MessageService_AbortAttachmentUpload_FullMethodName     = "/message.v1.MessageService/AbortAttachmentUpload"
+	MessageService_CreateDmChannel_FullMethodName           = "/message.v1.MessageService/CreateDmChannel"
+	MessageService_ListDmChannels_FullMethodName            = "/message.v1.MessageService/ListDmChannels"
+	MessageService_AckMessage_FullMethodName                = "/message.v1.MessageService/AckMessage"
+	MessageService_GetUserReadyState_FullMethodName         = "/message.v1.MessageService/GetUserReadyState"
+	MessageService_GetReadStates_FullMethodName             = "/message.v1.MessageService/GetReadStates"
+	MessageService_AddReaction_FullMethodName               = "/message.v1.MessageService/AddReaction"
+	MessageService_RemoveReaction_FullMethodName            = "/message.v1.MessageService/RemoveReaction"
+	MessageService_ListReactionUsers_FullMethodName         = "/message.v1.MessageService/ListReactionUsers"
+	MessageService_PinMessage_FullMethodName                = "/message.v1.MessageService/PinMessage"
+	MessageService_UnpinMessage_FullMethodName              = "/message.v1.MessageService/UnpinMessage"
+	MessageService_ListPinnedMessages_FullMethodName        = "/message.v1.MessageService/ListPinnedMessages"
+	MessageService_TriggerTyping_FullMethodName             = "/message.v1.MessageService/TriggerTyping"
+	MessageService_ListNotificationSettings_FullMethodName  = "/message.v1.MessageService/ListNotificationSettings"
+	MessageService_UpdateNotificationSetting_FullMethodName = "/message.v1.MessageService/UpdateNotificationSetting"
 )
 
 // MessageServiceClient is the client API for MessageService service.
@@ -73,6 +82,24 @@ type MessageServiceClient interface {
 	GetUserReadyState(ctx context.Context, in *GetUserReadyStateRequest, opts ...grpc.CallOption) (*GetUserReadyStateResponse, error)
 	// GetReadStates reconciles either one Guild or all DMs.
 	GetReadStates(ctx context.Context, in *GetReadStatesRequest, opts ...grpc.CallOption) (*GetReadStatesResponse, error)
+	// AddReaction adds one user's emoji reaction to a message idempotently.
+	AddReaction(ctx context.Context, in *AddReactionRequest, opts ...grpc.CallOption) (*AddReactionResponse, error)
+	// RemoveReaction removes a user's emoji reaction from a message.
+	RemoveReaction(ctx context.Context, in *RemoveReactionRequest, opts ...grpc.CallOption) (*RemoveReactionResponse, error)
+	// ListReactionUsers pages users who reacted to a message with one emoji.
+	ListReactionUsers(ctx context.Context, in *ListReactionUsersRequest, opts ...grpc.CallOption) (*ListReactionUsersResponse, error)
+	// PinMessage pins one message inside its channel idempotently.
+	PinMessage(ctx context.Context, in *PinMessageRequest, opts ...grpc.CallOption) (*PinMessageResponse, error)
+	// UnpinMessage removes a message pin inside its channel.
+	UnpinMessage(ctx context.Context, in *UnpinMessageRequest, opts ...grpc.CallOption) (*UnpinMessageResponse, error)
+	// ListPinnedMessages returns pinned messages in a channel newest pin first.
+	ListPinnedMessages(ctx context.Context, in *ListPinnedMessagesRequest, opts ...grpc.CallOption) (*ListPinnedMessagesResponse, error)
+	// TriggerTyping emits a transient typing indicator for one channel.
+	TriggerTyping(ctx context.Context, in *TriggerTypingRequest, opts ...grpc.CallOption) (*TriggerTypingResponse, error)
+	// ListNotificationSettings returns one user's guild and channel notification overrides.
+	ListNotificationSettings(ctx context.Context, in *ListNotificationSettingsRequest, opts ...grpc.CallOption) (*ListNotificationSettingsResponse, error)
+	// UpdateNotificationSetting creates or partially updates one notification override.
+	UpdateNotificationSetting(ctx context.Context, in *UpdateNotificationSettingRequest, opts ...grpc.CallOption) (*UpdateNotificationSettingResponse, error)
 }
 
 type messageServiceClient struct {
@@ -213,6 +240,96 @@ func (c *messageServiceClient) GetReadStates(ctx context.Context, in *GetReadSta
 	return out, nil
 }
 
+func (c *messageServiceClient) AddReaction(ctx context.Context, in *AddReactionRequest, opts ...grpc.CallOption) (*AddReactionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AddReactionResponse)
+	err := c.cc.Invoke(ctx, MessageService_AddReaction_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) RemoveReaction(ctx context.Context, in *RemoveReactionRequest, opts ...grpc.CallOption) (*RemoveReactionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveReactionResponse)
+	err := c.cc.Invoke(ctx, MessageService_RemoveReaction_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) ListReactionUsers(ctx context.Context, in *ListReactionUsersRequest, opts ...grpc.CallOption) (*ListReactionUsersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListReactionUsersResponse)
+	err := c.cc.Invoke(ctx, MessageService_ListReactionUsers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) PinMessage(ctx context.Context, in *PinMessageRequest, opts ...grpc.CallOption) (*PinMessageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PinMessageResponse)
+	err := c.cc.Invoke(ctx, MessageService_PinMessage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) UnpinMessage(ctx context.Context, in *UnpinMessageRequest, opts ...grpc.CallOption) (*UnpinMessageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UnpinMessageResponse)
+	err := c.cc.Invoke(ctx, MessageService_UnpinMessage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) ListPinnedMessages(ctx context.Context, in *ListPinnedMessagesRequest, opts ...grpc.CallOption) (*ListPinnedMessagesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListPinnedMessagesResponse)
+	err := c.cc.Invoke(ctx, MessageService_ListPinnedMessages_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) TriggerTyping(ctx context.Context, in *TriggerTypingRequest, opts ...grpc.CallOption) (*TriggerTypingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TriggerTypingResponse)
+	err := c.cc.Invoke(ctx, MessageService_TriggerTyping_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) ListNotificationSettings(ctx context.Context, in *ListNotificationSettingsRequest, opts ...grpc.CallOption) (*ListNotificationSettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListNotificationSettingsResponse)
+	err := c.cc.Invoke(ctx, MessageService_ListNotificationSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) UpdateNotificationSetting(ctx context.Context, in *UpdateNotificationSettingRequest, opts ...grpc.CallOption) (*UpdateNotificationSettingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateNotificationSettingResponse)
+	err := c.cc.Invoke(ctx, MessageService_UpdateNotificationSetting_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MessageServiceServer is the server API for MessageService service.
 // All implementations should embed UnimplementedMessageServiceServer
 // for forward compatibility.
@@ -252,6 +369,24 @@ type MessageServiceServer interface {
 	GetUserReadyState(context.Context, *GetUserReadyStateRequest) (*GetUserReadyStateResponse, error)
 	// GetReadStates reconciles either one Guild or all DMs.
 	GetReadStates(context.Context, *GetReadStatesRequest) (*GetReadStatesResponse, error)
+	// AddReaction adds one user's emoji reaction to a message idempotently.
+	AddReaction(context.Context, *AddReactionRequest) (*AddReactionResponse, error)
+	// RemoveReaction removes a user's emoji reaction from a message.
+	RemoveReaction(context.Context, *RemoveReactionRequest) (*RemoveReactionResponse, error)
+	// ListReactionUsers pages users who reacted to a message with one emoji.
+	ListReactionUsers(context.Context, *ListReactionUsersRequest) (*ListReactionUsersResponse, error)
+	// PinMessage pins one message inside its channel idempotently.
+	PinMessage(context.Context, *PinMessageRequest) (*PinMessageResponse, error)
+	// UnpinMessage removes a message pin inside its channel.
+	UnpinMessage(context.Context, *UnpinMessageRequest) (*UnpinMessageResponse, error)
+	// ListPinnedMessages returns pinned messages in a channel newest pin first.
+	ListPinnedMessages(context.Context, *ListPinnedMessagesRequest) (*ListPinnedMessagesResponse, error)
+	// TriggerTyping emits a transient typing indicator for one channel.
+	TriggerTyping(context.Context, *TriggerTypingRequest) (*TriggerTypingResponse, error)
+	// ListNotificationSettings returns one user's guild and channel notification overrides.
+	ListNotificationSettings(context.Context, *ListNotificationSettingsRequest) (*ListNotificationSettingsResponse, error)
+	// UpdateNotificationSetting creates or partially updates one notification override.
+	UpdateNotificationSetting(context.Context, *UpdateNotificationSettingRequest) (*UpdateNotificationSettingResponse, error)
 }
 
 // UnimplementedMessageServiceServer should be embedded to have
@@ -299,6 +434,33 @@ func (UnimplementedMessageServiceServer) GetUserReadyState(context.Context, *Get
 }
 func (UnimplementedMessageServiceServer) GetReadStates(context.Context, *GetReadStatesRequest) (*GetReadStatesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetReadStates not implemented")
+}
+func (UnimplementedMessageServiceServer) AddReaction(context.Context, *AddReactionRequest) (*AddReactionResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AddReaction not implemented")
+}
+func (UnimplementedMessageServiceServer) RemoveReaction(context.Context, *RemoveReactionRequest) (*RemoveReactionResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RemoveReaction not implemented")
+}
+func (UnimplementedMessageServiceServer) ListReactionUsers(context.Context, *ListReactionUsersRequest) (*ListReactionUsersResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListReactionUsers not implemented")
+}
+func (UnimplementedMessageServiceServer) PinMessage(context.Context, *PinMessageRequest) (*PinMessageResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PinMessage not implemented")
+}
+func (UnimplementedMessageServiceServer) UnpinMessage(context.Context, *UnpinMessageRequest) (*UnpinMessageResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UnpinMessage not implemented")
+}
+func (UnimplementedMessageServiceServer) ListPinnedMessages(context.Context, *ListPinnedMessagesRequest) (*ListPinnedMessagesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListPinnedMessages not implemented")
+}
+func (UnimplementedMessageServiceServer) TriggerTyping(context.Context, *TriggerTypingRequest) (*TriggerTypingResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method TriggerTyping not implemented")
+}
+func (UnimplementedMessageServiceServer) ListNotificationSettings(context.Context, *ListNotificationSettingsRequest) (*ListNotificationSettingsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListNotificationSettings not implemented")
+}
+func (UnimplementedMessageServiceServer) UpdateNotificationSetting(context.Context, *UpdateNotificationSettingRequest) (*UpdateNotificationSettingResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateNotificationSetting not implemented")
 }
 func (UnimplementedMessageServiceServer) testEmbeddedByValue() {}
 
@@ -554,6 +716,168 @@ func _MessageService_GetReadStates_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MessageService_AddReaction_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AddReactionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).AddReaction(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_AddReaction_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).AddReaction(ctx, req.(*AddReactionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_RemoveReaction_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveReactionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).RemoveReaction(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_RemoveReaction_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).RemoveReaction(ctx, req.(*RemoveReactionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_ListReactionUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListReactionUsersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).ListReactionUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_ListReactionUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).ListReactionUsers(ctx, req.(*ListReactionUsersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_PinMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PinMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).PinMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_PinMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).PinMessage(ctx, req.(*PinMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_UnpinMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnpinMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).UnpinMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_UnpinMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).UnpinMessage(ctx, req.(*UnpinMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_ListPinnedMessages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPinnedMessagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).ListPinnedMessages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_ListPinnedMessages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).ListPinnedMessages(ctx, req.(*ListPinnedMessagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_TriggerTyping_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TriggerTypingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).TriggerTyping(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_TriggerTyping_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).TriggerTyping(ctx, req.(*TriggerTypingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_ListNotificationSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListNotificationSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).ListNotificationSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_ListNotificationSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).ListNotificationSettings(ctx, req.(*ListNotificationSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_UpdateNotificationSetting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateNotificationSettingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).UpdateNotificationSetting(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_UpdateNotificationSetting_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).UpdateNotificationSetting(ctx, req.(*UpdateNotificationSettingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MessageService_ServiceDesc is the grpc.ServiceDesc for MessageService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -612,6 +936,42 @@ var MessageService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetReadStates",
 			Handler:    _MessageService_GetReadStates_Handler,
+		},
+		{
+			MethodName: "AddReaction",
+			Handler:    _MessageService_AddReaction_Handler,
+		},
+		{
+			MethodName: "RemoveReaction",
+			Handler:    _MessageService_RemoveReaction_Handler,
+		},
+		{
+			MethodName: "ListReactionUsers",
+			Handler:    _MessageService_ListReactionUsers_Handler,
+		},
+		{
+			MethodName: "PinMessage",
+			Handler:    _MessageService_PinMessage_Handler,
+		},
+		{
+			MethodName: "UnpinMessage",
+			Handler:    _MessageService_UnpinMessage_Handler,
+		},
+		{
+			MethodName: "ListPinnedMessages",
+			Handler:    _MessageService_ListPinnedMessages_Handler,
+		},
+		{
+			MethodName: "TriggerTyping",
+			Handler:    _MessageService_TriggerTyping_Handler,
+		},
+		{
+			MethodName: "ListNotificationSettings",
+			Handler:    _MessageService_ListNotificationSettings_Handler,
+		},
+		{
+			MethodName: "UpdateNotificationSetting",
+			Handler:    _MessageService_UpdateNotificationSetting_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

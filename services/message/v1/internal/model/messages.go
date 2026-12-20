@@ -16,6 +16,41 @@ type Message struct {
 	Revision            int64
 	DeletedAt           int64
 	Mentions            MessageMentions
+	Reactions           []MessageReaction
+	Pinned              bool
+}
+
+// MessageReaction summarizes reactions for one emoji on a message.
+type MessageReaction struct {
+	Emoji string
+	Count int32
+	Me    bool
+}
+
+// ReactionUser is one user's reaction row ordered for cursor pagination.
+type ReactionUser struct {
+	UserID    int64
+	CreatedAt int64
+}
+
+// PinnedMessage pairs a pinned message with its pin metadata.
+type PinnedMessage struct {
+	Message        *Message
+	PinnedByUserID int64
+	PinnedAt       int64
+}
+
+// NotificationSetting stores a user's guild or channel notification override.
+type NotificationSetting struct {
+	UserID            int64
+	ScopeType         int16
+	TargetID          int64
+	NotificationLevel int16
+	Muted             bool
+	MutedUntil        int64
+	SuppressEveryone  bool
+	SuppressRoles     bool
+	UpdatedAt         int64
 }
 
 // MessageMentions is the parsed mention set stored with a message. UserIDs
@@ -42,10 +77,12 @@ type Attachment struct {
 // DmChannel is a private 1:1 conversation; participants are stored in
 // ascending user ID order.
 type DmChannel struct {
-	ID        int64
-	UserLo    int64
-	UserHi    int64
-	CreatedAt int64
+	ID             int64
+	UserLo         int64
+	UserHi         int64
+	CreatedAt      int64
+	LastMessageID  int64
+	LastActivityAt int64
 }
 
 // Participates reports whether userID is one of the two members.

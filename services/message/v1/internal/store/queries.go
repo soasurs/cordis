@@ -318,39 +318,212 @@ const (
 )
 
 const createDmChannelStatement = `
-	INSERT INTO dm_channels (id, user_lo, user_hi, created_at)
-	VALUES ($1, $2, $3, $4)
+	INSERT INTO dm_channels (id, user_lo, user_hi, created_at, last_message_id, last_activity_at)
+	VALUES ($1, $2, $3, $4, $5, $6)
 	ON CONFLICT (user_lo, user_hi) DO NOTHING
 `
 
 const getDmChannelQuery = `
-	SELECT id, user_lo, user_hi, created_at
+	SELECT id, user_lo, user_hi, created_at, last_message_id, last_activity_at
 	FROM dm_channels
 	WHERE id = $1
 	LIMIT 1
 `
 
 const getDmChannelByPairQuery = `
-	SELECT id, user_lo, user_hi, created_at
+	SELECT id, user_lo, user_hi, created_at, last_message_id, last_activity_at
 	FROM dm_channels
 	WHERE user_lo = $1 AND user_hi = $2
 	LIMIT 1
 `
 
 const listDmChannelsQuery = `
-	SELECT id, user_lo, user_hi, created_at
+	SELECT id, user_lo, user_hi, created_at, last_message_id, last_activity_at
 	FROM dm_channels
 	WHERE (user_lo = $1 OR user_hi = $1)
-	  AND ($2::BIGINT = 0 OR id < $2::BIGINT)
-	ORDER BY id DESC
-	LIMIT $3
+	  AND (
+	      $2::BIGINT = 0
+	      OR last_activity_at < $3::BIGINT
+	      OR (last_activity_at = $3::BIGINT AND id < $2::BIGINT)
+	  )
+	ORDER BY last_activity_at DESC, id DESC
+	LIMIT $4
 `
 
 const listAllDmChannelsQuery = `
-	SELECT id, user_lo, user_hi, created_at
+	SELECT id, user_lo, user_hi, created_at, last_message_id, last_activity_at
 	FROM dm_channels
 	WHERE user_lo = $1 OR user_hi = $1
-	ORDER BY id DESC
+	ORDER BY last_activity_at DESC, id DESC
+`
+
+const touchDmChannelActivityStatement = `
+	UPDATE dm_channels
+	SET last_message_id = GREATEST(last_message_id, $2),
+	    last_activity_at = GREATEST(last_activity_at, $3)
+	WHERE id = $1
+`
+
+const refreshDmChannelActivityStatement = `
+	WITH latest AS (
+		SELECT id, created_at
+		FROM messages
+		WHERE channel_id = $1 AND deleted_at = 0
+		ORDER BY id DESC
+		LIMIT 1
+	)
+	UPDATE dm_channels d
+	SET last_message_id = COALESCE((SELECT id FROM latest), 0),
+	    last_activity_at = COALESCE((SELECT created_at FROM latest), d.created_at)
+	WHERE d.id = $1
+`
+
+const getMessageForUpdateQuery = `
+	SELECT
+		` + messageColumns + `
+	FROM messages
+	WHERE id = $1
+	  AND deleted_at = 0
+	FOR UPDATE
+`
+
+const addMessageReactionStatement = `
+	INSERT INTO message_reactions (message_id, channel_id, emoji, user_id, created_at)
+	VALUES ($1, $2, $3, $4, $5)
+	ON CONFLICT (message_id, emoji, user_id) DO NOTHING
+`
+
+const removeMessageReactionStatement = `
+	DELETE FROM message_reactions
+	WHERE message_id = $1 AND emoji = $2 AND user_id = $3
+`
+
+const countMessageReactionEmojisQuery = `
+	SELECT COUNT(DISTINCT emoji)::INT
+	FROM message_reactions
+	WHERE message_id = $1
+`
+
+const hasMessageReactionEmojiQuery = `
+	SELECT EXISTS (
+		SELECT 1 FROM message_reactions WHERE message_id = $1 AND emoji = $2
+	)
+`
+
+const countMessageReactionUsersQuery = `
+	SELECT COUNT(*)::INT
+	FROM message_reactions
+	WHERE message_id = $1 AND emoji = $2
+`
+
+const hasUserMessageReactionQuery = `
+	SELECT EXISTS (
+		SELECT 1 FROM message_reactions WHERE message_id = $1 AND emoji = $2 AND user_id = $3
+	)
+`
+
+const listMessagesReactionsQuery = `
+	SELECT
+		message_id,
+		emoji,
+		COUNT(*)::INT AS count,
+		BOOL_OR(user_id = $2) AS me,
+		MIN(created_at) AS first_created_at
+	FROM message_reactions
+	WHERE message_id = ANY($1)
+	GROUP BY message_id, emoji
+	ORDER BY message_id ASC, first_created_at ASC, emoji ASC
+`
+
+const listReactionUsersQuery = `
+	SELECT user_id, created_at
+	FROM message_reactions
+	WHERE message_id = $1
+	  AND emoji = $2
+	  AND (
+	      $3::BIGINT = 0
+	      OR created_at > $3::BIGINT
+	      OR (created_at = $3::BIGINT AND user_id > $4::BIGINT)
+	  )
+	ORDER BY created_at ASC, user_id ASC
+	LIMIT $5
+`
+
+const lockChannelPinsStatement = `
+	SELECT pg_advisory_xact_lock(hashtextextended($1, 0))
+`
+
+const getPinnedMessageQuery = `
+	SELECT pinned_at
+	FROM channel_pinned_messages
+	WHERE channel_id = $1 AND message_id = $2
+	LIMIT 1
+`
+
+const countPinnedMessagesQuery = `
+	SELECT COUNT(*)::INT
+	FROM channel_pinned_messages p
+	JOIN messages m ON m.id = p.message_id
+	WHERE p.channel_id = $1 AND m.deleted_at = 0
+`
+
+const pinMessageStatement = `
+	INSERT INTO channel_pinned_messages (channel_id, message_id, pinned_by_user_id, pinned_at)
+	VALUES ($1, $2, $3, $4)
+	ON CONFLICT (channel_id, message_id) DO NOTHING
+`
+
+const unpinMessageStatement = `
+	DELETE FROM channel_pinned_messages
+	WHERE channel_id = $1 AND message_id = $2
+`
+
+const listPinnedMessageIDsQuery = `
+	SELECT message_id
+	FROM channel_pinned_messages
+	WHERE message_id = ANY($1)
+`
+
+const listPinnedMessagesQuery = `
+	SELECT
+		m.id, m.channel_id, m.author_id, m.content, m.type, m.flags, m.referenced_message_id,
+		m.referenced_channel_id, m.attachments, m.edited_at, m.created_at, m.updated_at, m.revision,
+		m.deleted_at, m.mention_everyone,
+		p.pinned_by_user_id, p.pinned_at
+	FROM channel_pinned_messages p
+	JOIN messages m ON m.id = p.message_id
+	WHERE p.channel_id = $1 AND m.deleted_at = 0
+	ORDER BY p.pinned_at DESC, p.message_id DESC
+`
+
+const getNotificationSettingQuery = `
+	SELECT user_id, scope_type, target_id, notification_level, muted, muted_until, suppress_everyone, suppress_roles, updated_at
+	FROM user_notification_settings
+	WHERE user_id = $1 AND scope_type = $2 AND target_id = $3
+	LIMIT 1
+	FOR UPDATE
+`
+
+const listUserNotificationSettingsQuery = `
+	SELECT user_id, scope_type, target_id, notification_level, muted, muted_until, suppress_everyone, suppress_roles, updated_at
+	FROM user_notification_settings
+	WHERE user_id = $1
+	ORDER BY scope_type ASC, target_id ASC
+`
+
+const upsertNotificationSettingQuery = `
+	INSERT INTO user_notification_settings (
+		user_id, scope_type, target_id, notification_level, muted, muted_until, suppress_everyone, suppress_roles, updated_at
+	)
+	VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+	ON CONFLICT (user_id, scope_type, target_id) DO UPDATE SET
+		notification_level = EXCLUDED.notification_level,
+		muted = EXCLUDED.muted,
+		muted_until = EXCLUDED.muted_until,
+		suppress_everyone = EXCLUDED.suppress_everyone,
+		suppress_roles = EXCLUDED.suppress_roles,
+		updated_at = EXCLUDED.updated_at
+	RETURNING user_id, scope_type, target_id, notification_level, muted, muted_until, suppress_everyone, suppress_roles, updated_at
 `
 
 const ackMessageQuery = `

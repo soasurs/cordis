@@ -5,15 +5,19 @@ import (
 	"context"
 	"time"
 
+	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	mediav1 "github.com/soasurs/cordis/gen/media/v1"
 	messagev1 "github.com/soasurs/cordis/gen/message/v1"
 	userv1 "github.com/soasurs/cordis/gen/user/v1"
 	"github.com/soasurs/cordis/services/message/v1/internal/eventoutbox"
 	"github.com/soasurs/cordis/services/message/v1/internal/model"
 	"github.com/soasurs/cordis/services/message/v1/internal/store"
 )
+
+const mediaRefSyncTimeout = 5 * time.Second
 
 func (s *messageServer) CreateMessage(ctx context.Context, req *messagev1.CreateMessageRequest) (*messagev1.CreateMessageResponse, error) {
 	if req.GetChannelId() <= 0 {
@@ -107,6 +111,12 @@ func (s *messageServer) CreateMessage(ctx context.Context, req *messagev1.Create
 	}
 
 	messageID := s.svcCtx.Snowflake.Generate().Int64()
+	newAttachmentIDs := attachmentAssetIDs(attachments)
+	if len(newAttachmentIDs) > 0 {
+		if err := s.attachMessageAttachmentReferences(ctx, messageID, newAttachmentIDs); err != nil {
+			return nil, err
+		}
+	}
 	var created *model.Message
 	createdNewMessage := !req.HasIdempotencyKey()
 
@@ -164,6 +174,11 @@ func (s *messageServer) CreateMessage(ctx context.Context, req *messagev1.Create
 			return err
 		}
 		created.Mentions = mentions
+		if audience.guildID == 0 {
+			if err := txStore.TouchDmChannelActivity(ctx, req.GetChannelId(), created.ID, created.CreatedAt); err != nil {
+				return err
+			}
+		}
 
 		events, err := newMessageCreatedEvents(
 			created,
@@ -185,12 +200,23 @@ func (s *messageServer) CreateMessage(ctx context.Context, req *messagev1.Create
 		)
 	})
 	if err != nil {
+		if len(newAttachmentIDs) > 0 {
+			s.syncMessageAttachmentReferencesBestEffort(ctx, messageID, nil)
+		}
 		return nil, mapStoreError(err)
+	}
+	if !createdNewMessage && len(newAttachmentIDs) > 0 {
+		s.syncMessageAttachmentReferencesBestEffort(ctx, messageID, nil)
 	}
 	if createdNewMessage {
 		copyAttachmentURLs(created.Attachments, attachments)
-	} else if err := s.hydrateAttachmentURLs(ctx, created); err != nil {
-		return nil, err
+	} else {
+		if err := s.hydrateAttachmentURLs(ctx, created); err != nil {
+			return nil, err
+		}
+		if err := s.hydrateMessageExtras(ctx, req.GetAuthorId(), created); err != nil {
+			return nil, err
+		}
 	}
 
 	resp := new(messagev1.CreateMessageResponse)
@@ -247,6 +273,7 @@ func (s *messageServer) UpdateMessage(ctx context.Context, req *messagev1.Update
 		}
 		params.Flags = &flags
 	}
+	var newAttachmentIDs []int64
 	if req.HasAttachments() {
 		if len(req.GetAttachments().GetAttachments()) > s.svcCtx.Cfg.Limits.Attachments() {
 			return nil, resourceLimitExceeded("attachment limit exceeded")
@@ -262,6 +289,7 @@ func (s *messageServer) UpdateMessage(ctx context.Context, req *messagev1.Update
 		}
 		params.Attachments = &attachments
 		attachmentURLSource = attachments
+		newAttachmentIDs = attachmentAssetIDs(attachments)
 	}
 	var newMentions model.MessageMentions
 	if req.HasContent() {
@@ -278,6 +306,11 @@ func (s *messageServer) UpdateMessage(ctx context.Context, req *messagev1.Update
 			return nil, err
 		}
 		attachmentURLSource = current.Attachments
+	}
+	if req.HasAttachments() && len(newAttachmentIDs) > 0 {
+		if err := s.attachMessageAttachmentReferences(ctx, req.GetMessageId(), newAttachmentIDs); err != nil {
+			return nil, err
+		}
 	}
 
 	var updated *model.Message
@@ -331,10 +364,19 @@ func (s *messageServer) UpdateMessage(ctx context.Context, req *messagev1.Update
 		)
 	})
 	if err != nil {
+		if req.HasAttachments() && len(newAttachmentIDs) > 0 {
+			s.syncMessageAttachmentReferencesBestEffort(ctx, req.GetMessageId(), attachmentAssetIDs(current.Attachments))
+		}
 		return nil, mapStoreError(err)
+	}
+	if req.HasAttachments() && (len(current.Attachments) > 0 || len(newAttachmentIDs) > 0) {
+		s.syncMessageAttachmentReferencesBestEffort(ctx, req.GetMessageId(), newAttachmentIDs)
 	}
 	updated.Mentions = mentions
 	copyAttachmentURLs(updated.Attachments, attachmentURLSource)
+	if err := s.hydrateMessageExtras(ctx, req.GetActorUserId(), updated); err != nil {
+		return nil, err
+	}
 
 	resp := new(messagev1.UpdateMessageResponse)
 	resp.SetMessage(messageToProto(updated))
@@ -380,10 +422,43 @@ func (s *messageServer) DeleteMessage(ctx context.Context, req *messagev1.Delete
 		if err := txStore.ReplaceMessageMentions(ctx, req.GetMessageId(), model.MessageMentions{}); err != nil {
 			return err
 		}
+		unpinned, err := txStore.UnpinMessage(ctx, message.ChannelID, message.ID)
+		if err != nil {
+			return err
+		}
+		if audience.guildID == 0 {
+			if err := txStore.RefreshDmChannelActivity(ctx, message.ChannelID); err != nil {
+				return err
+			}
+		}
 		deleted = message
 		lastMessageID, err = txStore.GetLastMessageID(ctx, message.ChannelID)
 		if err != nil {
 			return err
+		}
+		if unpinned {
+			unpinEvents, err := newPinEvents(
+				EventTypeMessageUnpinned,
+				message.ChannelID,
+				message.ID,
+				req.GetActorUserId(),
+				0,
+				audience,
+				s.svcCtx.Snowflake.Generate().Int64(),
+			)
+			if err != nil {
+				return err
+			}
+			if err := s.enqueueMessageEvents(
+				ctx,
+				txStore,
+				unpinEvents,
+				s.svcCtx.Cfg.Kafka.EventTopic(),
+				s.svcCtx.Cfg.Outbox.MessageShards(),
+				eventoutbox.MessageNotifyChannel,
+			); err != nil {
+				return err
+			}
 		}
 		events, err := newMessageDeletedEvents(
 			deleted,
@@ -406,6 +481,9 @@ func (s *messageServer) DeleteMessage(ctx context.Context, req *messagev1.Delete
 	})
 	if err != nil {
 		return nil, mapStoreError(err)
+	}
+	if deleted != nil && len(deleted.Attachments) > 0 {
+		s.syncMessageAttachmentReferencesBestEffort(ctx, deleted.ID, nil)
 	}
 
 	resp := new(messagev1.DeleteMessageResponse)
@@ -436,6 +514,9 @@ func (s *messageServer) GetMessage(ctx context.Context, req *messagev1.GetMessag
 	}
 	message.Mentions.UserIDs = mentions.UserIDs
 	message.Mentions.RoleIDs = mentions.RoleIDs
+	if err := s.hydrateMessageExtras(ctx, req.GetUserId(), message); err != nil {
+		return nil, err
+	}
 	author, err := s.getAuthor(ctx, message.AuthorID)
 	if err != nil {
 		return nil, err
@@ -505,6 +586,9 @@ func (s *messageServer) ListMessages(ctx context.Context, req *messagev1.ListMes
 			message.Mentions.RoleIDs = mentions.RoleIDs
 		}
 	}
+	if err := s.hydrateMessageExtras(ctx, req.GetUserId(), messages...); err != nil {
+		return nil, err
+	}
 	resp := new(messagev1.ListMessagesResponse)
 	resp.SetMessages(messagesToProto(messages))
 	setListCursors(resp, messages)
@@ -549,4 +633,66 @@ func setListCursors(resp *messagev1.ListMessagesResponse, messages []*model.Mess
 	}
 	resp.SetBeforeCursor(minID)
 	resp.SetAfterCursor(maxID)
+}
+
+func attachmentAssetIDs(attachments []model.Attachment) []int64 {
+	if len(attachments) == 0 {
+		return nil
+	}
+	ids := make([]int64, 0, len(attachments))
+	for _, attachment := range attachments {
+		if attachment.AssetID > 0 {
+			ids = append(ids, attachment.AssetID)
+		}
+	}
+	return ids
+}
+
+func (s *messageServer) attachMessageAttachmentReferences(ctx context.Context, messageID int64, assetIDs []int64) error {
+	req := new(mediav1.AttachAssetReferencesRequest)
+	req.SetOwnerType(mediav1.AssetOwnerType_ASSET_OWNER_TYPE_MESSAGE_ATTACHMENT)
+	req.SetOwnerId(messageID)
+	req.SetAssetIds(assetIDs)
+	_, err := s.svcCtx.MediaClient.AttachAssetReferences(ctx, req)
+	return err
+}
+
+func (s *messageServer) syncMessageAttachmentReferencesBestEffort(ctx context.Context, messageID int64, assetIDs []int64) {
+	syncCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), mediaRefSyncTimeout)
+	defer cancel()
+	req := new(mediav1.SyncAssetReferencesRequest)
+	req.SetOwnerType(mediav1.AssetOwnerType_ASSET_OWNER_TYPE_MESSAGE_ATTACHMENT)
+	req.SetOwnerId(messageID)
+	if len(assetIDs) > 0 {
+		req.SetAssetIds(assetIDs)
+	}
+	if _, err := s.svcCtx.MediaClient.SyncAssetReferences(syncCtx, req); err != nil {
+		logx.WithContext(ctx).Errorw("sync message attachment references",
+			logx.Field("message_id", messageID),
+			logx.Field("err", err),
+		)
+	}
+}
+
+func (s *messageServer) hydrateMessageExtras(ctx context.Context, viewerUserID int64, messages ...*model.Message) error {
+	if len(messages) == 0 {
+		return nil
+	}
+	ids := make([]int64, 0, len(messages))
+	for _, msg := range messages {
+		ids = append(ids, msg.ID)
+	}
+	reactionsByMessage, err := s.svcCtx.Store.ListMessagesReactions(ctx, ids, viewerUserID)
+	if err != nil {
+		return mapStoreError(err)
+	}
+	pinnedIDs, err := s.svcCtx.Store.ListPinnedMessageIDs(ctx, ids)
+	if err != nil {
+		return mapStoreError(err)
+	}
+	for _, msg := range messages {
+		msg.Reactions = reactionsByMessage[msg.ID]
+		msg.Pinned = pinnedIDs[msg.ID]
+	}
+	return nil
 }

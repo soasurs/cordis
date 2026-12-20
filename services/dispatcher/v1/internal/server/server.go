@@ -253,7 +253,9 @@ func (s *Server) dispatchRecord(ctx context.Context, record *kgo.Record) (perman
 
 	switch event.Type {
 	case realtime.EventMessageCreated, realtime.EventMessageUpdated, realtime.EventMessageDeleted,
-		realtime.EventMessageReadUpdated:
+		realtime.EventMessageReadUpdated,
+		realtime.EventMessageReactionAdded, realtime.EventMessageReactionRemoved,
+		realtime.EventMessagePinned, realtime.EventMessageUnpinned:
 		channelID := int64(routing.ChannelID)
 		if channelID <= 0 {
 			return true, errors.New("message event channel id is invalid")
@@ -270,6 +272,35 @@ func (s *Server) dispatchRecord(ctx context.Context, record *kgo.Record) (perman
 		default:
 			return true, errors.New("message event aggregate route is invalid")
 		}
+	case realtime.EventTypingStarted:
+		channelID := int64(routing.ChannelID)
+		if channelID <= 0 {
+			return true, errors.New("typing event channel id is invalid")
+		}
+		guildID := int64(routing.GuildID)
+		userID := int64(routing.UserID)
+		var err error
+		switch {
+		case guildID > 0 && userID == 0:
+			err = s.dispatchGuildMessage(ctx, guildID, channelID, event, idempotencyKey)
+		case userID > 0 && guildID == 0:
+			err = s.dispatchUser(ctx, userID, event, idempotencyKey)
+		default:
+			return true, errors.New("typing event aggregate route is invalid")
+		}
+		if err != nil {
+			logx.WithContext(ctx).Infow("drop transient typing event after dispatch error",
+				logx.Field("channel_id", channelID),
+				logx.Field("error", err),
+			)
+		}
+		return false, nil
+	case realtime.EventNotificationSettingUpdated:
+		userID := int64(routing.UserID)
+		if userID <= 0 {
+			return true, errors.New("notification setting event user id is invalid")
+		}
+		return false, s.dispatchUser(ctx, userID, event, idempotencyKey)
 	default:
 		if event.Type == realtime.EventPresencePreferenceUpdated {
 			userID := int64(routing.UserID)
@@ -579,6 +610,12 @@ func isCanonicalEventType(eventType string) bool {
 		realtime.EventMessageUpdated,
 		realtime.EventMessageDeleted,
 		realtime.EventMessageReadUpdated,
+		realtime.EventMessageReactionAdded,
+		realtime.EventMessageReactionRemoved,
+		realtime.EventMessagePinned,
+		realtime.EventMessageUnpinned,
+		realtime.EventTypingStarted,
+		realtime.EventNotificationSettingUpdated,
 		realtime.EventRelationshipUpdated,
 		realtime.EventRelationshipRemoved,
 		realtime.EventUserProfileUpdated,
@@ -662,6 +699,9 @@ func protoEvent(event eventEnvelope, idempotencyKey int64) *sessionv1.EventEnvel
 	result.SetIdempotencyKey(idempotencyKey)
 	result.SetStreamSequence(event.StreamSequence)
 	result.SetDeliveryIndex(event.DeliveryIndex)
+	if event.Type == realtime.EventTypingStarted {
+		result.SetEphemeral(true)
+	}
 	return result
 }
 

@@ -17,6 +17,9 @@ func (s *fakeStore) CreateDmChannel(_ context.Context, channel *model.DmChannel)
 		}
 	}
 	value := *channel
+	if value.LastActivityAt <= 0 {
+		value.LastActivityAt = value.CreatedAt
+	}
 	s.dmChannels[channel.ID] = &value
 	return nil
 }
@@ -46,13 +49,21 @@ func (s *fakeStore) ListDmChannels(_ context.Context, params store.ListDmChannel
 		if channel.UserLo != params.UserID && channel.UserHi != params.UserID {
 			continue
 		}
-		if params.BeforeID != 0 && channel.ID >= params.BeforeID {
-			continue
+		if params.BeforeID != 0 {
+			if channel.LastActivityAt > params.BeforeActivityAt ||
+				(channel.LastActivityAt == params.BeforeActivityAt && channel.ID >= params.BeforeID) {
+				continue
+			}
 		}
 		value := *channel
 		channels = append(channels, &value)
 	}
-	sort.Slice(channels, func(i, j int) bool { return channels[i].ID > channels[j].ID })
+	sort.Slice(channels, func(i, j int) bool {
+		if channels[i].LastActivityAt != channels[j].LastActivityAt {
+			return channels[i].LastActivityAt > channels[j].LastActivityAt
+		}
+		return channels[i].ID > channels[j].ID
+	})
 	if len(channels) > params.Limit {
 		channels = channels[:params.Limit]
 	}
@@ -68,8 +79,44 @@ func (s *fakeStore) ListAllDmChannels(_ context.Context, userID int64) ([]*model
 		value := *channel
 		channels = append(channels, &value)
 	}
-	sort.Slice(channels, func(i, j int) bool { return channels[i].ID > channels[j].ID })
+	sort.Slice(channels, func(i, j int) bool {
+		if channels[i].LastActivityAt != channels[j].LastActivityAt {
+			return channels[i].LastActivityAt > channels[j].LastActivityAt
+		}
+		return channels[i].ID > channels[j].ID
+	})
 	return channels, nil
+}
+
+func (s *fakeStore) TouchDmChannelActivity(_ context.Context, channelID, messageID, activityAt int64) error {
+	ch, ok := s.dmChannels[channelID]
+	if !ok {
+		return nil
+	}
+	ch.LastMessageID = max(ch.LastMessageID, messageID)
+	ch.LastActivityAt = max(ch.LastActivityAt, activityAt)
+	return nil
+}
+
+func (s *fakeStore) RefreshDmChannelActivity(_ context.Context, channelID int64) error {
+	ch, ok := s.dmChannels[channelID]
+	if !ok {
+		return nil
+	}
+	var latestID, latestAt int64
+	for _, m := range s.messages {
+		if m.ChannelID == channelID && m.DeletedAt == 0 && m.ID > latestID {
+			latestID = m.ID
+			latestAt = m.CreatedAt
+		}
+	}
+	ch.LastMessageID = latestID
+	if latestID > 0 {
+		ch.LastActivityAt = latestAt
+	} else {
+		ch.LastActivityAt = ch.CreatedAt
+	}
+	return nil
 }
 
 func (s *fakeStore) AckMessage(_ context.Context, userID, channelID, messageID int64) (bool, error) {

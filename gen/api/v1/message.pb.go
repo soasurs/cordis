@@ -120,6 +120,110 @@ func (x MessageFlag) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// NotificationScopeType selects whether a notification override targets a Guild or channel.
+type NotificationScopeType int32
+
+const (
+	// Zero value; invalid for requests.
+	NotificationScopeType_NOTIFICATION_SCOPE_TYPE_UNSPECIFIED NotificationScopeType = 0
+	// Override applies to an entire Guild.
+	NotificationScopeType_NOTIFICATION_SCOPE_TYPE_GUILD NotificationScopeType = 1
+	// Override applies to one Guild text channel or DM channel.
+	NotificationScopeType_NOTIFICATION_SCOPE_TYPE_CHANNEL NotificationScopeType = 2
+)
+
+// Enum value maps for NotificationScopeType.
+var (
+	NotificationScopeType_name = map[int32]string{
+		0: "NOTIFICATION_SCOPE_TYPE_UNSPECIFIED",
+		1: "NOTIFICATION_SCOPE_TYPE_GUILD",
+		2: "NOTIFICATION_SCOPE_TYPE_CHANNEL",
+	}
+	NotificationScopeType_value = map[string]int32{
+		"NOTIFICATION_SCOPE_TYPE_UNSPECIFIED": 0,
+		"NOTIFICATION_SCOPE_TYPE_GUILD":       1,
+		"NOTIFICATION_SCOPE_TYPE_CHANNEL":     2,
+	}
+)
+
+func (x NotificationScopeType) Enum() *NotificationScopeType {
+	p := new(NotificationScopeType)
+	*p = x
+	return p
+}
+
+func (x NotificationScopeType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (NotificationScopeType) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_v1_message_proto_enumTypes[2].Descriptor()
+}
+
+func (NotificationScopeType) Type() protoreflect.EnumType {
+	return &file_api_v1_message_proto_enumTypes[2]
+}
+
+func (x NotificationScopeType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// NotificationLevel controls when a user receives notifications for a target.
+type NotificationLevel int32
+
+const (
+	// Zero value; invalid when explicitly provided.
+	NotificationLevel_NOTIFICATION_LEVEL_UNSPECIFIED NotificationLevel = 0
+	// Inherit from the parent Guild or global default.
+	NotificationLevel_NOTIFICATION_LEVEL_INHERIT NotificationLevel = 1
+	// Notify on all messages.
+	NotificationLevel_NOTIFICATION_LEVEL_ALL_MESSAGES NotificationLevel = 2
+	// Notify only on direct or expanded mentions.
+	NotificationLevel_NOTIFICATION_LEVEL_ONLY_MENTIONS NotificationLevel = 3
+	// Suppress all notifications.
+	NotificationLevel_NOTIFICATION_LEVEL_NOTHING NotificationLevel = 4
+)
+
+// Enum value maps for NotificationLevel.
+var (
+	NotificationLevel_name = map[int32]string{
+		0: "NOTIFICATION_LEVEL_UNSPECIFIED",
+		1: "NOTIFICATION_LEVEL_INHERIT",
+		2: "NOTIFICATION_LEVEL_ALL_MESSAGES",
+		3: "NOTIFICATION_LEVEL_ONLY_MENTIONS",
+		4: "NOTIFICATION_LEVEL_NOTHING",
+	}
+	NotificationLevel_value = map[string]int32{
+		"NOTIFICATION_LEVEL_UNSPECIFIED":   0,
+		"NOTIFICATION_LEVEL_INHERIT":       1,
+		"NOTIFICATION_LEVEL_ALL_MESSAGES":  2,
+		"NOTIFICATION_LEVEL_ONLY_MENTIONS": 3,
+		"NOTIFICATION_LEVEL_NOTHING":       4,
+	}
+)
+
+func (x NotificationLevel) Enum() *NotificationLevel {
+	p := new(NotificationLevel)
+	*p = x
+	return p
+}
+
+func (x NotificationLevel) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (NotificationLevel) Descriptor() protoreflect.EnumDescriptor {
+	return file_api_v1_message_proto_enumTypes[3].Descriptor()
+}
+
+func (NotificationLevel) Type() protoreflect.EnumType {
+	return &file_api_v1_message_proto_enumTypes[3]
+}
+
+func (x NotificationLevel) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // ReadStateScopeType selects which channels a read-state request covers.
 type ReadStateScopeType int32
 
@@ -157,11 +261,11 @@ func (x ReadStateScopeType) String() string {
 }
 
 func (ReadStateScopeType) Descriptor() protoreflect.EnumDescriptor {
-	return file_api_v1_message_proto_enumTypes[2].Descriptor()
+	return file_api_v1_message_proto_enumTypes[4].Descriptor()
 }
 
 func (ReadStateScopeType) Type() protoreflect.EnumType {
-	return &file_api_v1_message_proto_enumTypes[2]
+	return &file_api_v1_message_proto_enumTypes[4]
 }
 
 func (x ReadStateScopeType) Number() protoreflect.EnumNumber {
@@ -337,15 +441,17 @@ func (b0 ChannelReadState_builder) Build() *ChannelReadState {
 // DmChannel is a private 1:1 conversation from the caller's perspective.
 // All timestamps are Unix time in milliseconds.
 type DmChannel struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id          int64                  `protobuf:"varint,1,opt,name=id"`
-	xxx_hidden_RecipientId int64                  `protobuf:"varint,2,opt,name=recipient_id,json=recipientId"`
-	xxx_hidden_CreatedAt   int64                  `protobuf:"varint,3,opt,name=created_at,json=createdAt"`
-	xxx_hidden_Recipient   *UserProfile           `protobuf:"bytes,4,opt,name=recipient"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id             int64                  `protobuf:"varint,1,opt,name=id"`
+	xxx_hidden_RecipientId    int64                  `protobuf:"varint,2,opt,name=recipient_id,json=recipientId"`
+	xxx_hidden_CreatedAt      int64                  `protobuf:"varint,3,opt,name=created_at,json=createdAt"`
+	xxx_hidden_Recipient      *UserProfile           `protobuf:"bytes,4,opt,name=recipient"`
+	xxx_hidden_LastMessageId  int64                  `protobuf:"varint,5,opt,name=last_message_id,json=lastMessageId"`
+	xxx_hidden_LastActivityAt int64                  `protobuf:"varint,6,opt,name=last_activity_at,json=lastActivityAt"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *DmChannel) Reset() {
@@ -401,23 +507,47 @@ func (x *DmChannel) GetRecipient() *UserProfile {
 	return nil
 }
 
+func (x *DmChannel) GetLastMessageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_LastMessageId
+	}
+	return 0
+}
+
+func (x *DmChannel) GetLastActivityAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_LastActivityAt
+	}
+	return 0
+}
+
 func (x *DmChannel) SetId(v int64) {
 	x.xxx_hidden_Id = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
 }
 
 func (x *DmChannel) SetRecipientId(v int64) {
 	x.xxx_hidden_RecipientId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
 }
 
 func (x *DmChannel) SetCreatedAt(v int64) {
 	x.xxx_hidden_CreatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
 }
 
 func (x *DmChannel) SetRecipient(v *UserProfile) {
 	x.xxx_hidden_Recipient = v
+}
+
+func (x *DmChannel) SetLastMessageId(v int64) {
+	x.xxx_hidden_LastMessageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *DmChannel) SetLastActivityAt(v int64) {
+	x.xxx_hidden_LastActivityAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
 }
 
 func (x *DmChannel) HasId() bool {
@@ -448,6 +578,20 @@ func (x *DmChannel) HasRecipient() bool {
 	return x.xxx_hidden_Recipient != nil
 }
 
+func (x *DmChannel) HasLastMessageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *DmChannel) HasLastActivityAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
 func (x *DmChannel) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = 0
@@ -467,6 +611,16 @@ func (x *DmChannel) ClearRecipient() {
 	x.xxx_hidden_Recipient = nil
 }
 
+func (x *DmChannel) ClearLastMessageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_LastMessageId = 0
+}
+
+func (x *DmChannel) ClearLastActivityAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_LastActivityAt = 0
+}
+
 type DmChannel_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -476,6 +630,10 @@ type DmChannel_builder struct {
 	CreatedAt   *int64
 	// Current public profile of the other participant.
 	Recipient *UserProfile
+	// Most recent non-deleted message ID in the DM channel, or 0 if empty.
+	LastMessageId *int64
+	// Timestamp of the latest message activity (or channel creation if empty).
+	LastActivityAt *int64
 }
 
 func (b0 DmChannel_builder) Build() *DmChannel {
@@ -483,18 +641,26 @@ func (b0 DmChannel_builder) Build() *DmChannel {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
 		x.xxx_hidden_Id = *b.Id
 	}
 	if b.RecipientId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
 		x.xxx_hidden_RecipientId = *b.RecipientId
 	}
 	if b.CreatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
 		x.xxx_hidden_CreatedAt = *b.CreatedAt
 	}
 	x.xxx_hidden_Recipient = b.Recipient
+	if b.LastMessageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_LastMessageId = *b.LastMessageId
+	}
+	if b.LastActivityAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_LastActivityAt = *b.LastActivityAt
+	}
 	return m0
 }
 
@@ -518,6 +684,8 @@ type Message struct {
 	xxx_hidden_MentionUserIds      []int64                `protobuf:"varint,14,rep,packed,name=mention_user_ids,json=mentionUserIds"`
 	xxx_hidden_MentionRoleIds      []int64                `protobuf:"varint,15,rep,packed,name=mention_role_ids,json=mentionRoleIds"`
 	xxx_hidden_MentionEveryone     bool                   `protobuf:"varint,16,opt,name=mention_everyone,json=mentionEveryone"`
+	xxx_hidden_Reactions           *[]*MessageReaction    `protobuf:"bytes,17,rep,name=reactions"`
+	xxx_hidden_Pinned              bool                   `protobuf:"varint,18,opt,name=pinned"`
 	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
 	XXX_presence                   [1]uint32
 	unknownFields                  protoimpl.UnknownFields
@@ -668,14 +836,30 @@ func (x *Message) GetMentionEveryone() bool {
 	return false
 }
 
+func (x *Message) GetReactions() []*MessageReaction {
+	if x != nil {
+		if x.xxx_hidden_Reactions != nil {
+			return *x.xxx_hidden_Reactions
+		}
+	}
+	return nil
+}
+
+func (x *Message) GetPinned() bool {
+	if x != nil {
+		return x.xxx_hidden_Pinned
+	}
+	return false
+}
+
 func (x *Message) SetId(v int64) {
 	x.xxx_hidden_Id = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 18)
 }
 
 func (x *Message) SetChannelId(v int64) {
 	x.xxx_hidden_ChannelId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 18)
 }
 
 func (x *Message) SetAuthor(v *UserProfile) {
@@ -684,27 +868,27 @@ func (x *Message) SetAuthor(v *UserProfile) {
 
 func (x *Message) SetContent(v string) {
 	x.xxx_hidden_Content = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 18)
 }
 
 func (x *Message) SetType(v MessageType) {
 	x.xxx_hidden_Type = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 18)
 }
 
 func (x *Message) SetFlags(v int32) {
 	x.xxx_hidden_Flags = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 18)
 }
 
 func (x *Message) SetReferencedMessageId(v int64) {
 	x.xxx_hidden_ReferencedMessageId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 18)
 }
 
 func (x *Message) SetReferencedChannelId(v int64) {
 	x.xxx_hidden_ReferencedChannelId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 18)
 }
 
 func (x *Message) SetAttachments(v []*Attachment) {
@@ -713,22 +897,22 @@ func (x *Message) SetAttachments(v []*Attachment) {
 
 func (x *Message) SetEditedAt(v int64) {
 	x.xxx_hidden_EditedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 18)
 }
 
 func (x *Message) SetCreatedAt(v int64) {
 	x.xxx_hidden_CreatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 18)
 }
 
 func (x *Message) SetUpdatedAt(v int64) {
 	x.xxx_hidden_UpdatedAt = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 18)
 }
 
 func (x *Message) SetRevision(v int64) {
 	x.xxx_hidden_Revision = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 18)
 }
 
 func (x *Message) SetMentionUserIds(v []int64) {
@@ -741,7 +925,16 @@ func (x *Message) SetMentionRoleIds(v []int64) {
 
 func (x *Message) SetMentionEveryone(v bool) {
 	x.xxx_hidden_MentionEveryone = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 18)
+}
+
+func (x *Message) SetReactions(v []*MessageReaction) {
+	x.xxx_hidden_Reactions = &v
+}
+
+func (x *Message) SetPinned(v bool) {
+	x.xxx_hidden_Pinned = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 18)
 }
 
 func (x *Message) HasId() bool {
@@ -835,6 +1028,13 @@ func (x *Message) HasMentionEveryone() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
 }
 
+func (x *Message) HasPinned() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 17)
+}
+
 func (x *Message) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = 0
@@ -899,6 +1099,11 @@ func (x *Message) ClearMentionEveryone() {
 	x.xxx_hidden_MentionEveryone = false
 }
 
+func (x *Message) ClearPinned() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 17)
+	x.xxx_hidden_Pinned = false
+}
+
 type Message_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -926,6 +1131,10 @@ type Message_builder struct {
 	MentionRoleIds []int64
 	// Whether the content mentions @everyone.
 	MentionEveryone *bool
+	// Aggregated emoji reactions on this message.
+	Reactions []*MessageReaction
+	// Whether this message is currently pinned in its channel.
+	Pinned *bool
 }
 
 func (b0 Message_builder) Build() *Message {
@@ -933,56 +1142,624 @@ func (b0 Message_builder) Build() *Message {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 18)
 		x.xxx_hidden_Id = *b.Id
 	}
 	if b.ChannelId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 18)
 		x.xxx_hidden_ChannelId = *b.ChannelId
 	}
 	x.xxx_hidden_Author = b.Author
 	if b.Content != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 18)
 		x.xxx_hidden_Content = b.Content
 	}
 	if b.Type != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 18)
 		x.xxx_hidden_Type = *b.Type
 	}
 	if b.Flags != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 18)
 		x.xxx_hidden_Flags = *b.Flags
 	}
 	if b.ReferencedMessageId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 18)
 		x.xxx_hidden_ReferencedMessageId = *b.ReferencedMessageId
 	}
 	if b.ReferencedChannelId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 18)
 		x.xxx_hidden_ReferencedChannelId = *b.ReferencedChannelId
 	}
 	x.xxx_hidden_Attachments = &b.Attachments
 	if b.EditedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 18)
 		x.xxx_hidden_EditedAt = *b.EditedAt
 	}
 	if b.CreatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 18)
 		x.xxx_hidden_CreatedAt = *b.CreatedAt
 	}
 	if b.UpdatedAt != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 18)
 		x.xxx_hidden_UpdatedAt = *b.UpdatedAt
 	}
 	if b.Revision != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 18)
 		x.xxx_hidden_Revision = *b.Revision
 	}
 	x.xxx_hidden_MentionUserIds = b.MentionUserIds
 	x.xxx_hidden_MentionRoleIds = b.MentionRoleIds
 	if b.MentionEveryone != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 18)
 		x.xxx_hidden_MentionEveryone = *b.MentionEveryone
+	}
+	x.xxx_hidden_Reactions = &b.Reactions
+	if b.Pinned != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 18)
+		x.xxx_hidden_Pinned = *b.Pinned
+	}
+	return m0
+}
+
+// MessageReaction summarizes reactions for one emoji on a message.
+type MessageReaction struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Emoji       *string                `protobuf:"bytes,1,opt,name=emoji"`
+	xxx_hidden_Count       int32                  `protobuf:"varint,2,opt,name=count"`
+	xxx_hidden_Me          bool                   `protobuf:"varint,3,opt,name=me"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *MessageReaction) Reset() {
+	*x = MessageReaction{}
+	mi := &file_api_v1_message_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MessageReaction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MessageReaction) ProtoMessage() {}
+
+func (x *MessageReaction) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *MessageReaction) GetEmoji() string {
+	if x != nil {
+		if x.xxx_hidden_Emoji != nil {
+			return *x.xxx_hidden_Emoji
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MessageReaction) GetCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_Count
+	}
+	return 0
+}
+
+func (x *MessageReaction) GetMe() bool {
+	if x != nil {
+		return x.xxx_hidden_Me
+	}
+	return false
+}
+
+func (x *MessageReaction) SetEmoji(v string) {
+	x.xxx_hidden_Emoji = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *MessageReaction) SetCount(v int32) {
+	x.xxx_hidden_Count = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *MessageReaction) SetMe(v bool) {
+	x.xxx_hidden_Me = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *MessageReaction) HasEmoji() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *MessageReaction) HasCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *MessageReaction) HasMe() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *MessageReaction) ClearEmoji() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Emoji = nil
+}
+
+func (x *MessageReaction) ClearCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Count = 0
+}
+
+func (x *MessageReaction) ClearMe() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Me = false
+}
+
+type MessageReaction_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Normalized Unicode emoji string.
+	Emoji *string
+	// Total number of users who reacted with this emoji.
+	Count *int32
+	// True when the caller has reacted with this emoji.
+	Me *bool
+}
+
+func (b0 MessageReaction_builder) Build() *MessageReaction {
+	m0 := &MessageReaction{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Emoji != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_Emoji = b.Emoji
+	}
+	if b.Count != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_Count = *b.Count
+	}
+	if b.Me != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Me = *b.Me
+	}
+	return m0
+}
+
+// PinnedMessage associates a pinned message with pin metadata.
+type PinnedMessage struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Message        *Message               `protobuf:"bytes,1,opt,name=message"`
+	xxx_hidden_PinnedByUserId int64                  `protobuf:"varint,2,opt,name=pinned_by_user_id,json=pinnedByUserId"`
+	xxx_hidden_PinnedAt       int64                  `protobuf:"varint,3,opt,name=pinned_at,json=pinnedAt"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *PinnedMessage) Reset() {
+	*x = PinnedMessage{}
+	mi := &file_api_v1_message_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PinnedMessage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PinnedMessage) ProtoMessage() {}
+
+func (x *PinnedMessage) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PinnedMessage) GetMessage() *Message {
+	if x != nil {
+		return x.xxx_hidden_Message
+	}
+	return nil
+}
+
+func (x *PinnedMessage) GetPinnedByUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_PinnedByUserId
+	}
+	return 0
+}
+
+func (x *PinnedMessage) GetPinnedAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_PinnedAt
+	}
+	return 0
+}
+
+func (x *PinnedMessage) SetMessage(v *Message) {
+	x.xxx_hidden_Message = v
+}
+
+func (x *PinnedMessage) SetPinnedByUserId(v int64) {
+	x.xxx_hidden_PinnedByUserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *PinnedMessage) SetPinnedAt(v int64) {
+	x.xxx_hidden_PinnedAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *PinnedMessage) HasMessage() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Message != nil
+}
+
+func (x *PinnedMessage) HasPinnedByUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PinnedMessage) HasPinnedAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *PinnedMessage) ClearMessage() {
+	x.xxx_hidden_Message = nil
+}
+
+func (x *PinnedMessage) ClearPinnedByUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_PinnedByUserId = 0
+}
+
+func (x *PinnedMessage) ClearPinnedAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_PinnedAt = 0
+}
+
+type PinnedMessage_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Message        *Message
+	PinnedByUserId *int64
+	PinnedAt       *int64
+}
+
+func (b0 PinnedMessage_builder) Build() *PinnedMessage {
+	m0 := &PinnedMessage{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Message = b.Message
+	if b.PinnedByUserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_PinnedByUserId = *b.PinnedByUserId
+	}
+	if b.PinnedAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_PinnedAt = *b.PinnedAt
+	}
+	return m0
+}
+
+// NotificationSetting stores one user's notification override for a Guild or channel.
+type NotificationSetting struct {
+	state                        protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ScopeType         NotificationScopeType  `protobuf:"varint,1,opt,name=scope_type,json=scopeType,enum=api.v1.NotificationScopeType"`
+	xxx_hidden_TargetId          int64                  `protobuf:"varint,2,opt,name=target_id,json=targetId"`
+	xxx_hidden_NotificationLevel NotificationLevel      `protobuf:"varint,3,opt,name=notification_level,json=notificationLevel,enum=api.v1.NotificationLevel"`
+	xxx_hidden_Muted             bool                   `protobuf:"varint,4,opt,name=muted"`
+	xxx_hidden_MutedUntil        int64                  `protobuf:"varint,5,opt,name=muted_until,json=mutedUntil"`
+	xxx_hidden_SuppressEveryone  bool                   `protobuf:"varint,6,opt,name=suppress_everyone,json=suppressEveryone"`
+	xxx_hidden_SuppressRoles     bool                   `protobuf:"varint,7,opt,name=suppress_roles,json=suppressRoles"`
+	xxx_hidden_UpdatedAt         int64                  `protobuf:"varint,8,opt,name=updated_at,json=updatedAt"`
+	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
+	XXX_presence                 [1]uint32
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
+}
+
+func (x *NotificationSetting) Reset() {
+	*x = NotificationSetting{}
+	mi := &file_api_v1_message_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotificationSetting) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotificationSetting) ProtoMessage() {}
+
+func (x *NotificationSetting) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *NotificationSetting) GetScopeType() NotificationScopeType {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_ScopeType
+		}
+	}
+	return NotificationScopeType_NOTIFICATION_SCOPE_TYPE_UNSPECIFIED
+}
+
+func (x *NotificationSetting) GetTargetId() int64 {
+	if x != nil {
+		return x.xxx_hidden_TargetId
+	}
+	return 0
+}
+
+func (x *NotificationSetting) GetNotificationLevel() NotificationLevel {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 2) {
+			return x.xxx_hidden_NotificationLevel
+		}
+	}
+	return NotificationLevel_NOTIFICATION_LEVEL_UNSPECIFIED
+}
+
+func (x *NotificationSetting) GetMuted() bool {
+	if x != nil {
+		return x.xxx_hidden_Muted
+	}
+	return false
+}
+
+func (x *NotificationSetting) GetMutedUntil() int64 {
+	if x != nil {
+		return x.xxx_hidden_MutedUntil
+	}
+	return 0
+}
+
+func (x *NotificationSetting) GetSuppressEveryone() bool {
+	if x != nil {
+		return x.xxx_hidden_SuppressEveryone
+	}
+	return false
+}
+
+func (x *NotificationSetting) GetSuppressRoles() bool {
+	if x != nil {
+		return x.xxx_hidden_SuppressRoles
+	}
+	return false
+}
+
+func (x *NotificationSetting) GetUpdatedAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_UpdatedAt
+	}
+	return 0
+}
+
+func (x *NotificationSetting) SetScopeType(v NotificationScopeType) {
+	x.xxx_hidden_ScopeType = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
+}
+
+func (x *NotificationSetting) SetTargetId(v int64) {
+	x.xxx_hidden_TargetId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
+}
+
+func (x *NotificationSetting) SetNotificationLevel(v NotificationLevel) {
+	x.xxx_hidden_NotificationLevel = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+}
+
+func (x *NotificationSetting) SetMuted(v bool) {
+	x.xxx_hidden_Muted = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+}
+
+func (x *NotificationSetting) SetMutedUntil(v int64) {
+	x.xxx_hidden_MutedUntil = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+}
+
+func (x *NotificationSetting) SetSuppressEveryone(v bool) {
+	x.xxx_hidden_SuppressEveryone = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *NotificationSetting) SetSuppressRoles(v bool) {
+	x.xxx_hidden_SuppressRoles = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *NotificationSetting) SetUpdatedAt(v int64) {
+	x.xxx_hidden_UpdatedAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
+}
+
+func (x *NotificationSetting) HasScopeType() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *NotificationSetting) HasTargetId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *NotificationSetting) HasNotificationLevel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *NotificationSetting) HasMuted() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *NotificationSetting) HasMutedUntil() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *NotificationSetting) HasSuppressEveryone() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *NotificationSetting) HasSuppressRoles() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *NotificationSetting) HasUpdatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *NotificationSetting) ClearScopeType() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ScopeType = NotificationScopeType_NOTIFICATION_SCOPE_TYPE_UNSPECIFIED
+}
+
+func (x *NotificationSetting) ClearTargetId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_TargetId = 0
+}
+
+func (x *NotificationSetting) ClearNotificationLevel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_NotificationLevel = NotificationLevel_NOTIFICATION_LEVEL_UNSPECIFIED
+}
+
+func (x *NotificationSetting) ClearMuted() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Muted = false
+}
+
+func (x *NotificationSetting) ClearMutedUntil() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_MutedUntil = 0
+}
+
+func (x *NotificationSetting) ClearSuppressEveryone() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_SuppressEveryone = false
+}
+
+func (x *NotificationSetting) ClearSuppressRoles() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_SuppressRoles = false
+}
+
+func (x *NotificationSetting) ClearUpdatedAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_UpdatedAt = 0
+}
+
+type NotificationSetting_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ScopeType         *NotificationScopeType
+	TargetId          *int64
+	NotificationLevel *NotificationLevel
+	Muted             *bool
+	MutedUntil        *int64
+	SuppressEveryone  *bool
+	SuppressRoles     *bool
+	UpdatedAt         *int64
+}
+
+func (b0 NotificationSetting_builder) Build() *NotificationSetting {
+	m0 := &NotificationSetting{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ScopeType != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
+		x.xxx_hidden_ScopeType = *b.ScopeType
+	}
+	if b.TargetId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
+		x.xxx_hidden_TargetId = *b.TargetId
+	}
+	if b.NotificationLevel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		x.xxx_hidden_NotificationLevel = *b.NotificationLevel
+	}
+	if b.Muted != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		x.xxx_hidden_Muted = *b.Muted
+	}
+	if b.MutedUntil != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		x.xxx_hidden_MutedUntil = *b.MutedUntil
+	}
+	if b.SuppressEveryone != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		x.xxx_hidden_SuppressEveryone = *b.SuppressEveryone
+	}
+	if b.SuppressRoles != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_SuppressRoles = *b.SuppressRoles
+	}
+	if b.UpdatedAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_UpdatedAt = *b.UpdatedAt
 	}
 	return m0
 }
@@ -1007,7 +1784,7 @@ type Attachment struct {
 
 func (x *Attachment) Reset() {
 	*x = Attachment{}
-	mi := &file_api_v1_message_proto_msgTypes[3]
+	mi := &file_api_v1_message_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1019,7 +1796,7 @@ func (x *Attachment) String() string {
 func (*Attachment) ProtoMessage() {}
 
 func (x *Attachment) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[3]
+	mi := &file_api_v1_message_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1348,7 +2125,7 @@ type CreateAttachmentUploadRequest struct {
 
 func (x *CreateAttachmentUploadRequest) Reset() {
 	*x = CreateAttachmentUploadRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[4]
+	mi := &file_api_v1_message_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1360,7 +2137,7 @@ func (x *CreateAttachmentUploadRequest) String() string {
 func (*CreateAttachmentUploadRequest) ProtoMessage() {}
 
 func (x *CreateAttachmentUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[4]
+	mi := &file_api_v1_message_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1559,7 +2336,7 @@ type CreateAttachmentUploadResponse struct {
 
 func (x *CreateAttachmentUploadResponse) Reset() {
 	*x = CreateAttachmentUploadResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[5]
+	mi := &file_api_v1_message_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1571,7 +2348,7 @@ func (x *CreateAttachmentUploadResponse) String() string {
 func (*CreateAttachmentUploadResponse) ProtoMessage() {}
 
 func (x *CreateAttachmentUploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[5]
+	mi := &file_api_v1_message_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1778,7 +2555,7 @@ type CompleteAttachmentUploadRequest struct {
 
 func (x *CompleteAttachmentUploadRequest) Reset() {
 	*x = CompleteAttachmentUploadRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[6]
+	mi := &file_api_v1_message_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1790,7 +2567,7 @@ func (x *CompleteAttachmentUploadRequest) String() string {
 func (*CompleteAttachmentUploadRequest) ProtoMessage() {}
 
 func (x *CompleteAttachmentUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[6]
+	mi := &file_api_v1_message_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1883,7 +2660,7 @@ type CompleteAttachmentUploadResponse struct {
 
 func (x *CompleteAttachmentUploadResponse) Reset() {
 	*x = CompleteAttachmentUploadResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[7]
+	mi := &file_api_v1_message_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1895,7 +2672,7 @@ func (x *CompleteAttachmentUploadResponse) String() string {
 func (*CompleteAttachmentUploadResponse) ProtoMessage() {}
 
 func (x *CompleteAttachmentUploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[7]
+	mi := &file_api_v1_message_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1955,7 +2732,7 @@ type AbortAttachmentUploadRequest struct {
 
 func (x *AbortAttachmentUploadRequest) Reset() {
 	*x = AbortAttachmentUploadRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[8]
+	mi := &file_api_v1_message_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1967,7 +2744,7 @@ func (x *AbortAttachmentUploadRequest) String() string {
 func (*AbortAttachmentUploadRequest) ProtoMessage() {}
 
 func (x *AbortAttachmentUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[8]
+	mi := &file_api_v1_message_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2058,7 +2835,7 @@ type AbortAttachmentUploadResponse struct {
 
 func (x *AbortAttachmentUploadResponse) Reset() {
 	*x = AbortAttachmentUploadResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[9]
+	mi := &file_api_v1_message_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2070,7 +2847,7 @@ func (x *AbortAttachmentUploadResponse) String() string {
 func (*AbortAttachmentUploadResponse) ProtoMessage() {}
 
 func (x *AbortAttachmentUploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[9]
+	mi := &file_api_v1_message_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2104,7 +2881,7 @@ type AttachmentList struct {
 
 func (x *AttachmentList) Reset() {
 	*x = AttachmentList{}
-	mi := &file_api_v1_message_proto_msgTypes[10]
+	mi := &file_api_v1_message_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2116,7 +2893,7 @@ func (x *AttachmentList) String() string {
 func (*AttachmentList) ProtoMessage() {}
 
 func (x *AttachmentList) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[10]
+	mi := &file_api_v1_message_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2173,7 +2950,7 @@ type CreateMessageRequest struct {
 
 func (x *CreateMessageRequest) Reset() {
 	*x = CreateMessageRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[11]
+	mi := &file_api_v1_message_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2185,7 +2962,7 @@ func (x *CreateMessageRequest) String() string {
 func (*CreateMessageRequest) ProtoMessage() {}
 
 func (x *CreateMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[11]
+	mi := &file_api_v1_message_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2451,7 +3228,7 @@ type CreateMessageResponse struct {
 
 func (x *CreateMessageResponse) Reset() {
 	*x = CreateMessageResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[12]
+	mi := &file_api_v1_message_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2463,7 +3240,7 @@ func (x *CreateMessageResponse) String() string {
 func (*CreateMessageResponse) ProtoMessage() {}
 
 func (x *CreateMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[12]
+	mi := &file_api_v1_message_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2525,7 +3302,7 @@ type UpdateMessageRequest struct {
 
 func (x *UpdateMessageRequest) Reset() {
 	*x = UpdateMessageRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[13]
+	mi := &file_api_v1_message_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2537,7 +3314,7 @@ func (x *UpdateMessageRequest) String() string {
 func (*UpdateMessageRequest) ProtoMessage() {}
 
 func (x *UpdateMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[13]
+	mi := &file_api_v1_message_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2688,7 +3465,7 @@ type UpdateMessageResponse struct {
 
 func (x *UpdateMessageResponse) Reset() {
 	*x = UpdateMessageResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[14]
+	mi := &file_api_v1_message_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2700,7 +3477,7 @@ func (x *UpdateMessageResponse) String() string {
 func (*UpdateMessageResponse) ProtoMessage() {}
 
 func (x *UpdateMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[14]
+	mi := &file_api_v1_message_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2759,7 +3536,7 @@ type DeleteMessageRequest struct {
 
 func (x *DeleteMessageRequest) Reset() {
 	*x = DeleteMessageRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[15]
+	mi := &file_api_v1_message_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2771,7 +3548,7 @@ func (x *DeleteMessageRequest) String() string {
 func (*DeleteMessageRequest) ProtoMessage() {}
 
 func (x *DeleteMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[15]
+	mi := &file_api_v1_message_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2836,7 +3613,7 @@ type DeleteMessageResponse struct {
 
 func (x *DeleteMessageResponse) Reset() {
 	*x = DeleteMessageResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[16]
+	mi := &file_api_v1_message_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2848,7 +3625,7 @@ func (x *DeleteMessageResponse) String() string {
 func (*DeleteMessageResponse) ProtoMessage() {}
 
 func (x *DeleteMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[16]
+	mi := &file_api_v1_message_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2912,7 +3689,7 @@ type GetMessageRequest struct {
 
 func (x *GetMessageRequest) Reset() {
 	*x = GetMessageRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[17]
+	mi := &file_api_v1_message_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2924,7 +3701,7 @@ func (x *GetMessageRequest) String() string {
 func (*GetMessageRequest) ProtoMessage() {}
 
 func (x *GetMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[17]
+	mi := &file_api_v1_message_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2987,7 +3764,7 @@ type GetMessageResponse struct {
 
 func (x *GetMessageResponse) Reset() {
 	*x = GetMessageResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[18]
+	mi := &file_api_v1_message_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2999,7 +3776,7 @@ func (x *GetMessageResponse) String() string {
 func (*GetMessageResponse) ProtoMessage() {}
 
 func (x *GetMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[18]
+	mi := &file_api_v1_message_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3060,7 +3837,7 @@ type ListMessagesRequest struct {
 
 func (x *ListMessagesRequest) Reset() {
 	*x = ListMessagesRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[19]
+	mi := &file_api_v1_message_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3072,7 +3849,7 @@ func (x *ListMessagesRequest) String() string {
 func (*ListMessagesRequest) ProtoMessage() {}
 
 func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[19]
+	mi := &file_api_v1_message_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3287,7 +4064,7 @@ func (b0 ListMessagesRequest_builder) Build() *ListMessagesRequest {
 type case_ListMessagesRequest_Cursor protoreflect.FieldNumber
 
 func (x case_ListMessagesRequest_Cursor) String() string {
-	md := file_api_v1_message_proto_msgTypes[19].Descriptor()
+	md := file_api_v1_message_proto_msgTypes[22].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -3330,7 +4107,7 @@ type ListMessagesResponse struct {
 
 func (x *ListMessagesResponse) Reset() {
 	*x = ListMessagesResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[20]
+	mi := &file_api_v1_message_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3342,7 +4119,7 @@ func (x *ListMessagesResponse) String() string {
 func (*ListMessagesResponse) ProtoMessage() {}
 
 func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[20]
+	mi := &file_api_v1_message_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3452,7 +4229,7 @@ type CreateDmChannelRequest struct {
 
 func (x *CreateDmChannelRequest) Reset() {
 	*x = CreateDmChannelRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[21]
+	mi := &file_api_v1_message_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3464,7 +4241,7 @@ func (x *CreateDmChannelRequest) String() string {
 func (*CreateDmChannelRequest) ProtoMessage() {}
 
 func (x *CreateDmChannelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[21]
+	mi := &file_api_v1_message_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3527,7 +4304,7 @@ type CreateDmChannelResponse struct {
 
 func (x *CreateDmChannelResponse) Reset() {
 	*x = CreateDmChannelResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[22]
+	mi := &file_api_v1_message_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3539,7 +4316,7 @@ func (x *CreateDmChannelResponse) String() string {
 func (*CreateDmChannelResponse) ProtoMessage() {}
 
 func (x *CreateDmChannelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[22]
+	mi := &file_api_v1_message_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3599,7 +4376,7 @@ type ListDmChannelsRequest struct {
 
 func (x *ListDmChannelsRequest) Reset() {
 	*x = ListDmChannelsRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[23]
+	mi := &file_api_v1_message_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3611,7 +4388,7 @@ func (x *ListDmChannelsRequest) String() string {
 func (*ListDmChannelsRequest) ProtoMessage() {}
 
 func (x *ListDmChannelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[23]
+	mi := &file_api_v1_message_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3712,7 +4489,7 @@ type ListDmChannelsResponse struct {
 
 func (x *ListDmChannelsResponse) Reset() {
 	*x = ListDmChannelsResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[24]
+	mi := &file_api_v1_message_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3724,7 +4501,7 @@ func (x *ListDmChannelsResponse) String() string {
 func (*ListDmChannelsResponse) ProtoMessage() {}
 
 func (x *ListDmChannelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[24]
+	mi := &file_api_v1_message_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3811,7 +4588,7 @@ type AckMessageRequest struct {
 
 func (x *AckMessageRequest) Reset() {
 	*x = AckMessageRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[25]
+	mi := &file_api_v1_message_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3823,7 +4600,7 @@ func (x *AckMessageRequest) String() string {
 func (*AckMessageRequest) ProtoMessage() {}
 
 func (x *AckMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[25]
+	mi := &file_api_v1_message_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3916,7 +4693,7 @@ type AckMessageResponse struct {
 
 func (x *AckMessageResponse) Reset() {
 	*x = AckMessageResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[26]
+	mi := &file_api_v1_message_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3928,7 +4705,7 @@ func (x *AckMessageResponse) String() string {
 func (*AckMessageResponse) ProtoMessage() {}
 
 func (x *AckMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[26]
+	mi := &file_api_v1_message_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3988,7 +4765,7 @@ type GetReadStatesRequest struct {
 
 func (x *GetReadStatesRequest) Reset() {
 	*x = GetReadStatesRequest{}
-	mi := &file_api_v1_message_proto_msgTypes[27]
+	mi := &file_api_v1_message_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4000,7 +4777,7 @@ func (x *GetReadStatesRequest) String() string {
 func (*GetReadStatesRequest) ProtoMessage() {}
 
 func (x *GetReadStatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[27]
+	mi := &file_api_v1_message_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4097,7 +4874,7 @@ type GetReadStatesResponse struct {
 
 func (x *GetReadStatesResponse) Reset() {
 	*x = GetReadStatesResponse{}
-	mi := &file_api_v1_message_proto_msgTypes[28]
+	mi := &file_api_v1_message_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4109,7 +4886,7 @@ func (x *GetReadStatesResponse) String() string {
 func (*GetReadStatesResponse) ProtoMessage() {}
 
 func (x *GetReadStatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_v1_message_proto_msgTypes[28]
+	mi := &file_api_v1_message_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4162,6 +4939,1866 @@ func (b0 GetReadStatesResponse_builder) Build() *GetReadStatesResponse {
 	return m0
 }
 
+// AddReactionRequest adds the caller's emoji reaction to a message.
+type AddReactionRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ChannelId   int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId"`
+	xxx_hidden_MessageId   int64                  `protobuf:"varint,2,opt,name=message_id,json=messageId"`
+	xxx_hidden_Emoji       *string                `protobuf:"bytes,3,opt,name=emoji"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *AddReactionRequest) Reset() {
+	*x = AddReactionRequest{}
+	mi := &file_api_v1_message_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddReactionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddReactionRequest) ProtoMessage() {}
+
+func (x *AddReactionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *AddReactionRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ChannelId
+	}
+	return 0
+}
+
+func (x *AddReactionRequest) GetMessageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_MessageId
+	}
+	return 0
+}
+
+func (x *AddReactionRequest) GetEmoji() string {
+	if x != nil {
+		if x.xxx_hidden_Emoji != nil {
+			return *x.xxx_hidden_Emoji
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *AddReactionRequest) SetChannelId(v int64) {
+	x.xxx_hidden_ChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *AddReactionRequest) SetMessageId(v int64) {
+	x.xxx_hidden_MessageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *AddReactionRequest) SetEmoji(v string) {
+	x.xxx_hidden_Emoji = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *AddReactionRequest) HasChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *AddReactionRequest) HasMessageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *AddReactionRequest) HasEmoji() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *AddReactionRequest) ClearChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ChannelId = 0
+}
+
+func (x *AddReactionRequest) ClearMessageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_MessageId = 0
+}
+
+func (x *AddReactionRequest) ClearEmoji() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Emoji = nil
+}
+
+type AddReactionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ChannelId *int64
+	MessageId *int64
+	Emoji     *string
+}
+
+func (b0 AddReactionRequest_builder) Build() *AddReactionRequest {
+	m0 := &AddReactionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_ChannelId = *b.ChannelId
+	}
+	if b.MessageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_MessageId = *b.MessageId
+	}
+	if b.Emoji != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Emoji = b.Emoji
+	}
+	return m0
+}
+
+// AddReactionResponse returns the updated reaction aggregate.
+type AddReactionResponse struct {
+	state               protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Reaction *MessageReaction       `protobuf:"bytes,1,opt,name=reaction"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *AddReactionResponse) Reset() {
+	*x = AddReactionResponse{}
+	mi := &file_api_v1_message_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddReactionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddReactionResponse) ProtoMessage() {}
+
+func (x *AddReactionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *AddReactionResponse) GetReaction() *MessageReaction {
+	if x != nil {
+		return x.xxx_hidden_Reaction
+	}
+	return nil
+}
+
+func (x *AddReactionResponse) SetReaction(v *MessageReaction) {
+	x.xxx_hidden_Reaction = v
+}
+
+func (x *AddReactionResponse) HasReaction() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Reaction != nil
+}
+
+func (x *AddReactionResponse) ClearReaction() {
+	x.xxx_hidden_Reaction = nil
+}
+
+type AddReactionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Reaction *MessageReaction
+}
+
+func (b0 AddReactionResponse_builder) Build() *AddReactionResponse {
+	m0 := &AddReactionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Reaction = b.Reaction
+	return m0
+}
+
+// RemoveReactionRequest removes an emoji reaction from a message.
+type RemoveReactionRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ChannelId   int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId"`
+	xxx_hidden_MessageId   int64                  `protobuf:"varint,2,opt,name=message_id,json=messageId"`
+	xxx_hidden_Emoji       *string                `protobuf:"bytes,3,opt,name=emoji"`
+	xxx_hidden_UserId      int64                  `protobuf:"varint,4,opt,name=user_id,json=userId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RemoveReactionRequest) Reset() {
+	*x = RemoveReactionRequest{}
+	mi := &file_api_v1_message_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveReactionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveReactionRequest) ProtoMessage() {}
+
+func (x *RemoveReactionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RemoveReactionRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ChannelId
+	}
+	return 0
+}
+
+func (x *RemoveReactionRequest) GetMessageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_MessageId
+	}
+	return 0
+}
+
+func (x *RemoveReactionRequest) GetEmoji() string {
+	if x != nil {
+		if x.xxx_hidden_Emoji != nil {
+			return *x.xxx_hidden_Emoji
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RemoveReactionRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *RemoveReactionRequest) SetChannelId(v int64) {
+	x.xxx_hidden_ChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *RemoveReactionRequest) SetMessageId(v int64) {
+	x.xxx_hidden_MessageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *RemoveReactionRequest) SetEmoji(v string) {
+	x.xxx_hidden_Emoji = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *RemoveReactionRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *RemoveReactionRequest) HasChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RemoveReactionRequest) HasMessageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RemoveReactionRequest) HasEmoji() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *RemoveReactionRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *RemoveReactionRequest) ClearChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ChannelId = 0
+}
+
+func (x *RemoveReactionRequest) ClearMessageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_MessageId = 0
+}
+
+func (x *RemoveReactionRequest) ClearEmoji() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Emoji = nil
+}
+
+func (x *RemoveReactionRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_UserId = 0
+}
+
+type RemoveReactionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ChannelId *int64
+	MessageId *int64
+	Emoji     *string
+	// Optional target user ID. Omit or pass the caller's ID to remove own
+	// reaction; moderators may pass another user's ID.
+	UserId *int64
+}
+
+func (b0 RemoveReactionRequest_builder) Build() *RemoveReactionRequest {
+	m0 := &RemoveReactionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_ChannelId = *b.ChannelId
+	}
+	if b.MessageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_MessageId = *b.MessageId
+	}
+	if b.Emoji != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Emoji = b.Emoji
+	}
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	return m0
+}
+
+// RemoveReactionResponse returns the updated reaction aggregate.
+type RemoveReactionResponse struct {
+	state               protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Reaction *MessageReaction       `protobuf:"bytes,1,opt,name=reaction"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *RemoveReactionResponse) Reset() {
+	*x = RemoveReactionResponse{}
+	mi := &file_api_v1_message_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveReactionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveReactionResponse) ProtoMessage() {}
+
+func (x *RemoveReactionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RemoveReactionResponse) GetReaction() *MessageReaction {
+	if x != nil {
+		return x.xxx_hidden_Reaction
+	}
+	return nil
+}
+
+func (x *RemoveReactionResponse) SetReaction(v *MessageReaction) {
+	x.xxx_hidden_Reaction = v
+}
+
+func (x *RemoveReactionResponse) HasReaction() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Reaction != nil
+}
+
+func (x *RemoveReactionResponse) ClearReaction() {
+	x.xxx_hidden_Reaction = nil
+}
+
+type RemoveReactionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Reaction *MessageReaction
+}
+
+func (b0 RemoveReactionResponse_builder) Build() *RemoveReactionResponse {
+	m0 := &RemoveReactionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Reaction = b.Reaction
+	return m0
+}
+
+// ListReactionUsersRequest pages users who reacted to a message with one emoji.
+type ListReactionUsersRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ChannelId   int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId"`
+	xxx_hidden_MessageId   int64                  `protobuf:"varint,2,opt,name=message_id,json=messageId"`
+	xxx_hidden_Emoji       *string                `protobuf:"bytes,3,opt,name=emoji"`
+	xxx_hidden_Cursor      *string                `protobuf:"bytes,4,opt,name=cursor"`
+	xxx_hidden_Limit       int32                  `protobuf:"varint,5,opt,name=limit"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListReactionUsersRequest) Reset() {
+	*x = ListReactionUsersRequest{}
+	mi := &file_api_v1_message_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListReactionUsersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListReactionUsersRequest) ProtoMessage() {}
+
+func (x *ListReactionUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListReactionUsersRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ChannelId
+	}
+	return 0
+}
+
+func (x *ListReactionUsersRequest) GetMessageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_MessageId
+	}
+	return 0
+}
+
+func (x *ListReactionUsersRequest) GetEmoji() string {
+	if x != nil {
+		if x.xxx_hidden_Emoji != nil {
+			return *x.xxx_hidden_Emoji
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListReactionUsersRequest) GetCursor() string {
+	if x != nil {
+		if x.xxx_hidden_Cursor != nil {
+			return *x.xxx_hidden_Cursor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListReactionUsersRequest) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *ListReactionUsersRequest) SetChannelId(v int64) {
+	x.xxx_hidden_ChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *ListReactionUsersRequest) SetMessageId(v int64) {
+	x.xxx_hidden_MessageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *ListReactionUsersRequest) SetEmoji(v string) {
+	x.xxx_hidden_Emoji = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *ListReactionUsersRequest) SetCursor(v string) {
+	x.xxx_hidden_Cursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *ListReactionUsersRequest) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *ListReactionUsersRequest) HasChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListReactionUsersRequest) HasMessageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListReactionUsersRequest) HasEmoji() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *ListReactionUsersRequest) HasCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *ListReactionUsersRequest) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *ListReactionUsersRequest) ClearChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ChannelId = 0
+}
+
+func (x *ListReactionUsersRequest) ClearMessageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_MessageId = 0
+}
+
+func (x *ListReactionUsersRequest) ClearEmoji() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Emoji = nil
+}
+
+func (x *ListReactionUsersRequest) ClearCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Cursor = nil
+}
+
+func (x *ListReactionUsersRequest) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Limit = 0
+}
+
+type ListReactionUsersRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ChannelId *int64
+	MessageId *int64
+	Emoji     *string
+	Cursor    *string
+	Limit     *int32
+}
+
+func (b0 ListReactionUsersRequest_builder) Build() *ListReactionUsersRequest {
+	m0 := &ListReactionUsersRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_ChannelId = *b.ChannelId
+	}
+	if b.MessageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_MessageId = *b.MessageId
+	}
+	if b.Emoji != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_Emoji = b.Emoji
+	}
+	if b.Cursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_Cursor = b.Cursor
+	}
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	return m0
+}
+
+// ListReactionUsersResponse returns a page of reacting user profiles.
+type ListReactionUsersResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Users       *[]*UserProfile        `protobuf:"bytes,1,rep,name=users"`
+	xxx_hidden_NextCursor  *string                `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListReactionUsersResponse) Reset() {
+	*x = ListReactionUsersResponse{}
+	mi := &file_api_v1_message_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListReactionUsersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListReactionUsersResponse) ProtoMessage() {}
+
+func (x *ListReactionUsersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListReactionUsersResponse) GetUsers() []*UserProfile {
+	if x != nil {
+		if x.xxx_hidden_Users != nil {
+			return *x.xxx_hidden_Users
+		}
+	}
+	return nil
+}
+
+func (x *ListReactionUsersResponse) GetNextCursor() string {
+	if x != nil {
+		if x.xxx_hidden_NextCursor != nil {
+			return *x.xxx_hidden_NextCursor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListReactionUsersResponse) SetUsers(v []*UserProfile) {
+	x.xxx_hidden_Users = &v
+}
+
+func (x *ListReactionUsersResponse) SetNextCursor(v string) {
+	x.xxx_hidden_NextCursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ListReactionUsersResponse) HasNextCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListReactionUsersResponse) ClearNextCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_NextCursor = nil
+}
+
+type ListReactionUsersResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Users      []*UserProfile
+	NextCursor *string
+}
+
+func (b0 ListReactionUsersResponse_builder) Build() *ListReactionUsersResponse {
+	m0 := &ListReactionUsersResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Users = &b.Users
+	if b.NextCursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_NextCursor = b.NextCursor
+	}
+	return m0
+}
+
+// PinMessageRequest pins one message inside its channel.
+type PinMessageRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ChannelId   int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId"`
+	xxx_hidden_MessageId   int64                  `protobuf:"varint,2,opt,name=message_id,json=messageId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *PinMessageRequest) Reset() {
+	*x = PinMessageRequest{}
+	mi := &file_api_v1_message_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PinMessageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PinMessageRequest) ProtoMessage() {}
+
+func (x *PinMessageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PinMessageRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ChannelId
+	}
+	return 0
+}
+
+func (x *PinMessageRequest) GetMessageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_MessageId
+	}
+	return 0
+}
+
+func (x *PinMessageRequest) SetChannelId(v int64) {
+	x.xxx_hidden_ChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *PinMessageRequest) SetMessageId(v int64) {
+	x.xxx_hidden_MessageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *PinMessageRequest) HasChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PinMessageRequest) HasMessageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PinMessageRequest) ClearChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ChannelId = 0
+}
+
+func (x *PinMessageRequest) ClearMessageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_MessageId = 0
+}
+
+type PinMessageRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ChannelId *int64
+	MessageId *int64
+}
+
+func (b0 PinMessageRequest_builder) Build() *PinMessageRequest {
+	m0 := &PinMessageRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_ChannelId = *b.ChannelId
+	}
+	if b.MessageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_MessageId = *b.MessageId
+	}
+	return m0
+}
+
+// PinMessageResponse reports whether the message is pinned and when.
+type PinMessageResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Pinned      bool                   `protobuf:"varint,1,opt,name=pinned"`
+	xxx_hidden_PinnedAt    int64                  `protobuf:"varint,2,opt,name=pinned_at,json=pinnedAt"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *PinMessageResponse) Reset() {
+	*x = PinMessageResponse{}
+	mi := &file_api_v1_message_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PinMessageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PinMessageResponse) ProtoMessage() {}
+
+func (x *PinMessageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PinMessageResponse) GetPinned() bool {
+	if x != nil {
+		return x.xxx_hidden_Pinned
+	}
+	return false
+}
+
+func (x *PinMessageResponse) GetPinnedAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_PinnedAt
+	}
+	return 0
+}
+
+func (x *PinMessageResponse) SetPinned(v bool) {
+	x.xxx_hidden_Pinned = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *PinMessageResponse) SetPinnedAt(v int64) {
+	x.xxx_hidden_PinnedAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *PinMessageResponse) HasPinned() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PinMessageResponse) HasPinnedAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PinMessageResponse) ClearPinned() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Pinned = false
+}
+
+func (x *PinMessageResponse) ClearPinnedAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_PinnedAt = 0
+}
+
+type PinMessageResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Pinned   *bool
+	PinnedAt *int64
+}
+
+func (b0 PinMessageResponse_builder) Build() *PinMessageResponse {
+	m0 := &PinMessageResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Pinned != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Pinned = *b.Pinned
+	}
+	if b.PinnedAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_PinnedAt = *b.PinnedAt
+	}
+	return m0
+}
+
+// UnpinMessageRequest unpins one message from its channel.
+type UnpinMessageRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ChannelId   int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId"`
+	xxx_hidden_MessageId   int64                  `protobuf:"varint,2,opt,name=message_id,json=messageId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *UnpinMessageRequest) Reset() {
+	*x = UnpinMessageRequest{}
+	mi := &file_api_v1_message_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnpinMessageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnpinMessageRequest) ProtoMessage() {}
+
+func (x *UnpinMessageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UnpinMessageRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ChannelId
+	}
+	return 0
+}
+
+func (x *UnpinMessageRequest) GetMessageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_MessageId
+	}
+	return 0
+}
+
+func (x *UnpinMessageRequest) SetChannelId(v int64) {
+	x.xxx_hidden_ChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *UnpinMessageRequest) SetMessageId(v int64) {
+	x.xxx_hidden_MessageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *UnpinMessageRequest) HasChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UnpinMessageRequest) HasMessageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *UnpinMessageRequest) ClearChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ChannelId = 0
+}
+
+func (x *UnpinMessageRequest) ClearMessageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_MessageId = 0
+}
+
+type UnpinMessageRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ChannelId *int64
+	MessageId *int64
+}
+
+func (b0 UnpinMessageRequest_builder) Build() *UnpinMessageRequest {
+	m0 := &UnpinMessageRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_ChannelId = *b.ChannelId
+	}
+	if b.MessageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_MessageId = *b.MessageId
+	}
+	return m0
+}
+
+// UnpinMessageResponse reports whether a pin was removed.
+type UnpinMessageResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Unpinned    bool                   `protobuf:"varint,1,opt,name=unpinned"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *UnpinMessageResponse) Reset() {
+	*x = UnpinMessageResponse{}
+	mi := &file_api_v1_message_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnpinMessageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnpinMessageResponse) ProtoMessage() {}
+
+func (x *UnpinMessageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UnpinMessageResponse) GetUnpinned() bool {
+	if x != nil {
+		return x.xxx_hidden_Unpinned
+	}
+	return false
+}
+
+func (x *UnpinMessageResponse) SetUnpinned(v bool) {
+	x.xxx_hidden_Unpinned = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *UnpinMessageResponse) HasUnpinned() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UnpinMessageResponse) ClearUnpinned() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Unpinned = false
+}
+
+type UnpinMessageResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Unpinned *bool
+}
+
+func (b0 UnpinMessageResponse_builder) Build() *UnpinMessageResponse {
+	m0 := &UnpinMessageResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Unpinned != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Unpinned = *b.Unpinned
+	}
+	return m0
+}
+
+// ListPinnedMessagesRequest lists pinned messages in one channel.
+type ListPinnedMessagesRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ChannelId   int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListPinnedMessagesRequest) Reset() {
+	*x = ListPinnedMessagesRequest{}
+	mi := &file_api_v1_message_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPinnedMessagesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPinnedMessagesRequest) ProtoMessage() {}
+
+func (x *ListPinnedMessagesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListPinnedMessagesRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ChannelId
+	}
+	return 0
+}
+
+func (x *ListPinnedMessagesRequest) SetChannelId(v int64) {
+	x.xxx_hidden_ChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *ListPinnedMessagesRequest) HasChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListPinnedMessagesRequest) ClearChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ChannelId = 0
+}
+
+type ListPinnedMessagesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ChannelId *int64
+}
+
+func (b0 ListPinnedMessagesRequest_builder) Build() *ListPinnedMessagesRequest {
+	m0 := &ListPinnedMessagesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_ChannelId = *b.ChannelId
+	}
+	return m0
+}
+
+// ListPinnedMessagesResponse returns pinned messages ordered newest pin first.
+type ListPinnedMessagesResponse struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Items *[]*PinnedMessage      `protobuf:"bytes,1,rep,name=items"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ListPinnedMessagesResponse) Reset() {
+	*x = ListPinnedMessagesResponse{}
+	mi := &file_api_v1_message_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPinnedMessagesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPinnedMessagesResponse) ProtoMessage() {}
+
+func (x *ListPinnedMessagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListPinnedMessagesResponse) GetItems() []*PinnedMessage {
+	if x != nil {
+		if x.xxx_hidden_Items != nil {
+			return *x.xxx_hidden_Items
+		}
+	}
+	return nil
+}
+
+func (x *ListPinnedMessagesResponse) SetItems(v []*PinnedMessage) {
+	x.xxx_hidden_Items = &v
+}
+
+type ListPinnedMessagesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Items []*PinnedMessage
+}
+
+func (b0 ListPinnedMessagesResponse_builder) Build() *ListPinnedMessagesResponse {
+	m0 := &ListPinnedMessagesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Items = &b.Items
+	return m0
+}
+
+// TriggerTypingRequest emits a transient typing indicator in one channel.
+type TriggerTypingRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ChannelId   int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *TriggerTypingRequest) Reset() {
+	*x = TriggerTypingRequest{}
+	mi := &file_api_v1_message_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TriggerTypingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TriggerTypingRequest) ProtoMessage() {}
+
+func (x *TriggerTypingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *TriggerTypingRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.xxx_hidden_ChannelId
+	}
+	return 0
+}
+
+func (x *TriggerTypingRequest) SetChannelId(v int64) {
+	x.xxx_hidden_ChannelId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *TriggerTypingRequest) HasChannelId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *TriggerTypingRequest) ClearChannelId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ChannelId = 0
+}
+
+type TriggerTypingRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ChannelId *int64
+}
+
+func (b0 TriggerTypingRequest_builder) Build() *TriggerTypingRequest {
+	m0 := &TriggerTypingRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ChannelId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_ChannelId = *b.ChannelId
+	}
+	return m0
+}
+
+// TriggerTypingResponse reports when the typing indicator expires.
+type TriggerTypingResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ExpiresAt   int64                  `protobuf:"varint,1,opt,name=expires_at,json=expiresAt"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *TriggerTypingResponse) Reset() {
+	*x = TriggerTypingResponse{}
+	mi := &file_api_v1_message_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TriggerTypingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TriggerTypingResponse) ProtoMessage() {}
+
+func (x *TriggerTypingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *TriggerTypingResponse) GetExpiresAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_ExpiresAt
+	}
+	return 0
+}
+
+func (x *TriggerTypingResponse) SetExpiresAt(v int64) {
+	x.xxx_hidden_ExpiresAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *TriggerTypingResponse) HasExpiresAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *TriggerTypingResponse) ClearExpiresAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ExpiresAt = 0
+}
+
+type TriggerTypingResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ExpiresAt *int64
+}
+
+func (b0 TriggerTypingResponse_builder) Build() *TriggerTypingResponse {
+	m0 := &TriggerTypingResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ExpiresAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_ExpiresAt = *b.ExpiresAt
+	}
+	return m0
+}
+
+// ListNotificationSettingsRequest fetches all notification overrides for the caller.
+type ListNotificationSettingsRequest struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListNotificationSettingsRequest) Reset() {
+	*x = ListNotificationSettingsRequest{}
+	mi := &file_api_v1_message_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListNotificationSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListNotificationSettingsRequest) ProtoMessage() {}
+
+func (x *ListNotificationSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type ListNotificationSettingsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 ListNotificationSettingsRequest_builder) Build() *ListNotificationSettingsRequest {
+	m0 := &ListNotificationSettingsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+// ListNotificationSettingsResponse returns the caller's notification overrides.
+type ListNotificationSettingsResponse struct {
+	state               protoimpl.MessageState  `protogen:"opaque.v1"`
+	xxx_hidden_Settings *[]*NotificationSetting `protobuf:"bytes,1,rep,name=settings"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ListNotificationSettingsResponse) Reset() {
+	*x = ListNotificationSettingsResponse{}
+	mi := &file_api_v1_message_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListNotificationSettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListNotificationSettingsResponse) ProtoMessage() {}
+
+func (x *ListNotificationSettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListNotificationSettingsResponse) GetSettings() []*NotificationSetting {
+	if x != nil {
+		if x.xxx_hidden_Settings != nil {
+			return *x.xxx_hidden_Settings
+		}
+	}
+	return nil
+}
+
+func (x *ListNotificationSettingsResponse) SetSettings(v []*NotificationSetting) {
+	x.xxx_hidden_Settings = &v
+}
+
+type ListNotificationSettingsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Settings []*NotificationSetting
+}
+
+func (b0 ListNotificationSettingsResponse_builder) Build() *ListNotificationSettingsResponse {
+	m0 := &ListNotificationSettingsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Settings = &b.Settings
+	return m0
+}
+
+// UpdateNotificationSettingRequest creates or partially updates one notification override.
+type UpdateNotificationSettingRequest struct {
+	state                        protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ScopeType         NotificationScopeType  `protobuf:"varint,1,opt,name=scope_type,json=scopeType,enum=api.v1.NotificationScopeType"`
+	xxx_hidden_TargetId          int64                  `protobuf:"varint,2,opt,name=target_id,json=targetId"`
+	xxx_hidden_NotificationLevel NotificationLevel      `protobuf:"varint,3,opt,name=notification_level,json=notificationLevel,enum=api.v1.NotificationLevel"`
+	xxx_hidden_Muted             bool                   `protobuf:"varint,4,opt,name=muted"`
+	xxx_hidden_MutedUntil        int64                  `protobuf:"varint,5,opt,name=muted_until,json=mutedUntil"`
+	xxx_hidden_SuppressEveryone  bool                   `protobuf:"varint,6,opt,name=suppress_everyone,json=suppressEveryone"`
+	xxx_hidden_SuppressRoles     bool                   `protobuf:"varint,7,opt,name=suppress_roles,json=suppressRoles"`
+	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
+	XXX_presence                 [1]uint32
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
+}
+
+func (x *UpdateNotificationSettingRequest) Reset() {
+	*x = UpdateNotificationSettingRequest{}
+	mi := &file_api_v1_message_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateNotificationSettingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateNotificationSettingRequest) ProtoMessage() {}
+
+func (x *UpdateNotificationSettingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateNotificationSettingRequest) GetScopeType() NotificationScopeType {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_ScopeType
+		}
+	}
+	return NotificationScopeType_NOTIFICATION_SCOPE_TYPE_UNSPECIFIED
+}
+
+func (x *UpdateNotificationSettingRequest) GetTargetId() int64 {
+	if x != nil {
+		return x.xxx_hidden_TargetId
+	}
+	return 0
+}
+
+func (x *UpdateNotificationSettingRequest) GetNotificationLevel() NotificationLevel {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 2) {
+			return x.xxx_hidden_NotificationLevel
+		}
+	}
+	return NotificationLevel_NOTIFICATION_LEVEL_UNSPECIFIED
+}
+
+func (x *UpdateNotificationSettingRequest) GetMuted() bool {
+	if x != nil {
+		return x.xxx_hidden_Muted
+	}
+	return false
+}
+
+func (x *UpdateNotificationSettingRequest) GetMutedUntil() int64 {
+	if x != nil {
+		return x.xxx_hidden_MutedUntil
+	}
+	return 0
+}
+
+func (x *UpdateNotificationSettingRequest) GetSuppressEveryone() bool {
+	if x != nil {
+		return x.xxx_hidden_SuppressEveryone
+	}
+	return false
+}
+
+func (x *UpdateNotificationSettingRequest) GetSuppressRoles() bool {
+	if x != nil {
+		return x.xxx_hidden_SuppressRoles
+	}
+	return false
+}
+
+func (x *UpdateNotificationSettingRequest) SetScopeType(v NotificationScopeType) {
+	x.xxx_hidden_ScopeType = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+}
+
+func (x *UpdateNotificationSettingRequest) SetTargetId(v int64) {
+	x.xxx_hidden_TargetId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+}
+
+func (x *UpdateNotificationSettingRequest) SetNotificationLevel(v NotificationLevel) {
+	x.xxx_hidden_NotificationLevel = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+}
+
+func (x *UpdateNotificationSettingRequest) SetMuted(v bool) {
+	x.xxx_hidden_Muted = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
+}
+
+func (x *UpdateNotificationSettingRequest) SetMutedUntil(v int64) {
+	x.xxx_hidden_MutedUntil = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
+}
+
+func (x *UpdateNotificationSettingRequest) SetSuppressEveryone(v bool) {
+	x.xxx_hidden_SuppressEveryone = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+}
+
+func (x *UpdateNotificationSettingRequest) SetSuppressRoles(v bool) {
+	x.xxx_hidden_SuppressRoles = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
+}
+
+func (x *UpdateNotificationSettingRequest) HasScopeType() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UpdateNotificationSettingRequest) HasTargetId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *UpdateNotificationSettingRequest) HasNotificationLevel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *UpdateNotificationSettingRequest) HasMuted() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *UpdateNotificationSettingRequest) HasMutedUntil() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *UpdateNotificationSettingRequest) HasSuppressEveryone() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *UpdateNotificationSettingRequest) HasSuppressRoles() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *UpdateNotificationSettingRequest) ClearScopeType() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ScopeType = NotificationScopeType_NOTIFICATION_SCOPE_TYPE_UNSPECIFIED
+}
+
+func (x *UpdateNotificationSettingRequest) ClearTargetId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_TargetId = 0
+}
+
+func (x *UpdateNotificationSettingRequest) ClearNotificationLevel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_NotificationLevel = NotificationLevel_NOTIFICATION_LEVEL_UNSPECIFIED
+}
+
+func (x *UpdateNotificationSettingRequest) ClearMuted() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Muted = false
+}
+
+func (x *UpdateNotificationSettingRequest) ClearMutedUntil() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_MutedUntil = 0
+}
+
+func (x *UpdateNotificationSettingRequest) ClearSuppressEveryone() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_SuppressEveryone = false
+}
+
+func (x *UpdateNotificationSettingRequest) ClearSuppressRoles() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_SuppressRoles = false
+}
+
+type UpdateNotificationSettingRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ScopeType         *NotificationScopeType
+	TargetId          *int64
+	NotificationLevel *NotificationLevel
+	Muted             *bool
+	MutedUntil        *int64
+	SuppressEveryone  *bool
+	SuppressRoles     *bool
+}
+
+func (b0 UpdateNotificationSettingRequest_builder) Build() *UpdateNotificationSettingRequest {
+	m0 := &UpdateNotificationSettingRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ScopeType != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		x.xxx_hidden_ScopeType = *b.ScopeType
+	}
+	if b.TargetId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		x.xxx_hidden_TargetId = *b.TargetId
+	}
+	if b.NotificationLevel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		x.xxx_hidden_NotificationLevel = *b.NotificationLevel
+	}
+	if b.Muted != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
+		x.xxx_hidden_Muted = *b.Muted
+	}
+	if b.MutedUntil != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
+		x.xxx_hidden_MutedUntil = *b.MutedUntil
+	}
+	if b.SuppressEveryone != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
+		x.xxx_hidden_SuppressEveryone = *b.SuppressEveryone
+	}
+	if b.SuppressRoles != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		x.xxx_hidden_SuppressRoles = *b.SuppressRoles
+	}
+	return m0
+}
+
+// UpdateNotificationSettingResponse returns the stored notification override.
+type UpdateNotificationSettingResponse struct {
+	state              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Setting *NotificationSetting   `protobuf:"bytes,1,opt,name=setting"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *UpdateNotificationSettingResponse) Reset() {
+	*x = UpdateNotificationSettingResponse{}
+	mi := &file_api_v1_message_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateNotificationSettingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateNotificationSettingResponse) ProtoMessage() {}
+
+func (x *UpdateNotificationSettingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_v1_message_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateNotificationSettingResponse) GetSetting() *NotificationSetting {
+	if x != nil {
+		return x.xxx_hidden_Setting
+	}
+	return nil
+}
+
+func (x *UpdateNotificationSettingResponse) SetSetting(v *NotificationSetting) {
+	x.xxx_hidden_Setting = v
+}
+
+func (x *UpdateNotificationSettingResponse) HasSetting() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Setting != nil
+}
+
+func (x *UpdateNotificationSettingResponse) ClearSetting() {
+	x.xxx_hidden_Setting = nil
+}
+
+type UpdateNotificationSettingResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Setting *NotificationSetting
+}
+
+func (b0 UpdateNotificationSettingResponse_builder) Build() *UpdateNotificationSettingResponse {
+	m0 := &UpdateNotificationSettingResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Setting = b.Setting
+	return m0
+}
+
 var File_api_v1_message_proto protoreflect.FileDescriptor
 
 const file_api_v1_message_proto_rawDesc = "" +
@@ -4172,13 +6809,15 @@ const file_api_v1_message_proto_rawDesc = "" +
 	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12&\n" +
 	"\x0flast_message_id\x18\x02 \x01(\x03R\rlastMessageId\x12/\n" +
 	"\x14last_read_message_id\x18\x03 \x01(\x03R\x11lastReadMessageId\x12#\n" +
-	"\rmention_count\x18\x04 \x01(\x05R\fmentionCount\"\x90\x01\n" +
+	"\rmention_count\x18\x04 \x01(\x05R\fmentionCount\"\xe2\x01\n" +
 	"\tDmChannel\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12!\n" +
 	"\frecipient_id\x18\x02 \x01(\x03R\vrecipientId\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\x03 \x01(\x03R\tcreatedAt\x121\n" +
-	"\trecipient\x18\x04 \x01(\v2\x13.api.v1.UserProfileR\trecipient\"\xd2\x04\n" +
+	"\trecipient\x18\x04 \x01(\v2\x13.api.v1.UserProfileR\trecipient\x12&\n" +
+	"\x0flast_message_id\x18\x05 \x01(\x03R\rlastMessageId\x12(\n" +
+	"\x10last_activity_at\x18\x06 \x01(\x03R\x0elastActivityAt\"\xa1\x05\n" +
 	"\aMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
 	"\n" +
@@ -4199,7 +6838,29 @@ const file_api_v1_message_proto_rawDesc = "" +
 	"\brevision\x18\r \x01(\x03R\brevision\x12(\n" +
 	"\x10mention_user_ids\x18\x0e \x03(\x03R\x0ementionUserIds\x12(\n" +
 	"\x10mention_role_ids\x18\x0f \x03(\x03R\x0ementionRoleIds\x12)\n" +
-	"\x10mention_everyone\x18\x10 \x01(\bR\x0fmentionEveryone\"\xfc\x01\n" +
+	"\x10mention_everyone\x18\x10 \x01(\bR\x0fmentionEveryone\x125\n" +
+	"\treactions\x18\x11 \x03(\v2\x17.api.v1.MessageReactionR\treactions\x12\x16\n" +
+	"\x06pinned\x18\x12 \x01(\bR\x06pinned\"M\n" +
+	"\x0fMessageReaction\x12\x14\n" +
+	"\x05emoji\x18\x01 \x01(\tR\x05emoji\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x05R\x05count\x12\x0e\n" +
+	"\x02me\x18\x03 \x01(\bR\x02me\"\x82\x01\n" +
+	"\rPinnedMessage\x12)\n" +
+	"\amessage\x18\x01 \x01(\v2\x0f.api.v1.MessageR\amessage\x12)\n" +
+	"\x11pinned_by_user_id\x18\x02 \x01(\x03R\x0epinnedByUserId\x12\x1b\n" +
+	"\tpinned_at\x18\x03 \x01(\x03R\bpinnedAt\"\xe4\x02\n" +
+	"\x13NotificationSetting\x12<\n" +
+	"\n" +
+	"scope_type\x18\x01 \x01(\x0e2\x1d.api.v1.NotificationScopeTypeR\tscopeType\x12\x1b\n" +
+	"\ttarget_id\x18\x02 \x01(\x03R\btargetId\x12H\n" +
+	"\x12notification_level\x18\x03 \x01(\x0e2\x19.api.v1.NotificationLevelR\x11notificationLevel\x12\x14\n" +
+	"\x05muted\x18\x04 \x01(\bR\x05muted\x12\x1f\n" +
+	"\vmuted_until\x18\x05 \x01(\x03R\n" +
+	"mutedUntil\x12+\n" +
+	"\x11suppress_everyone\x18\x06 \x01(\bR\x10suppressEveryone\x12%\n" +
+	"\x0esuppress_roles\x18\a \x01(\bR\rsuppressRoles\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\b \x01(\x03R\tupdatedAt\"\xfc\x01\n" +
 	"\n" +
 	"Attachment\x12\x19\n" +
 	"\basset_id\x18\x01 \x01(\x03R\aassetId\x12\x1a\n" +
@@ -4312,7 +6973,77 @@ const file_api_v1_message_proto_rawDesc = "" +
 	"\vdm_channels\x18\x01 \x03(\v2\x11.api.v1.DmChannelR\n" +
 	"dmChannels\x129\n" +
 	"\vread_states\x18\x02 \x03(\v2\x18.api.v1.ChannelReadStateR\n" +
-	"readStates*~\n" +
+	"readStates\"h\n" +
+	"\x12AddReactionRequest\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\x12\x14\n" +
+	"\x05emoji\x18\x03 \x01(\tR\x05emoji\"J\n" +
+	"\x13AddReactionResponse\x123\n" +
+	"\breaction\x18\x01 \x01(\v2\x17.api.v1.MessageReactionR\breaction\"\x84\x01\n" +
+	"\x15RemoveReactionRequest\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\x12\x14\n" +
+	"\x05emoji\x18\x03 \x01(\tR\x05emoji\x12\x17\n" +
+	"\auser_id\x18\x04 \x01(\x03R\x06userId\"M\n" +
+	"\x16RemoveReactionResponse\x123\n" +
+	"\breaction\x18\x01 \x01(\v2\x17.api.v1.MessageReactionR\breaction\"\x9c\x01\n" +
+	"\x18ListReactionUsersRequest\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\x12\x14\n" +
+	"\x05emoji\x18\x03 \x01(\tR\x05emoji\x12\x16\n" +
+	"\x06cursor\x18\x04 \x01(\tR\x06cursor\x12\x14\n" +
+	"\x05limit\x18\x05 \x01(\x05R\x05limit\"g\n" +
+	"\x19ListReactionUsersResponse\x12)\n" +
+	"\x05users\x18\x01 \x03(\v2\x13.api.v1.UserProfileR\x05users\x12\x1f\n" +
+	"\vnext_cursor\x18\x02 \x01(\tR\n" +
+	"nextCursor\"Q\n" +
+	"\x11PinMessageRequest\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\"I\n" +
+	"\x12PinMessageResponse\x12\x16\n" +
+	"\x06pinned\x18\x01 \x01(\bR\x06pinned\x12\x1b\n" +
+	"\tpinned_at\x18\x02 \x01(\x03R\bpinnedAt\"S\n" +
+	"\x13UnpinMessageRequest\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\"2\n" +
+	"\x14UnpinMessageResponse\x12\x1a\n" +
+	"\bunpinned\x18\x01 \x01(\bR\bunpinned\":\n" +
+	"\x19ListPinnedMessagesRequest\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x01 \x01(\x03R\tchannelId\"I\n" +
+	"\x1aListPinnedMessagesResponse\x12+\n" +
+	"\x05items\x18\x01 \x03(\v2\x15.api.v1.PinnedMessageR\x05items\"5\n" +
+	"\x14TriggerTypingRequest\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x01 \x01(\x03R\tchannelId\"6\n" +
+	"\x15TriggerTypingResponse\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x01 \x01(\x03R\texpiresAt\"!\n" +
+	"\x1fListNotificationSettingsRequest\"[\n" +
+	" ListNotificationSettingsResponse\x127\n" +
+	"\bsettings\x18\x01 \x03(\v2\x1b.api.v1.NotificationSettingR\bsettings\"\xd2\x02\n" +
+	" UpdateNotificationSettingRequest\x12<\n" +
+	"\n" +
+	"scope_type\x18\x01 \x01(\x0e2\x1d.api.v1.NotificationScopeTypeR\tscopeType\x12\x1b\n" +
+	"\ttarget_id\x18\x02 \x01(\x03R\btargetId\x12H\n" +
+	"\x12notification_level\x18\x03 \x01(\x0e2\x19.api.v1.NotificationLevelR\x11notificationLevel\x12\x14\n" +
+	"\x05muted\x18\x04 \x01(\bR\x05muted\x12\x1f\n" +
+	"\vmuted_until\x18\x05 \x01(\x03R\n" +
+	"mutedUntil\x12+\n" +
+	"\x11suppress_everyone\x18\x06 \x01(\bR\x10suppressEveryone\x12%\n" +
+	"\x0esuppress_roles\x18\a \x01(\bR\rsuppressRoles\"Z\n" +
+	"!UpdateNotificationSettingResponse\x125\n" +
+	"\asetting\x18\x01 \x01(\v2\x1b.api.v1.NotificationSettingR\asetting*~\n" +
 	"\vMessageType\x12\x1c\n" +
 	"\x18MESSAGE_TYPE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14MESSAGE_TYPE_DEFAULT\x10\x01\x12\x16\n" +
@@ -4321,11 +7052,21 @@ const file_api_v1_message_proto_rawDesc = "" +
 	"\vMessageFlag\x12\x1c\n" +
 	"\x18MESSAGE_FLAG_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MESSAGE_FLAG_HAS_THREAD\x10 \x12(\n" +
-	"#MESSAGE_FLAG_SUPPRESS_NOTIFICATIONS\x10\x80 *\x7f\n" +
+	"#MESSAGE_FLAG_SUPPRESS_NOTIFICATIONS\x10\x80 *\x88\x01\n" +
+	"\x15NotificationScopeType\x12'\n" +
+	"#NOTIFICATION_SCOPE_TYPE_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dNOTIFICATION_SCOPE_TYPE_GUILD\x10\x01\x12#\n" +
+	"\x1fNOTIFICATION_SCOPE_TYPE_CHANNEL\x10\x02*\xc2\x01\n" +
+	"\x11NotificationLevel\x12\"\n" +
+	"\x1eNOTIFICATION_LEVEL_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aNOTIFICATION_LEVEL_INHERIT\x10\x01\x12#\n" +
+	"\x1fNOTIFICATION_LEVEL_ALL_MESSAGES\x10\x02\x12$\n" +
+	" NOTIFICATION_LEVEL_ONLY_MENTIONS\x10\x03\x12\x1e\n" +
+	"\x1aNOTIFICATION_LEVEL_NOTHING\x10\x04*\x7f\n" +
 	"\x12ReadStateScopeType\x12%\n" +
 	"!READ_STATE_SCOPE_TYPE_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bREAD_STATE_SCOPE_TYPE_GUILD\x10\x01\x12!\n" +
-	"\x1dREAD_STATE_SCOPE_TYPE_ALL_DMS\x10\x022\x80\b\n" +
+	"\x1dREAD_STATE_SCOPE_TYPE_ALL_DMS\x10\x022\x8f\x0e\n" +
 	"\x0eMessageService\x12L\n" +
 	"\rCreateMessage\x12\x1c.api.v1.CreateMessageRequest\x1a\x1d.api.v1.CreateMessageResponse\x12L\n" +
 	"\rUpdateMessage\x12\x1c.api.v1.UpdateMessageRequest\x1a\x1d.api.v1.UpdateMessageResponse\x12L\n" +
@@ -4340,100 +7081,163 @@ const file_api_v1_message_proto_rawDesc = "" +
 	"\x0eListDmChannels\x12\x1d.api.v1.ListDmChannelsRequest\x1a\x1e.api.v1.ListDmChannelsResponse\x12C\n" +
 	"\n" +
 	"AckMessage\x12\x19.api.v1.AckMessageRequest\x1a\x1a.api.v1.AckMessageResponse\x12L\n" +
-	"\rGetReadStates\x12\x1c.api.v1.GetReadStatesRequest\x1a\x1d.api.v1.GetReadStatesResponseB\x7f\n" +
+	"\rGetReadStates\x12\x1c.api.v1.GetReadStatesRequest\x1a\x1d.api.v1.GetReadStatesResponse\x12F\n" +
+	"\vAddReaction\x12\x1a.api.v1.AddReactionRequest\x1a\x1b.api.v1.AddReactionResponse\x12O\n" +
+	"\x0eRemoveReaction\x12\x1d.api.v1.RemoveReactionRequest\x1a\x1e.api.v1.RemoveReactionResponse\x12X\n" +
+	"\x11ListReactionUsers\x12 .api.v1.ListReactionUsersRequest\x1a!.api.v1.ListReactionUsersResponse\x12C\n" +
+	"\n" +
+	"PinMessage\x12\x19.api.v1.PinMessageRequest\x1a\x1a.api.v1.PinMessageResponse\x12I\n" +
+	"\fUnpinMessage\x12\x1b.api.v1.UnpinMessageRequest\x1a\x1c.api.v1.UnpinMessageResponse\x12[\n" +
+	"\x12ListPinnedMessages\x12!.api.v1.ListPinnedMessagesRequest\x1a\".api.v1.ListPinnedMessagesResponse\x12L\n" +
+	"\rTriggerTyping\x12\x1c.api.v1.TriggerTypingRequest\x1a\x1d.api.v1.TriggerTypingResponse\x12m\n" +
+	"\x18ListNotificationSettings\x12'.api.v1.ListNotificationSettingsRequest\x1a(.api.v1.ListNotificationSettingsResponse\x12p\n" +
+	"\x19UpdateNotificationSetting\x12(.api.v1.UpdateNotificationSettingRequest\x1a).api.v1.UpdateNotificationSettingResponseB\x7f\n" +
 	"\n" +
 	"com.api.v1B\fMessageProtoP\x01Z*github.com/soasurs/cordis/gen/api/v1;apiv1\xa2\x02\x03AXX\xaa\x02\x06Api.V1\xca\x02\x06Api\\V1\xe2\x02\x12Api\\V1\\GPBMetadata\xea\x02\aApi::V1b\beditionsp\xe8\a"
 
-var file_api_v1_message_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_api_v1_message_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_api_v1_message_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_api_v1_message_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_api_v1_message_proto_goTypes = []any{
-	(MessageType)(0),                         // 0: api.v1.MessageType
-	(MessageFlag)(0),                         // 1: api.v1.MessageFlag
-	(ReadStateScopeType)(0),                  // 2: api.v1.ReadStateScopeType
-	(*ChannelReadState)(nil),                 // 3: api.v1.ChannelReadState
-	(*DmChannel)(nil),                        // 4: api.v1.DmChannel
-	(*Message)(nil),                          // 5: api.v1.Message
-	(*Attachment)(nil),                       // 6: api.v1.Attachment
-	(*CreateAttachmentUploadRequest)(nil),    // 7: api.v1.CreateAttachmentUploadRequest
-	(*CreateAttachmentUploadResponse)(nil),   // 8: api.v1.CreateAttachmentUploadResponse
-	(*CompleteAttachmentUploadRequest)(nil),  // 9: api.v1.CompleteAttachmentUploadRequest
-	(*CompleteAttachmentUploadResponse)(nil), // 10: api.v1.CompleteAttachmentUploadResponse
-	(*AbortAttachmentUploadRequest)(nil),     // 11: api.v1.AbortAttachmentUploadRequest
-	(*AbortAttachmentUploadResponse)(nil),    // 12: api.v1.AbortAttachmentUploadResponse
-	(*AttachmentList)(nil),                   // 13: api.v1.AttachmentList
-	(*CreateMessageRequest)(nil),             // 14: api.v1.CreateMessageRequest
-	(*CreateMessageResponse)(nil),            // 15: api.v1.CreateMessageResponse
-	(*UpdateMessageRequest)(nil),             // 16: api.v1.UpdateMessageRequest
-	(*UpdateMessageResponse)(nil),            // 17: api.v1.UpdateMessageResponse
-	(*DeleteMessageRequest)(nil),             // 18: api.v1.DeleteMessageRequest
-	(*DeleteMessageResponse)(nil),            // 19: api.v1.DeleteMessageResponse
-	(*GetMessageRequest)(nil),                // 20: api.v1.GetMessageRequest
-	(*GetMessageResponse)(nil),               // 21: api.v1.GetMessageResponse
-	(*ListMessagesRequest)(nil),              // 22: api.v1.ListMessagesRequest
-	(*ListMessagesResponse)(nil),             // 23: api.v1.ListMessagesResponse
-	(*CreateDmChannelRequest)(nil),           // 24: api.v1.CreateDmChannelRequest
-	(*CreateDmChannelResponse)(nil),          // 25: api.v1.CreateDmChannelResponse
-	(*ListDmChannelsRequest)(nil),            // 26: api.v1.ListDmChannelsRequest
-	(*ListDmChannelsResponse)(nil),           // 27: api.v1.ListDmChannelsResponse
-	(*AckMessageRequest)(nil),                // 28: api.v1.AckMessageRequest
-	(*AckMessageResponse)(nil),               // 29: api.v1.AckMessageResponse
-	(*GetReadStatesRequest)(nil),             // 30: api.v1.GetReadStatesRequest
-	(*GetReadStatesResponse)(nil),            // 31: api.v1.GetReadStatesResponse
-	nil,                                      // 32: api.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
-	(*UserProfile)(nil),                      // 33: api.v1.UserProfile
-	(UploadStatus)(0),                        // 34: api.v1.UploadStatus
+	(MessageType)(0),                          // 0: api.v1.MessageType
+	(MessageFlag)(0),                          // 1: api.v1.MessageFlag
+	(NotificationScopeType)(0),                // 2: api.v1.NotificationScopeType
+	(NotificationLevel)(0),                    // 3: api.v1.NotificationLevel
+	(ReadStateScopeType)(0),                   // 4: api.v1.ReadStateScopeType
+	(*ChannelReadState)(nil),                  // 5: api.v1.ChannelReadState
+	(*DmChannel)(nil),                         // 6: api.v1.DmChannel
+	(*Message)(nil),                           // 7: api.v1.Message
+	(*MessageReaction)(nil),                   // 8: api.v1.MessageReaction
+	(*PinnedMessage)(nil),                     // 9: api.v1.PinnedMessage
+	(*NotificationSetting)(nil),               // 10: api.v1.NotificationSetting
+	(*Attachment)(nil),                        // 11: api.v1.Attachment
+	(*CreateAttachmentUploadRequest)(nil),     // 12: api.v1.CreateAttachmentUploadRequest
+	(*CreateAttachmentUploadResponse)(nil),    // 13: api.v1.CreateAttachmentUploadResponse
+	(*CompleteAttachmentUploadRequest)(nil),   // 14: api.v1.CompleteAttachmentUploadRequest
+	(*CompleteAttachmentUploadResponse)(nil),  // 15: api.v1.CompleteAttachmentUploadResponse
+	(*AbortAttachmentUploadRequest)(nil),      // 16: api.v1.AbortAttachmentUploadRequest
+	(*AbortAttachmentUploadResponse)(nil),     // 17: api.v1.AbortAttachmentUploadResponse
+	(*AttachmentList)(nil),                    // 18: api.v1.AttachmentList
+	(*CreateMessageRequest)(nil),              // 19: api.v1.CreateMessageRequest
+	(*CreateMessageResponse)(nil),             // 20: api.v1.CreateMessageResponse
+	(*UpdateMessageRequest)(nil),              // 21: api.v1.UpdateMessageRequest
+	(*UpdateMessageResponse)(nil),             // 22: api.v1.UpdateMessageResponse
+	(*DeleteMessageRequest)(nil),              // 23: api.v1.DeleteMessageRequest
+	(*DeleteMessageResponse)(nil),             // 24: api.v1.DeleteMessageResponse
+	(*GetMessageRequest)(nil),                 // 25: api.v1.GetMessageRequest
+	(*GetMessageResponse)(nil),                // 26: api.v1.GetMessageResponse
+	(*ListMessagesRequest)(nil),               // 27: api.v1.ListMessagesRequest
+	(*ListMessagesResponse)(nil),              // 28: api.v1.ListMessagesResponse
+	(*CreateDmChannelRequest)(nil),            // 29: api.v1.CreateDmChannelRequest
+	(*CreateDmChannelResponse)(nil),           // 30: api.v1.CreateDmChannelResponse
+	(*ListDmChannelsRequest)(nil),             // 31: api.v1.ListDmChannelsRequest
+	(*ListDmChannelsResponse)(nil),            // 32: api.v1.ListDmChannelsResponse
+	(*AckMessageRequest)(nil),                 // 33: api.v1.AckMessageRequest
+	(*AckMessageResponse)(nil),                // 34: api.v1.AckMessageResponse
+	(*GetReadStatesRequest)(nil),              // 35: api.v1.GetReadStatesRequest
+	(*GetReadStatesResponse)(nil),             // 36: api.v1.GetReadStatesResponse
+	(*AddReactionRequest)(nil),                // 37: api.v1.AddReactionRequest
+	(*AddReactionResponse)(nil),               // 38: api.v1.AddReactionResponse
+	(*RemoveReactionRequest)(nil),             // 39: api.v1.RemoveReactionRequest
+	(*RemoveReactionResponse)(nil),            // 40: api.v1.RemoveReactionResponse
+	(*ListReactionUsersRequest)(nil),          // 41: api.v1.ListReactionUsersRequest
+	(*ListReactionUsersResponse)(nil),         // 42: api.v1.ListReactionUsersResponse
+	(*PinMessageRequest)(nil),                 // 43: api.v1.PinMessageRequest
+	(*PinMessageResponse)(nil),                // 44: api.v1.PinMessageResponse
+	(*UnpinMessageRequest)(nil),               // 45: api.v1.UnpinMessageRequest
+	(*UnpinMessageResponse)(nil),              // 46: api.v1.UnpinMessageResponse
+	(*ListPinnedMessagesRequest)(nil),         // 47: api.v1.ListPinnedMessagesRequest
+	(*ListPinnedMessagesResponse)(nil),        // 48: api.v1.ListPinnedMessagesResponse
+	(*TriggerTypingRequest)(nil),              // 49: api.v1.TriggerTypingRequest
+	(*TriggerTypingResponse)(nil),             // 50: api.v1.TriggerTypingResponse
+	(*ListNotificationSettingsRequest)(nil),   // 51: api.v1.ListNotificationSettingsRequest
+	(*ListNotificationSettingsResponse)(nil),  // 52: api.v1.ListNotificationSettingsResponse
+	(*UpdateNotificationSettingRequest)(nil),  // 53: api.v1.UpdateNotificationSettingRequest
+	(*UpdateNotificationSettingResponse)(nil), // 54: api.v1.UpdateNotificationSettingResponse
+	nil,                 // 55: api.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
+	(*UserProfile)(nil), // 56: api.v1.UserProfile
+	(UploadStatus)(0),   // 57: api.v1.UploadStatus
 }
 var file_api_v1_message_proto_depIdxs = []int32{
-	33, // 0: api.v1.DmChannel.recipient:type_name -> api.v1.UserProfile
-	33, // 1: api.v1.Message.author:type_name -> api.v1.UserProfile
+	56, // 0: api.v1.DmChannel.recipient:type_name -> api.v1.UserProfile
+	56, // 1: api.v1.Message.author:type_name -> api.v1.UserProfile
 	0,  // 2: api.v1.Message.type:type_name -> api.v1.MessageType
-	6,  // 3: api.v1.Message.attachments:type_name -> api.v1.Attachment
-	32, // 4: api.v1.CreateAttachmentUploadResponse.request_headers:type_name -> api.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
-	34, // 5: api.v1.CreateAttachmentUploadResponse.status:type_name -> api.v1.UploadStatus
-	6,  // 6: api.v1.CompleteAttachmentUploadResponse.attachment:type_name -> api.v1.Attachment
-	6,  // 7: api.v1.AttachmentList.attachments:type_name -> api.v1.Attachment
-	0,  // 8: api.v1.CreateMessageRequest.type:type_name -> api.v1.MessageType
-	6,  // 9: api.v1.CreateMessageRequest.attachments:type_name -> api.v1.Attachment
-	5,  // 10: api.v1.CreateMessageResponse.message:type_name -> api.v1.Message
-	13, // 11: api.v1.UpdateMessageRequest.attachments:type_name -> api.v1.AttachmentList
-	5,  // 12: api.v1.UpdateMessageResponse.message:type_name -> api.v1.Message
-	5,  // 13: api.v1.GetMessageResponse.message:type_name -> api.v1.Message
-	5,  // 14: api.v1.ListMessagesResponse.messages:type_name -> api.v1.Message
-	4,  // 15: api.v1.CreateDmChannelResponse.channel:type_name -> api.v1.DmChannel
-	4,  // 16: api.v1.ListDmChannelsResponse.channels:type_name -> api.v1.DmChannel
-	3,  // 17: api.v1.AckMessageResponse.read_state:type_name -> api.v1.ChannelReadState
-	2,  // 18: api.v1.GetReadStatesRequest.scope:type_name -> api.v1.ReadStateScopeType
-	4,  // 19: api.v1.GetReadStatesResponse.dm_channels:type_name -> api.v1.DmChannel
-	3,  // 20: api.v1.GetReadStatesResponse.read_states:type_name -> api.v1.ChannelReadState
-	14, // 21: api.v1.MessageService.CreateMessage:input_type -> api.v1.CreateMessageRequest
-	16, // 22: api.v1.MessageService.UpdateMessage:input_type -> api.v1.UpdateMessageRequest
-	18, // 23: api.v1.MessageService.DeleteMessage:input_type -> api.v1.DeleteMessageRequest
-	20, // 24: api.v1.MessageService.GetMessage:input_type -> api.v1.GetMessageRequest
-	22, // 25: api.v1.MessageService.ListMessages:input_type -> api.v1.ListMessagesRequest
-	7,  // 26: api.v1.MessageService.CreateAttachmentUpload:input_type -> api.v1.CreateAttachmentUploadRequest
-	9,  // 27: api.v1.MessageService.CompleteAttachmentUpload:input_type -> api.v1.CompleteAttachmentUploadRequest
-	11, // 28: api.v1.MessageService.AbortAttachmentUpload:input_type -> api.v1.AbortAttachmentUploadRequest
-	24, // 29: api.v1.MessageService.CreateDmChannel:input_type -> api.v1.CreateDmChannelRequest
-	26, // 30: api.v1.MessageService.ListDmChannels:input_type -> api.v1.ListDmChannelsRequest
-	28, // 31: api.v1.MessageService.AckMessage:input_type -> api.v1.AckMessageRequest
-	30, // 32: api.v1.MessageService.GetReadStates:input_type -> api.v1.GetReadStatesRequest
-	15, // 33: api.v1.MessageService.CreateMessage:output_type -> api.v1.CreateMessageResponse
-	17, // 34: api.v1.MessageService.UpdateMessage:output_type -> api.v1.UpdateMessageResponse
-	19, // 35: api.v1.MessageService.DeleteMessage:output_type -> api.v1.DeleteMessageResponse
-	21, // 36: api.v1.MessageService.GetMessage:output_type -> api.v1.GetMessageResponse
-	23, // 37: api.v1.MessageService.ListMessages:output_type -> api.v1.ListMessagesResponse
-	8,  // 38: api.v1.MessageService.CreateAttachmentUpload:output_type -> api.v1.CreateAttachmentUploadResponse
-	10, // 39: api.v1.MessageService.CompleteAttachmentUpload:output_type -> api.v1.CompleteAttachmentUploadResponse
-	12, // 40: api.v1.MessageService.AbortAttachmentUpload:output_type -> api.v1.AbortAttachmentUploadResponse
-	25, // 41: api.v1.MessageService.CreateDmChannel:output_type -> api.v1.CreateDmChannelResponse
-	27, // 42: api.v1.MessageService.ListDmChannels:output_type -> api.v1.ListDmChannelsResponse
-	29, // 43: api.v1.MessageService.AckMessage:output_type -> api.v1.AckMessageResponse
-	31, // 44: api.v1.MessageService.GetReadStates:output_type -> api.v1.GetReadStatesResponse
-	33, // [33:45] is the sub-list for method output_type
-	21, // [21:33] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	11, // 3: api.v1.Message.attachments:type_name -> api.v1.Attachment
+	8,  // 4: api.v1.Message.reactions:type_name -> api.v1.MessageReaction
+	7,  // 5: api.v1.PinnedMessage.message:type_name -> api.v1.Message
+	2,  // 6: api.v1.NotificationSetting.scope_type:type_name -> api.v1.NotificationScopeType
+	3,  // 7: api.v1.NotificationSetting.notification_level:type_name -> api.v1.NotificationLevel
+	55, // 8: api.v1.CreateAttachmentUploadResponse.request_headers:type_name -> api.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
+	57, // 9: api.v1.CreateAttachmentUploadResponse.status:type_name -> api.v1.UploadStatus
+	11, // 10: api.v1.CompleteAttachmentUploadResponse.attachment:type_name -> api.v1.Attachment
+	11, // 11: api.v1.AttachmentList.attachments:type_name -> api.v1.Attachment
+	0,  // 12: api.v1.CreateMessageRequest.type:type_name -> api.v1.MessageType
+	11, // 13: api.v1.CreateMessageRequest.attachments:type_name -> api.v1.Attachment
+	7,  // 14: api.v1.CreateMessageResponse.message:type_name -> api.v1.Message
+	18, // 15: api.v1.UpdateMessageRequest.attachments:type_name -> api.v1.AttachmentList
+	7,  // 16: api.v1.UpdateMessageResponse.message:type_name -> api.v1.Message
+	7,  // 17: api.v1.GetMessageResponse.message:type_name -> api.v1.Message
+	7,  // 18: api.v1.ListMessagesResponse.messages:type_name -> api.v1.Message
+	6,  // 19: api.v1.CreateDmChannelResponse.channel:type_name -> api.v1.DmChannel
+	6,  // 20: api.v1.ListDmChannelsResponse.channels:type_name -> api.v1.DmChannel
+	5,  // 21: api.v1.AckMessageResponse.read_state:type_name -> api.v1.ChannelReadState
+	4,  // 22: api.v1.GetReadStatesRequest.scope:type_name -> api.v1.ReadStateScopeType
+	6,  // 23: api.v1.GetReadStatesResponse.dm_channels:type_name -> api.v1.DmChannel
+	5,  // 24: api.v1.GetReadStatesResponse.read_states:type_name -> api.v1.ChannelReadState
+	8,  // 25: api.v1.AddReactionResponse.reaction:type_name -> api.v1.MessageReaction
+	8,  // 26: api.v1.RemoveReactionResponse.reaction:type_name -> api.v1.MessageReaction
+	56, // 27: api.v1.ListReactionUsersResponse.users:type_name -> api.v1.UserProfile
+	9,  // 28: api.v1.ListPinnedMessagesResponse.items:type_name -> api.v1.PinnedMessage
+	10, // 29: api.v1.ListNotificationSettingsResponse.settings:type_name -> api.v1.NotificationSetting
+	2,  // 30: api.v1.UpdateNotificationSettingRequest.scope_type:type_name -> api.v1.NotificationScopeType
+	3,  // 31: api.v1.UpdateNotificationSettingRequest.notification_level:type_name -> api.v1.NotificationLevel
+	10, // 32: api.v1.UpdateNotificationSettingResponse.setting:type_name -> api.v1.NotificationSetting
+	19, // 33: api.v1.MessageService.CreateMessage:input_type -> api.v1.CreateMessageRequest
+	21, // 34: api.v1.MessageService.UpdateMessage:input_type -> api.v1.UpdateMessageRequest
+	23, // 35: api.v1.MessageService.DeleteMessage:input_type -> api.v1.DeleteMessageRequest
+	25, // 36: api.v1.MessageService.GetMessage:input_type -> api.v1.GetMessageRequest
+	27, // 37: api.v1.MessageService.ListMessages:input_type -> api.v1.ListMessagesRequest
+	12, // 38: api.v1.MessageService.CreateAttachmentUpload:input_type -> api.v1.CreateAttachmentUploadRequest
+	14, // 39: api.v1.MessageService.CompleteAttachmentUpload:input_type -> api.v1.CompleteAttachmentUploadRequest
+	16, // 40: api.v1.MessageService.AbortAttachmentUpload:input_type -> api.v1.AbortAttachmentUploadRequest
+	29, // 41: api.v1.MessageService.CreateDmChannel:input_type -> api.v1.CreateDmChannelRequest
+	31, // 42: api.v1.MessageService.ListDmChannels:input_type -> api.v1.ListDmChannelsRequest
+	33, // 43: api.v1.MessageService.AckMessage:input_type -> api.v1.AckMessageRequest
+	35, // 44: api.v1.MessageService.GetReadStates:input_type -> api.v1.GetReadStatesRequest
+	37, // 45: api.v1.MessageService.AddReaction:input_type -> api.v1.AddReactionRequest
+	39, // 46: api.v1.MessageService.RemoveReaction:input_type -> api.v1.RemoveReactionRequest
+	41, // 47: api.v1.MessageService.ListReactionUsers:input_type -> api.v1.ListReactionUsersRequest
+	43, // 48: api.v1.MessageService.PinMessage:input_type -> api.v1.PinMessageRequest
+	45, // 49: api.v1.MessageService.UnpinMessage:input_type -> api.v1.UnpinMessageRequest
+	47, // 50: api.v1.MessageService.ListPinnedMessages:input_type -> api.v1.ListPinnedMessagesRequest
+	49, // 51: api.v1.MessageService.TriggerTyping:input_type -> api.v1.TriggerTypingRequest
+	51, // 52: api.v1.MessageService.ListNotificationSettings:input_type -> api.v1.ListNotificationSettingsRequest
+	53, // 53: api.v1.MessageService.UpdateNotificationSetting:input_type -> api.v1.UpdateNotificationSettingRequest
+	20, // 54: api.v1.MessageService.CreateMessage:output_type -> api.v1.CreateMessageResponse
+	22, // 55: api.v1.MessageService.UpdateMessage:output_type -> api.v1.UpdateMessageResponse
+	24, // 56: api.v1.MessageService.DeleteMessage:output_type -> api.v1.DeleteMessageResponse
+	26, // 57: api.v1.MessageService.GetMessage:output_type -> api.v1.GetMessageResponse
+	28, // 58: api.v1.MessageService.ListMessages:output_type -> api.v1.ListMessagesResponse
+	13, // 59: api.v1.MessageService.CreateAttachmentUpload:output_type -> api.v1.CreateAttachmentUploadResponse
+	15, // 60: api.v1.MessageService.CompleteAttachmentUpload:output_type -> api.v1.CompleteAttachmentUploadResponse
+	17, // 61: api.v1.MessageService.AbortAttachmentUpload:output_type -> api.v1.AbortAttachmentUploadResponse
+	30, // 62: api.v1.MessageService.CreateDmChannel:output_type -> api.v1.CreateDmChannelResponse
+	32, // 63: api.v1.MessageService.ListDmChannels:output_type -> api.v1.ListDmChannelsResponse
+	34, // 64: api.v1.MessageService.AckMessage:output_type -> api.v1.AckMessageResponse
+	36, // 65: api.v1.MessageService.GetReadStates:output_type -> api.v1.GetReadStatesResponse
+	38, // 66: api.v1.MessageService.AddReaction:output_type -> api.v1.AddReactionResponse
+	40, // 67: api.v1.MessageService.RemoveReaction:output_type -> api.v1.RemoveReactionResponse
+	42, // 68: api.v1.MessageService.ListReactionUsers:output_type -> api.v1.ListReactionUsersResponse
+	44, // 69: api.v1.MessageService.PinMessage:output_type -> api.v1.PinMessageResponse
+	46, // 70: api.v1.MessageService.UnpinMessage:output_type -> api.v1.UnpinMessageResponse
+	48, // 71: api.v1.MessageService.ListPinnedMessages:output_type -> api.v1.ListPinnedMessagesResponse
+	50, // 72: api.v1.MessageService.TriggerTyping:output_type -> api.v1.TriggerTypingResponse
+	52, // 73: api.v1.MessageService.ListNotificationSettings:output_type -> api.v1.ListNotificationSettingsResponse
+	54, // 74: api.v1.MessageService.UpdateNotificationSetting:output_type -> api.v1.UpdateNotificationSettingResponse
+	54, // [54:75] is the sub-list for method output_type
+	33, // [33:54] is the sub-list for method input_type
+	33, // [33:33] is the sub-list for extension type_name
+	33, // [33:33] is the sub-list for extension extendee
+	0,  // [0:33] is the sub-list for field type_name
 }
 
 func init() { file_api_v1_message_proto_init() }
@@ -4443,7 +7247,7 @@ func file_api_v1_message_proto_init() {
 	}
 	file_api_v1_media_proto_init()
 	file_api_v1_user_proto_init()
-	file_api_v1_message_proto_msgTypes[19].OneofWrappers = []any{
+	file_api_v1_message_proto_msgTypes[22].OneofWrappers = []any{
 		(*listMessagesRequest_Before)(nil),
 		(*listMessagesRequest_After)(nil),
 		(*listMessagesRequest_Around)(nil),
@@ -4453,8 +7257,8 @@ func file_api_v1_message_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_v1_message_proto_rawDesc), len(file_api_v1_message_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   30,
+			NumEnums:      5,
+			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

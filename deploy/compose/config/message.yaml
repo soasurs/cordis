@@ -31,6 +31,8 @@ readStates:
 limits:
   attachmentsPerMessage: 10
   mentionsPerMessage: 100
+  reactionsPerMessage: 20
+  pinnedMessagesPerChannel: 50
 
 idempotency:
   keyMaxLength: 255

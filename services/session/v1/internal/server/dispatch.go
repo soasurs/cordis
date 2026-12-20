@@ -153,26 +153,32 @@ func (s *Server) DispatchGuildMessageEvent(ctx context.Context, req *sessionv1.D
 	}
 
 	switch eventType {
-	case realtime.EventMessageCreated, realtime.EventMessageUpdated, realtime.EventMessageDeleted:
+	case realtime.EventMessageCreated, realtime.EventMessageUpdated, realtime.EventMessageDeleted,
+		realtime.EventMessageReactionAdded, realtime.EventMessageReactionRemoved,
+		realtime.EventMessagePinned, realtime.EventMessageUnpinned,
+		realtime.EventTypingStarted:
 	default:
 		return nil, status.Error(codes.InvalidArgument, "guild message event type is invalid")
 	}
 
+	ephemeral := req.GetEvent().GetEphemeral()
 	idempotencyKey := req.GetEvent().GetIdempotencyKey()
-	if idempotencyKey <= 0 {
-		return nil, status.Error(codes.InvalidArgument, "idempotency key is required")
-	}
-	if !s.dedup.checkAndAdd(routeKindGuildMsg, req.GetGuildId(), idempotencyKey, eventType, dedupTTL) {
-		resp := new(sessionv1.DispatchGuildMessageEventResponse)
-		return resp, nil
-	}
-	if !s.watermarks.accept(routeKindGuildMsg, req.GetGuildId(), req.GetChannelId(), req.GetEvent().GetStreamSequence()) {
-		resp := new(sessionv1.DispatchGuildMessageEventResponse)
-		return resp, nil
+	if !ephemeral {
+		if idempotencyKey <= 0 {
+			return nil, status.Error(codes.InvalidArgument, "idempotency key is required")
+		}
+		if !s.dedup.checkAndAdd(routeKindGuildMsg, req.GetGuildId(), idempotencyKey, eventType, dedupTTL) {
+			resp := new(sessionv1.DispatchGuildMessageEventResponse)
+			return resp, nil
+		}
+		if !s.watermarks.accept(routeKindGuildMsg, req.GetGuildId(), req.GetChannelId(), req.GetEvent().GetStreamSequence()) {
+			resp := new(sessionv1.DispatchGuildMessageEventResponse)
+			return resp, nil
+		}
 	}
 
 	resp := new(sessionv1.DispatchGuildMessageEventResponse)
-	resp.SetDelivered(int32(s.dispatchVisibleGuildChannel(ctx, req.GetGuildId(), req.GetChannelId(), eventType, payload)))
+	resp.SetDelivered(int32(s.dispatchVisibleGuildChannel(ctx, req.GetGuildId(), req.GetChannelId(), eventType, payload, ephemeral)))
 	return resp, nil
 }
 
@@ -181,6 +187,7 @@ func (s *Server) dispatchVisibleGuildChannel(
 	guildID, channelID int64,
 	eventType string,
 	payload []byte,
+	ephemeral bool,
 ) int {
 	byUser := make(map[int64][]*logicalSession)
 	for _, session := range s.guildSessions(guildID) {
@@ -196,11 +203,17 @@ func (s *Server) dispatchVisibleGuildChannel(
 				logx.Field("user_id", userID),
 				logx.Field("error", err),
 			)
-			s.dispatchVisibilityReconcile(sessions, userID, guildID, channelID)
+			if !ephemeral {
+				s.dispatchVisibilityReconcile(sessions, userID, guildID, channelID)
+			}
 			continue
 		}
 		if snapshot.contains(channelID) {
-			delivered += s.dispatchSessions(sessions, eventType, payload)
+			if ephemeral {
+				delivered += s.dispatchTransientSessions(sessions, eventType, payload)
+			} else {
+				delivered += s.dispatchSessions(sessions, eventType, payload)
+			}
 		}
 	}
 	return delivered
@@ -226,38 +239,44 @@ func (s *Server) DispatchUserEvent(_ context.Context, req *sessionv1.DispatchUse
 		return nil, err
 	}
 
+	ephemeral := req.GetEvent().GetEphemeral()
 	idempotencyKey := req.GetEvent().GetIdempotencyKey()
-	if idempotencyKey <= 0 {
-		return nil, status.Error(codes.InvalidArgument, "idempotency key is required")
-	}
-	if eventType == realtime.EventUserProfileUpdated {
-		var routing eventRouting
-		if err := json.Unmarshal(payload, &routing); err != nil || parseID(routing.UserID) <= 0 {
-			return nil, status.Error(codes.InvalidArgument, "profile user id is required")
+	if !ephemeral {
+		if idempotencyKey <= 0 {
+			return nil, status.Error(codes.InvalidArgument, "idempotency key is required")
 		}
-	}
-	if !s.dedup.checkAndAdd(routeKindUser, req.GetUserId(), idempotencyKey, eventType, dedupTTL) {
-		resp := new(sessionv1.DispatchUserEventResponse)
-		return resp, nil
-	}
-	if eventType == realtime.EventMessageCreated || eventType == realtime.EventMessageUpdated || eventType == realtime.EventMessageDeleted {
-		var routing eventRouting
-		if err := json.Unmarshal(payload, &routing); err != nil || parseID(routing.ChannelID) <= 0 {
-			return nil, status.Error(codes.InvalidArgument, "message event channel id is required")
+		if eventType == realtime.EventUserProfileUpdated {
+			var routing eventRouting
+			if err := json.Unmarshal(payload, &routing); err != nil || parseID(routing.UserID) <= 0 {
+				return nil, status.Error(codes.InvalidArgument, "profile user id is required")
+			}
 		}
-		if !s.watermarks.accept(routeKindUser, req.GetUserId(), parseID(routing.ChannelID), req.GetEvent().GetStreamSequence()) {
+		if !s.dedup.checkAndAdd(routeKindUser, req.GetUserId(), idempotencyKey, eventType, dedupTTL) {
 			resp := new(sessionv1.DispatchUserEventResponse)
 			return resp, nil
+		}
+		if eventType == realtime.EventMessageCreated || eventType == realtime.EventMessageUpdated || eventType == realtime.EventMessageDeleted {
+			var routing eventRouting
+			if err := json.Unmarshal(payload, &routing); err != nil || parseID(routing.ChannelID) <= 0 {
+				return nil, status.Error(codes.InvalidArgument, "message event channel id is required")
+			}
+			if !s.watermarks.accept(routeKindUser, req.GetUserId(), parseID(routing.ChannelID), req.GetEvent().GetStreamSequence()) {
+				resp := new(sessionv1.DispatchUserEventResponse)
+				return resp, nil
+			}
 		}
 	}
 
 	resp := new(sessionv1.DispatchUserEventResponse)
 	sessions := s.userSessions(req.GetUserId())
-	if eventType == realtime.EventUserProfileUpdated {
+	switch {
+	case ephemeral:
+		resp.SetDelivered(int32(s.dispatchTransientSessions(sessions, eventType, payload)))
+	case eventType == realtime.EventUserProfileUpdated:
 		resp.SetDelivered(int32(s.dispatchProfileSessions(sessions, idempotencyKey, eventType, payload)))
-	} else if eventType == realtime.EventPresenceUpdated {
+	case eventType == realtime.EventPresenceUpdated:
 		resp.SetDelivered(int32(s.dispatchPresenceSessions(sessions, idempotencyKey, eventType, payload)))
-	} else {
+	default:
 		resp.SetDelivered(int32(s.dispatchSessions(sessions, eventType, payload)))
 	}
 	return resp, nil
@@ -394,6 +413,27 @@ func (s *Server) dispatchSessions(sessions []*logicalSession, eventType string, 
 		if s.dispatchSession(session, eventType, payload) {
 			delivered++
 		}
+	}
+	return delivered
+}
+
+func (s *Server) dispatchTransientSessions(sessions []*logicalSession, eventType string, payload []byte) int {
+	delivered := 0
+	for _, session := range sessions {
+		session.mu.Lock()
+		if !session.initializing && session.binding != nil {
+			frame := new(sessionv1.ConnectResponse)
+			frame.SetOpcode(opDispatch)
+			frame.SetSequence(0)
+			frame.SetType(eventType)
+			frame.SetJsonPayload(string(payload))
+			select {
+			case session.binding.send <- frame:
+				delivered++
+			default:
+			}
+		}
+		session.mu.Unlock()
 	}
 	return delivered
 }

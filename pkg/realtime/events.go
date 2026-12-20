@@ -19,10 +19,18 @@ const (
 	EventGuildChannelOverwriteUpdated = "guild.channel.overwrite.updated"
 	EventGuildChannelOverwriteDeleted = "guild.channel.overwrite.deleted"
 
-	EventMessageCreated     = "message.created"
-	EventMessageUpdated     = "message.updated"
-	EventMessageDeleted     = "message.deleted"
-	EventMessageReadUpdated = "message.read.updated"
+	EventMessageCreated         = "message.created"
+	EventMessageUpdated         = "message.updated"
+	EventMessageDeleted         = "message.deleted"
+	EventMessageReadUpdated     = "message.read.updated"
+	EventMessageReactionAdded   = "message.reaction.added"
+	EventMessageReactionRemoved = "message.reaction.removed"
+	EventMessagePinned          = "message.pinned"
+	EventMessageUnpinned        = "message.unpinned"
+
+	EventTypingStarted = "typing.started"
+
+	EventNotificationSettingUpdated = "notification.setting.updated"
 
 	EventRelationshipUpdated = "relationship.updated"
 	EventRelationshipRemoved = "relationship.removed"

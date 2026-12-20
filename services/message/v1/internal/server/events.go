@@ -13,11 +13,17 @@ import (
 )
 
 const (
-	EventTypeMessageCreated     = realtime.EventMessageCreated
-	EventTypeMessageUpdated     = realtime.EventMessageUpdated
-	EventTypeMessageDeleted     = realtime.EventMessageDeleted
-	EventTypeMessageReadUpdated = realtime.EventMessageReadUpdated
-	EventTypeDmChannelCreated   = realtime.EventDmChannelCreated
+	EventTypeMessageCreated         = realtime.EventMessageCreated
+	EventTypeMessageUpdated         = realtime.EventMessageUpdated
+	EventTypeMessageDeleted         = realtime.EventMessageDeleted
+	EventTypeMessageReadUpdated     = realtime.EventMessageReadUpdated
+	EventTypeMessageReactionAdded   = realtime.EventMessageReactionAdded
+	EventTypeMessageReactionRemoved = realtime.EventMessageReactionRemoved
+	EventTypeMessagePinned          = realtime.EventMessagePinned
+	EventTypeMessageUnpinned        = realtime.EventMessageUnpinned
+	EventTypeDmChannelCreated       = realtime.EventDmChannelCreated
+	EventTypeTypingStarted          = realtime.EventTypingStarted
+	EventTypeNotificationUpdated    = realtime.EventNotificationSettingUpdated
 )
 
 type eventEnvelope[T any] struct {
@@ -316,6 +322,116 @@ func finalizeEvent(payload []byte, streamSequence int64, deliveryIndex int) ([]b
 	envelope.StreamSequence = streamSequence
 	envelope.DeliveryIndex = deliveryIndex
 	return json.Marshal(envelope)
+}
+
+type reactionEventPayload struct {
+	GuildID     string `json:"guild_id,omitempty"`
+	UserID      string `json:"user_id,omitempty"`
+	ChannelID   string `json:"channel_id"`
+	MessageID   string `json:"message_id"`
+	ActorUserID string `json:"actor_user_id"`
+	Emoji       string `json:"emoji"`
+	Count       int32  `json:"count"`
+}
+
+func newReactionEvents(eventType string, channelID, messageID, actorUserID int64, emoji string, count int32, audience messageAudience, idempotencyKey int64) ([]messageEvent, error) {
+	data := reactionEventPayload{
+		ChannelID:   strconv.FormatInt(channelID, 10),
+		MessageID:   strconv.FormatInt(messageID, 10),
+		ActorUserID: strconv.FormatInt(actorUserID, 10),
+		Emoji:       emoji,
+		Count:       count,
+	}
+	if audience.guildID > 0 {
+		data.GuildID = strconv.FormatInt(audience.guildID, 10)
+		event, err := newEvent(eventType, channelID, data, idempotencyKey, 0)
+		return singleEvent(event, err)
+	}
+	if err := validateDmAudience(audience.userIDs); err != nil {
+		return nil, err
+	}
+	events := make([]messageEvent, 0, len(audience.userIDs))
+	for index, userID := range audience.userIDs {
+		data.UserID = strconv.FormatInt(userID, 10)
+		event, err := newEvent(eventType, channelID, data, idempotencyKey, index)
+		if err != nil {
+			return nil, err
+		}
+		events = append(events, event)
+	}
+	return events, nil
+}
+
+type pinEventPayload struct {
+	GuildID        string `json:"guild_id,omitempty"`
+	UserID         string `json:"user_id,omitempty"`
+	ChannelID      string `json:"channel_id"`
+	MessageID      string `json:"message_id"`
+	PinnedByUserID string `json:"pinned_by_user_id,omitempty"`
+	PinnedAt       int64  `json:"pinned_at,omitempty"`
+}
+
+func newPinEvents(eventType string, channelID, messageID, actorUserID, pinnedAt int64, audience messageAudience, idempotencyKey int64) ([]messageEvent, error) {
+	data := pinEventPayload{
+		ChannelID: strconv.FormatInt(channelID, 10),
+		MessageID: strconv.FormatInt(messageID, 10),
+	}
+	if eventType == EventTypeMessagePinned {
+		data.PinnedByUserID = strconv.FormatInt(actorUserID, 10)
+		data.PinnedAt = pinnedAt
+	}
+	if audience.guildID > 0 {
+		data.GuildID = strconv.FormatInt(audience.guildID, 10)
+		event, err := newEvent(eventType, channelID, data, idempotencyKey, 0)
+		return singleEvent(event, err)
+	}
+	if err := validateDmAudience(audience.userIDs); err != nil {
+		return nil, err
+	}
+	events := make([]messageEvent, 0, len(audience.userIDs))
+	for index, userID := range audience.userIDs {
+		data.UserID = strconv.FormatInt(userID, 10)
+		event, err := newEvent(eventType, channelID, data, idempotencyKey, index)
+		if err != nil {
+			return nil, err
+		}
+		events = append(events, event)
+	}
+	return events, nil
+}
+
+type notificationSettingPayload struct {
+	UserID            string `json:"user_id"`
+	ScopeType         int32  `json:"scope_type"`
+	TargetID          string `json:"target_id"`
+	NotificationLevel int32  `json:"notification_level"`
+	Muted             bool   `json:"muted"`
+	MutedUntil        int64  `json:"muted_until"`
+	SuppressEveryone  bool   `json:"suppress_everyone"`
+	SuppressRoles     bool   `json:"suppress_roles"`
+	UpdatedAt         int64  `json:"updated_at"`
+}
+
+func newNotificationSettingUpdatedEvent(setting *model.NotificationSetting, idempotencyKey int64) (messageEvent, error) {
+	streamKey := fmt.Sprintf("notify:%d:%d:%d", setting.UserID, setting.ScopeType, setting.TargetID)
+	return newUserRoutedEvent(
+		EventTypeNotificationUpdated,
+		streamKey,
+		fmt.Appendf(nil, "%d", setting.UserID),
+		notificationSettingPayload{
+			UserID:            strconv.FormatInt(setting.UserID, 10),
+			ScopeType:         int32(setting.ScopeType),
+			TargetID:          strconv.FormatInt(setting.TargetID, 10),
+			NotificationLevel: int32(setting.NotificationLevel),
+			Muted:             setting.Muted,
+			MutedUntil:        setting.MutedUntil,
+			SuppressEveryone:  setting.SuppressEveryone,
+			SuppressRoles:     setting.SuppressRoles,
+			UpdatedAt:         setting.UpdatedAt,
+		},
+		idempotencyKey,
+		0,
+	)
 }
 
 func attachmentsForEvent(attachments []model.Attachment) []attachmentJSON {

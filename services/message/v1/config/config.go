@@ -6,6 +6,7 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 
 	"github.com/soasurs/cordis/pkg/database"
+	"github.com/soasurs/cordis/pkg/kafka"
 	"github.com/soasurs/cordis/pkg/kafka/partitionconsumer"
 )
 
@@ -38,8 +39,10 @@ type CursorConfig struct {
 
 // ResourceLimitsConfig controls per-message collection limits.
 type ResourceLimitsConfig struct {
-	AttachmentsPerMessage int `json:",default=10"`
-	MentionsPerMessage    int `json:",default=100"`
+	AttachmentsPerMessage    int `json:",default=10"`
+	MentionsPerMessage       int `json:",default=100"`
+	ReactionsPerMessage      int `json:",default=20"`
+	PinnedMessagesPerChannel int `json:",default=50"`
 }
 
 // Attachments returns the attachment limit per message.
@@ -56,6 +59,22 @@ func (c ResourceLimitsConfig) Mentions() int {
 		return 100
 	}
 	return c.MentionsPerMessage
+}
+
+// Reactions returns the distinct emoji reaction limit per message.
+func (c ResourceLimitsConfig) Reactions() int {
+	if c.ReactionsPerMessage <= 0 {
+		return 20
+	}
+	return c.ReactionsPerMessage
+}
+
+// PinnedMessages returns the pinned message limit per channel.
+func (c ResourceLimitsConfig) PinnedMessages() int {
+	if c.PinnedMessagesPerChannel <= 0 {
+		return 50
+	}
+	return c.PinnedMessagesPerChannel
 }
 
 // ReadStatesConfig controls read-state query batch size and aggregate concurrency.
@@ -128,6 +147,25 @@ type KafkaConfig struct {
 	// MentionsConsumerGroup is the consumer group of the mention expansion
 	// worker, which consumes the message event topic.
 	MentionsConsumerGroup string `json:",default=cordis.message.mentions.v1"`
+
+	// PublishTimeoutMs bounds best-effort transient event publishes (e.g. typing).
+	PublishTimeoutMs int `json:",default=2000"`
+}
+
+// ProducerConfig returns the Kafka producer config for best-effort transient events.
+func (c KafkaConfig) ProducerConfig() kafka.ProducerConfig {
+	return kafka.ProducerConfig{
+		Seeds:           c.Seeds,
+		DeliveryTimeout: c.PublishTimeout(),
+	}
+}
+
+// PublishTimeout returns the timeout for best-effort transient event publishes.
+func (c KafkaConfig) PublishTimeout() time.Duration {
+	if c.PublishTimeoutMs <= 0 {
+		return 2 * time.Second
+	}
+	return time.Duration(c.PublishTimeoutMs) * time.Millisecond
 }
 
 // EventTopic returns the message event topic, falling back to the canonical

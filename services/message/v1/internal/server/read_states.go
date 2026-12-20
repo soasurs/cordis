@@ -102,6 +102,15 @@ func (s *messageServer) GetUserReadyState(ctx context.Context, req *messagev1.Ge
 		pbStates = append(pbStates, channelReadStateToProto(st))
 	}
 
+	settings, err := s.svcCtx.Store.ListUserNotificationSettings(ctx, req.GetUserId())
+	if err != nil {
+		return nil, mapStoreError(err)
+	}
+	pbSettings := make([]*messagev1.NotificationSetting, 0, len(settings))
+	for _, setting := range settings {
+		pbSettings = append(pbSettings, notificationSettingToProto(setting))
+	}
+
 	resp := new(messagev1.GetUserReadyStateResponse)
 	values := make([]*messagev1.DmChannel, 0, len(dmChannels))
 	for _, channel := range dmChannels {
@@ -109,6 +118,7 @@ func (s *messageServer) GetUserReadyState(ctx context.Context, req *messagev1.Ge
 	}
 	resp.SetDmChannels(values)
 	resp.SetReadStates(pbStates)
+	resp.SetNotificationSettings(pbSettings)
 	return resp, nil
 }
 

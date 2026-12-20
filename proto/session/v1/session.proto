@@ -158,6 +158,9 @@ message EventEnvelope {
   int64 stream_sequence = 4;
   // Record index within one logical event that fans out to multiple routes.
   int32 delivery_index = 5;
+  // Marks transient events such as typing indicators that skip watermarks,
+  // session sequence numbering, and replay buffers.
+  bool ephemeral = 6;
 }
 
 // DispatchGuildEventRequest fans one event out to a Guild's sessions.

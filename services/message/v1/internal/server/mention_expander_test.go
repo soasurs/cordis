@@ -46,6 +46,22 @@ func TestMentionExpanderIgnoresNonExpansionEvents(t *testing.T) {
 	require.Empty(t, fakeStore.rebuildBatches)
 }
 
+func TestMentionExpanderIgnoresNonMessageEventTypes(t *testing.T) {
+	fakeStore := newFakeStore()
+	expander := &mentionExpander{store: fakeStore, guild: &fakeGuildClient{}}
+
+	records := [][]byte{
+		[]byte(`{"t":"` + EventTypeMessageReactionAdded + `","d":{"channel_id":"10","message_id":"100","actor_user_id":"20","emoji":"👍","count":1},"idempotency_key":"1"}`),
+		[]byte(`{"t":"` + EventTypeMessagePinned + `","d":{"channel_id":"10","message_id":"100","pinned_by_user_id":"20","pinned_at":123},"idempotency_key":"2"}`),
+		[]byte(`{"t":"` + EventTypeTypingStarted + `","d":{"channel_id":"10","actor_user_id":"20","started_at":1,"expires_at":10001},"idempotency_key":"3"}`),
+		[]byte(`{"t":"` + EventTypeNotificationUpdated + `","d":{"user_id":"20","scope_type":1,"target_id":"9001","muted":true},"idempotency_key":"4"}`),
+	}
+	for _, value := range records {
+		require.NoError(t, expander.handleRecord(t.Context(), &kgo.Record{Value: value}))
+	}
+	require.Empty(t, fakeStore.rebuildBatches)
+}
+
 func TestMentionExpanderSkipsMissingOrStaleMessages(t *testing.T) {
 	fakeStore := newFakeStore()
 	expander := &mentionExpander{store: fakeStore, guild: &fakeGuildClient{}}

@@ -34,5 +34,8 @@ func TestSQLStoreWithPostgres(t *testing.T) {
 	t.Run("constraint enforcement", func(t *testing.T) { testConstraintEnforcement(t, store) })
 	t.Run("dm channels", func(t *testing.T) { testDmChannels(t, store) })
 	t.Run("read states", func(t *testing.T) { testReadStates(t, store) })
+	t.Run("reactions", func(t *testing.T) { testMessageReactions(t, store) })
+	t.Run("pins", func(t *testing.T) { testPinnedMessages(t, store) })
+	t.Run("notification settings", func(t *testing.T) { testNotificationSettings(t, store) })
 	t.Run("outbox", func(t *testing.T) { testOutbox(t, store, db) })
 }

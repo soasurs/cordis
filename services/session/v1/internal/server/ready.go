@@ -16,16 +16,17 @@ import (
 )
 
 type readyPayload struct {
-	UserID               string                  `json:"user_id"`
-	AuthSessionID        string                  `json:"auth_session_id"`
-	SessionID            string                  `json:"session_id"`
-	SessionNodeID        string                  `json:"session_node_id"`
-	AccessTokenExpiresAt int64                   `json:"access_token_expires_at"`
-	Guilds               []readyGuild            `json:"guilds"`
-	DmChannels           []readyDmChannel        `json:"dm_channels"`
-	ReadStates           []readyReadState        `json:"read_states"`
-	Presences            []readyPresence         `json:"presences"`
-	PresencePreference   readyPresencePreference `json:"presence_preference"`
+	UserID               string                     `json:"user_id"`
+	AuthSessionID        string                     `json:"auth_session_id"`
+	SessionID            string                     `json:"session_id"`
+	SessionNodeID        string                     `json:"session_node_id"`
+	AccessTokenExpiresAt int64                      `json:"access_token_expires_at"`
+	Guilds               []readyGuild               `json:"guilds"`
+	DmChannels           []readyDmChannel           `json:"dm_channels"`
+	ReadStates           []readyReadState           `json:"read_states"`
+	NotificationSettings []readyNotificationSetting `json:"notification_settings"`
+	Presences            []readyPresence            `json:"presences"`
+	PresencePreference   readyPresencePreference    `json:"presence_preference"`
 }
 
 type readyGuild struct {
@@ -83,10 +84,23 @@ type readyPermissionOverwrite struct {
 }
 
 type readyDmChannel struct {
-	ID          string           `json:"id"`
-	RecipientID string           `json:"recipient_id"`
-	Recipient   readyUserProfile `json:"recipient"`
-	CreatedAt   int64            `json:"created_at"`
+	ID             string           `json:"id"`
+	RecipientID    string           `json:"recipient_id"`
+	Recipient      readyUserProfile `json:"recipient"`
+	CreatedAt      int64            `json:"created_at"`
+	LastMessageID  string           `json:"last_message_id"`
+	LastActivityAt int64            `json:"last_activity_at"`
+}
+
+type readyNotificationSetting struct {
+	ScopeType         int32  `json:"scope_type"`
+	TargetID          string `json:"target_id"`
+	NotificationLevel int32  `json:"notification_level"`
+	Muted             bool   `json:"muted"`
+	MutedUntil        int64  `json:"muted_until"`
+	SuppressEveryone  bool   `json:"suppress_everyone"`
+	SuppressRoles     bool   `json:"suppress_roles"`
+	UpdatedAt         int64  `json:"updated_at"`
 }
 
 type readyUserProfile struct {
@@ -137,6 +151,7 @@ func marshalReady(
 		Guilds:               readyGuildValues(guilds),
 		DmChannels:           readyDmChannelValues(session.userID, messages.GetDmChannels(), profiles),
 		ReadStates:           readyReadStateValues(messages.GetReadStates()),
+		NotificationSettings: readyNotificationSettingValues(messages.GetNotificationSettings()),
 		Presences:            readyPresenceValues(presences),
 		PresencePreference: readyPresencePreference{
 			Status: presencePreferenceName(preference.GetStatus()), Version: idString(preference.GetVersion()),
@@ -239,6 +254,7 @@ func readyDmChannelValues(
 		result = append(result, readyDmChannel{
 			ID: idString(value.GetId()), RecipientID: idString(recipientID),
 			Recipient: readyUserProfileFromProto(profiles[recipientID]), CreatedAt: value.GetCreatedAt(),
+			LastMessageID: idString(value.GetLastMessageId()), LastActivityAt: value.GetLastActivityAt(),
 		})
 	}
 	return result
@@ -349,6 +365,23 @@ func readyReadStateValues(values []*messagev1.ChannelReadState) []readyReadState
 		result = append(result, readyReadState{
 			ChannelID: idString(value.GetChannelId()), LastMessageID: idString(value.GetLastMessageId()),
 			LastReadMessageID: idString(value.GetLastReadMessageId()), MentionCount: value.GetMentionCount(),
+		})
+	}
+	return result
+}
+
+func readyNotificationSettingValues(values []*messagev1.NotificationSetting) []readyNotificationSetting {
+	result := make([]readyNotificationSetting, 0, len(values))
+	for _, value := range values {
+		result = append(result, readyNotificationSetting{
+			ScopeType:         int32(value.GetScopeType()),
+			TargetID:          idString(value.GetTargetId()),
+			NotificationLevel: int32(value.GetNotificationLevel()),
+			Muted:             value.GetMuted(),
+			MutedUntil:        value.GetMutedUntil(),
+			SuppressEveryone:  value.GetSuppressEveryone(),
+			SuppressRoles:     value.GetSuppressRoles(),
+			UpdatedAt:         value.GetUpdatedAt(),
 		})
 	}
 	return result

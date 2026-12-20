@@ -36,6 +36,24 @@ service MessageService {
   rpc AckMessage(AckMessageRequest) returns (AckMessageResponse);
   // GetReadStates reconciles read state for one Guild or all DMs.
   rpc GetReadStates(GetReadStatesRequest) returns (GetReadStatesResponse);
+  // AddReaction adds the bearer token owner's emoji reaction to a message.
+  rpc AddReaction(AddReactionRequest) returns (AddReactionResponse);
+  // RemoveReaction removes an emoji reaction from a message.
+  rpc RemoveReaction(RemoveReactionRequest) returns (RemoveReactionResponse);
+  // ListReactionUsers pages users who reacted to a message with one emoji.
+  rpc ListReactionUsers(ListReactionUsersRequest) returns (ListReactionUsersResponse);
+  // PinMessage pins one message in its channel.
+  rpc PinMessage(PinMessageRequest) returns (PinMessageResponse);
+  // UnpinMessage unpins one message from its channel.
+  rpc UnpinMessage(UnpinMessageRequest) returns (UnpinMessageResponse);
+  // ListPinnedMessages lists pinned messages in a channel newest pin first.
+  rpc ListPinnedMessages(ListPinnedMessagesRequest) returns (ListPinnedMessagesResponse);
+  // TriggerTyping emits a transient typing indicator for one channel.
+  rpc TriggerTyping(TriggerTypingRequest) returns (TriggerTypingResponse);
+  // ListNotificationSettings returns the caller's Guild and channel notification overrides.
+  rpc ListNotificationSettings(ListNotificationSettingsRequest) returns (ListNotificationSettingsResponse);
+  // UpdateNotificationSetting creates or partially updates one notification override.
+  rpc UpdateNotificationSetting(UpdateNotificationSettingRequest) returns (UpdateNotificationSettingResponse);
 }
 
 // ChannelReadState is one user's read position relative to a channel head.
@@ -55,6 +73,10 @@ message DmChannel {
   int64 created_at = 3;
   // Current public profile of the other participant.
   UserProfile recipient = 4;
+  // Most recent non-deleted message ID in the DM channel, or 0 if empty.
+  int64 last_message_id = 5;
+  // Timestamp of the latest message activity (or channel creation if empty).
+  int64 last_activity_at = 6;
 }
 
 // MessageType identifies the semantic kind of a message.
@@ -110,6 +132,63 @@ message Message {
   repeated int64 mention_role_ids = 15;
   // Whether the content mentions @everyone.
   bool mention_everyone = 16;
+  // Aggregated emoji reactions on this message.
+  repeated MessageReaction reactions = 17;
+  // Whether this message is currently pinned in its channel.
+  bool pinned = 18;
+}
+
+// MessageReaction summarizes reactions for one emoji on a message.
+message MessageReaction {
+  // Normalized Unicode emoji string.
+  string emoji = 1;
+  // Total number of users who reacted with this emoji.
+  int32 count = 2;
+  // True when the caller has reacted with this emoji.
+  bool me = 3;
+}
+
+// PinnedMessage associates a pinned message with pin metadata.
+message PinnedMessage {
+  Message message = 1;
+  int64 pinned_by_user_id = 2;
+  int64 pinned_at = 3;
+}
+
+// NotificationScopeType selects whether a notification override targets a Guild or channel.
+enum NotificationScopeType {
+  // Zero value; invalid for requests.
+  NOTIFICATION_SCOPE_TYPE_UNSPECIFIED = 0;
+  // Override applies to an entire Guild.
+  NOTIFICATION_SCOPE_TYPE_GUILD = 1;
+  // Override applies to one Guild text channel or DM channel.
+  NOTIFICATION_SCOPE_TYPE_CHANNEL = 2;
+}
+
+// NotificationLevel controls when a user receives notifications for a target.
+enum NotificationLevel {
+  // Zero value; invalid when explicitly provided.
+  NOTIFICATION_LEVEL_UNSPECIFIED = 0;
+  // Inherit from the parent Guild or global default.
+  NOTIFICATION_LEVEL_INHERIT = 1;
+  // Notify on all messages.
+  NOTIFICATION_LEVEL_ALL_MESSAGES = 2;
+  // Notify only on direct or expanded mentions.
+  NOTIFICATION_LEVEL_ONLY_MENTIONS = 3;
+  // Suppress all notifications.
+  NOTIFICATION_LEVEL_NOTHING = 4;
+}
+
+// NotificationSetting stores one user's notification override for a Guild or channel.
+message NotificationSetting {
+  NotificationScopeType scope_type = 1;
+  int64 target_id = 2;
+  NotificationLevel notification_level = 3;
+  bool muted = 4;
+  int64 muted_until = 5;
+  bool suppress_everyone = 6;
+  bool suppress_roles = 7;
+  int64 updated_at = 8;
 }
 
 // Attachment describes a file uploaded before the message is created.
@@ -360,4 +439,113 @@ message GetReadStatesRequest {
 message GetReadStatesResponse {
   repeated DmChannel dm_channels = 1;
   repeated ChannelReadState read_states = 2;
+}
+
+// AddReactionRequest adds the caller's emoji reaction to a message.
+message AddReactionRequest {
+  int64 channel_id = 1;
+  int64 message_id = 2;
+  string emoji = 3;
+}
+
+// AddReactionResponse returns the updated reaction aggregate.
+message AddReactionResponse {
+  MessageReaction reaction = 1;
+}
+
+// RemoveReactionRequest removes an emoji reaction from a message.
+message RemoveReactionRequest {
+  int64 channel_id = 1;
+  int64 message_id = 2;
+  string emoji = 3;
+  // Optional target user ID. Omit or pass the caller's ID to remove own
+  // reaction; moderators may pass another user's ID.
+  int64 user_id = 4;
+}
+
+// RemoveReactionResponse returns the updated reaction aggregate.
+message RemoveReactionResponse {
+  MessageReaction reaction = 1;
+}
+
+// ListReactionUsersRequest pages users who reacted to a message with one emoji.
+message ListReactionUsersRequest {
+  int64 channel_id = 1;
+  int64 message_id = 2;
+  string emoji = 3;
+  string cursor = 4;
+  int32 limit = 5;
+}
+
+// ListReactionUsersResponse returns a page of reacting user profiles.
+message ListReactionUsersResponse {
+  repeated UserProfile users = 1;
+  string next_cursor = 2;
+}
+
+// PinMessageRequest pins one message inside its channel.
+message PinMessageRequest {
+  int64 channel_id = 1;
+  int64 message_id = 2;
+}
+
+// PinMessageResponse reports whether the message is pinned and when.
+message PinMessageResponse {
+  bool pinned = 1;
+  int64 pinned_at = 2;
+}
+
+// UnpinMessageRequest unpins one message from its channel.
+message UnpinMessageRequest {
+  int64 channel_id = 1;
+  int64 message_id = 2;
+}
+
+// UnpinMessageResponse reports whether a pin was removed.
+message UnpinMessageResponse {
+  bool unpinned = 1;
+}
+
+// ListPinnedMessagesRequest lists pinned messages in one channel.
+message ListPinnedMessagesRequest {
+  int64 channel_id = 1;
+}
+
+// ListPinnedMessagesResponse returns pinned messages ordered newest pin first.
+message ListPinnedMessagesResponse {
+  repeated PinnedMessage items = 1;
+}
+
+// TriggerTypingRequest emits a transient typing indicator in one channel.
+message TriggerTypingRequest {
+  int64 channel_id = 1;
+}
+
+// TriggerTypingResponse reports when the typing indicator expires.
+message TriggerTypingResponse {
+  int64 expires_at = 1;
+}
+
+// ListNotificationSettingsRequest fetches all notification overrides for the caller.
+message ListNotificationSettingsRequest {}
+
+// ListNotificationSettingsResponse returns the caller's notification overrides.
+message ListNotificationSettingsResponse {
+  repeated NotificationSetting settings = 1;
+}
+
+// UpdateNotificationSettingRequest creates or partially updates one notification override.
+message UpdateNotificationSettingRequest {
+  NotificationScopeType scope_type = 1;
+  int64 target_id = 2;
+  NotificationLevel notification_level = 3;
+  bool muted = 4;
+  int64 muted_until = 5;
+  bool suppress_everyone = 6;
+  bool suppress_roles = 7;
+}
+
+// UpdateNotificationSettingResponse returns the stored notification override.
+message UpdateNotificationSettingResponse {
+  NotificationSetting setting = 1;
 }

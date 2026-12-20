@@ -27,6 +27,7 @@ const (
 	KindGuildRoleMembers    = "guild_role_members"
 	KindGuildMentionTargets = "guild_mention_targets"
 	KindDmChannels          = "dm_channels"
+	KindReactionUsers       = "reaction_users"
 	KindRelationships       = "relationships"
 )
 

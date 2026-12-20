@@ -88,7 +88,7 @@ func (e *mentionExpander) Run(ctx context.Context) {
 }
 
 func (e *mentionExpander) handleRecord(ctx context.Context, record *kgo.Record) error {
-	var envelope eventEnvelope[messagePayload]
+	var envelope eventEnvelope[json.RawMessage]
 	if err := json.Unmarshal(record.Value, &envelope); err != nil {
 		// Malformed events cannot be expanded; treat them as permanent.
 		logx.WithContext(ctx).Errorw("drop malformed message event", logx.Field("error", err))
@@ -97,7 +97,11 @@ func (e *mentionExpander) handleRecord(ctx context.Context, record *kgo.Record) 
 	if envelope.Type != EventTypeMessageCreated && envelope.Type != EventTypeMessageUpdated {
 		return nil
 	}
-	payload := envelope.Data
+	var payload messagePayload
+	if err := json.Unmarshal(envelope.Data, &payload); err != nil {
+		logx.WithContext(ctx).Errorw("drop malformed message payload", logx.Field("type", envelope.Type), logx.Field("error", err))
+		return nil
+	}
 	// Updated events only need expansion when content changed and mentions
 	// were rebuilt; flags/attachment-only updates leave the expanded rows
 	// untouched.

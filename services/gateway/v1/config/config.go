@@ -52,6 +52,8 @@ type GatewayConfig struct {
 	CheckpointIntervalMs             int      `json:",default=5000"`
 	CheckpointBatchSize              int      `json:",default=500"`
 	SessionPoolSizePerNode           int      `json:",default=4"`
+	DisableCompression               bool     `json:",optional"`
+	CompressionThresholdBytes        int      `json:",default=512"`
 }
 
 func (c GatewayConfig) WebSocketRoute() string {
@@ -156,4 +158,15 @@ func (c GatewayConfig) ClientEventLimit() int {
 		return 120
 	}
 	return c.MaxClientEventsPerMinute
+}
+
+func (c GatewayConfig) CompressionEnabled() bool {
+	return !c.DisableCompression
+}
+
+func (c GatewayConfig) CompressionThreshold() int {
+	if c.CompressionThresholdBytes <= 0 {
+		return 512
+	}
+	return c.CompressionThresholdBytes
 }

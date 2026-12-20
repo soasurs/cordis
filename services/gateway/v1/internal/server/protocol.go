@@ -25,6 +25,9 @@ type envelope struct {
 type helloData struct {
 	HeartbeatIntervalMs int64  `json:"heartbeat_interval_ms"`
 	GatewayID           string `json:"gateway_id"`
+	ProtocolVersion     int    `json:"protocol_version"`
+	Encoding            string `json:"encoding"`
+	Compression         string `json:"compression"`
 }
 
 type identifyData struct {

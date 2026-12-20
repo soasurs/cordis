@@ -1,0 +1,89 @@
+{
+  "uid": "cordis-overview",
+  "title": "Cordis Realtime Backend Overview",
+  "tags": ["cordis", "realtime", "grpc"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "API Request Rate & Error Rate",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "sum by (code) (rate(connect_server_requests_code_total[1m]))", "legendFormat": "{{code}}"}
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "API Latency p99 (ms)",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.99, sum(rate(connect_server_requests_duration_ms_bucket[5m])) by (le, procedure))", "legendFormat": "{{procedure}}"}
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Gateway Active Streams & Write Failures",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "sum(cordis_gateway_session_streams_active)", "legendFormat": "active_streams"},
+        {"expr": "sum(rate(cordis_gateway_websocket_write_failures_total[1m]))", "legendFormat": "write_failures_per_sec"}
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Session Active Streams & Queue Overflows",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "sum(cordis_session_gateway_streams_active)", "legendFormat": "active_streams"},
+        {"expr": "sum(rate(cordis_session_binding_queue_overflows_total[1m]))", "legendFormat": "queue_overflows_per_sec"}
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "PostgreSQL Outbox Relay Throughput & DLQ",
+      "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "sum by (namespace, result) (rate(cordis_outbox_relay_events_total[1m]))", "legendFormat": "{{namespace}} {{result}}"},
+        {"expr": "sum by (namespace) (increase(cordis_outbox_relay_dead_lettered_total[5m]))", "legendFormat": "{{namespace}} dlq"}
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Presence Redis Streams Outbox & DLQ",
+      "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "sum by (result) (rate(cordis_presence_outbox_events_total[1m]))", "legendFormat": "events {{result}}"},
+        {"expr": "increase(cordis_presence_outbox_dead_lettered_total[5m])", "legendFormat": "dlq"}
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Offline Push Deliveries & Pruned Tokens",
+      "gridPos": {"x": 0, "y": 24, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "sum by (platform, result) (rate(cordis_push_deliveries_total[5m]))", "legendFormat": "{{platform}} {{result}}"},
+        {"expr": "sum by (platform) (increase(cordis_push_tokens_pruned_total[5m]))", "legendFormat": "pruned {{platform}}"}
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Rate Limit Decisions & API Panics",
+      "gridPos": {"x": 12, "y": 24, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "sum by (decision) (rate(cordis_rate_limit_decisions_total[1m]))", "legendFormat": "rate_limit {{decision}}"},
+        {"expr": "increase(cordis_api_protection_panic_total[5m])", "legendFormat": "api_panics"}
+      ]
+    }
+  ]
+}

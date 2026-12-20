@@ -154,3 +154,13 @@ Dispatcher drops them on dispatch errors instead of retrying Kafka, and Session
 skips deduplication, watermarks, sequence assignment, and the replay buffer,
 dropping frames silently when a binding's send queue is full. Gateway omits the
 `s` field when `sequence == 0` and does not advance `highestSequence`.
+
+## Voice State Routing and READY Bootstrap
+
+- **READY payload**: `READY.guilds[].voice_states` contains active voice states restricted to voice channels visible to the connecting user.
+- **Dispatcher routing**: `voice.state.updated` is a canonical event routed to Guild Session nodes via `DispatchGuildEvent`.
+- **Session visibility filtering**: Session always delivers `voice.state.updated` to the target user. For other Guild members, Session verifies channel visibility:
+  - Visible destination `channel_id`: original payload delivered.
+  - Hidden destination `channel_id` with visible `previous_channel_id`: payload delivered with `channel_id` masked to `""` so private channels are never leaked while departure from the public channel is reflected.
+  - Neither visible: event dropped.
+  - Visibility reload outage: fail closed and emit deduplicated `session.reconcile`.

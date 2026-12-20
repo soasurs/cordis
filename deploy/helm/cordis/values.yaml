@@ -1,0 +1,359 @@
+image:
+  repository: ghcr.io/soasurs/cordis
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+mtls:
+  enabled: false
+  secretName: cordis-internal-mtls
+  mountPath: /etc/cordis/tls
+  caFile: ca.crt
+  certFile: tls.crt
+  keyFile: tls.key
+  serverName: ""
+
+secrets:
+  existingSecret: cordis-secrets
+  envKeys:
+    - CORDIS_DATABASE_DSN
+    - CORDIS_ACCESS_TOKEN_SECRET
+    - CORDIS_REFRESH_TOKEN_SECRET
+    - CORDIS_CURSOR_SECRET
+    - CORDIS_TOTP_ENCRYPTION_KEY
+    - CORDIS_VOICE_API_KEY
+    - CORDIS_VOICE_API_SECRET
+
+migrations:
+  enabled: true
+  services:
+    - authenticator
+    - user
+    - guild
+    - message
+    - media
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+config:
+  existingConfigMap: ""
+  mountPath: /app/etc
+
+services:
+  api:
+    enabled: true
+    binary: /app/bin/api
+    configFile: api.yaml
+    protocol: http
+    port: 8080
+    metricsPort: 6060
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 10
+      targetCPUUtilizationPercentage: 70
+    resources:
+      requests:
+        cpu: 200m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+
+  gateway:
+    enabled: true
+    binary: /app/bin/gateway
+    configFile: gateway.yaml
+    protocol: http
+    port: 8081
+    metricsPort: 6061
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 12
+      targetCPUUtilizationPercentage: 70
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "2"
+        memory: 2Gi
+
+  authenticator:
+    enabled: true
+    binary: /app/bin/authenticator
+    configFile: authenticator.yaml
+    protocol: grpc
+    port: 3001
+    metricsPort: 6062
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    resources:
+      requests:
+        cpu: 150m
+        memory: 192Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
+
+  user:
+    enabled: true
+    binary: /app/bin/user
+    configFile: user.yaml
+    protocol: grpc
+    port: 3000
+    metricsPort: 6065
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    resources:
+      requests:
+        cpu: 150m
+        memory: 192Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
+
+  guild:
+    enabled: true
+    binary: /app/bin/guild
+    configFile: guild.yaml
+    protocol: grpc
+    port: 3005
+    metricsPort: 6066
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    resources:
+      requests:
+        cpu: 200m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+
+  message:
+    enabled: true
+    binary: /app/bin/message
+    configFile: message.yaml
+    protocol: grpc
+    port: 3002
+    metricsPort: 6063
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+
+  media:
+    enabled: true
+    binary: /app/bin/media
+    configFile: media.yaml
+    protocol: grpc
+    port: 3008
+    metricsPort: 6069
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    resources:
+      requests:
+        cpu: 200m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+
+  mailer:
+    enabled: true
+    binary: /app/bin/mailer
+    configFile: mailer.yaml
+    protocol: grpc
+    port: 3009
+    metricsPort: 6070
+    replicas: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+
+  presence:
+    enabled: true
+    binary: /app/bin/presence
+    configFile: presence.yaml
+    protocol: grpc
+    port: 3004
+    metricsPort: 6068
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    resources:
+      requests:
+        cpu: 150m
+        memory: 192Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
+
+  session:
+    enabled: true
+    binary: /app/bin/session
+    configFile: session.yaml
+    protocol: grpc
+    port: 3003
+    metricsPort: 6064
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 10
+      targetCPUUtilizationPercentage: 70
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "2"
+        memory: 2Gi
+
+  dispatcher:
+    enabled: true
+    binary: /app/bin/dispatcher
+    configFile: dispatcher.yaml
+    protocol: worker
+    port: 6067
+    metricsPort: 6067
+    replicas: 2
+    pdb:
+      enabled: true
+      minAvailable: 1
+    resources:
+      requests:
+        cpu: 200m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+
+  user-relay:
+    enabled: true
+    binary: /app/bin/user-relay
+    configFile: user-relay.yaml
+    protocol: worker
+    port: 6071
+    metricsPort: 6071
+    replicas: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+
+  guild-relay:
+    enabled: true
+    binary: /app/bin/guild-relay
+    configFile: guild-relay.yaml
+    protocol: worker
+    port: 6072
+    metricsPort: 6072
+    replicas: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+
+  message-relay:
+    enabled: true
+    binary: /app/bin/message-relay
+    configFile: message-relay.yaml
+    protocol: worker
+    port: 6073
+    metricsPort: 6073
+    replicas: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+
+ingress:
+  enabled: false
+  className: nginx
+  apiHost: api.cordis.example.com
+  gatewayHost: gateway.cordis.example.com
+  tls:
+    enabled: false
+    secretName: cordis-public-tls
+  annotations: {}
+
+networkPolicy:
+  enabled: true
+  ingressNamespaceSelector: {}
+
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  scrapeTimeout: 10s
+  labels: {}
+
+affinity: {}
+nodeSelector: {}
+tolerations: []

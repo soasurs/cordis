@@ -12,5 +12,6 @@ repository contribution constraints and links back here.
 - [APIs, protocols, and errors](protocols-and-errors.md)
 - [Authentication and token rotation](authentication.md)
 - [Configuration, observability, and development](operations-and-development.md)
+- [Operational runbook](runbook.md)
 - [Current limitations and evolution](limitations.md)
 - [Server-side mention parsing and expansion](mention-expansion.md)

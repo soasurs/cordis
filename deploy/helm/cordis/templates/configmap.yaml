@@ -1,0 +1,12 @@
+{{- if not .Values.config.existingConfigMap -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cordis.configMapName" . }}
+  labels:
+    {{- include "cordis.labels" . | nindent 4 }}
+data:
+  README.txt: |
+    Supply environment-specific YAML files for each service via
+    config.existingConfigMap or override this ConfigMap during deployment.
+{{- end }}

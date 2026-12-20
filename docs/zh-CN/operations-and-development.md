@@ -87,3 +87,11 @@ Redis Cluster 的 pipeline 可以跨 slot 分发命令，但不保证跨 key 原
 ## 生成与提交约定
 
 `gen` 是生成产物，不手改。内部 Proto 变更必须同时生成代码。提交使用带 scope 的 Conventional Commit，并通过 `git commit -s` 添加 sign-off。
+
+## 生产运维、mTLS 与混沌测试
+
+- **Kubernetes / Helm**：`deploy/helm/cordis/` 提供全部工作负载的 Deployment、Service、HPA、PDB、NetworkPolicy、Ingress（含 WebSocket 超时注解）、ServiceMonitor 与 `pre-install,pre-upgrade` 迁移 Job。生产高可用与 mTLS 配置见 `values-production.yaml`。
+- **可观测性清单**：`deploy/observability/prometheus-alerts.yaml` 与 `deploy/observability/grafana-dashboard.json`（由 `go test ./deploy/helm/...` 自动校验）。
+- **内部 gRPC mTLS**：各服务可通过 `grpctls`（`enabled`、`caFile`、`certFile`、`keyFile`、`serverName`）启用双向认证；`cmd/grpc-healthcheck` 支持 `-tls`、`-tls-ca`、`-tls-cert`、`-tls-key` 与 `-tls-server-name`。
+- **混沌与压测**：Gateway、Dispatcher、Session 下的 `chaos_load_test.go` 覆盖 50 并发 WebSocket 突发连接、Session 突发断开、限流饱和、部分 Session 节点故障、Redis 路由解析中断恢复、Guild 可见性中断 fail-closed 及并发分发/摘挂/排空风暴（全部在 `-race` 下通过）。
+- 部署与应急操作手册见[运维运行手册](runbook.md)。

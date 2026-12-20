@@ -133,3 +133,11 @@ and read-time validation.
 
 Generated files under `gen` are not edited manually. Commits use scoped
 Conventional Commits and must be signed off with `git commit -s`.
+
+## Production Operations, mTLS, and Chaos Testing
+
+- **Kubernetes / Helm**: `deploy/helm/cordis/` provides Deployments, Services, HPAs, PDBs, NetworkPolicies, Ingress (with WebSocket upgrade timeouts), ServiceMonitors, and a `pre-install,pre-upgrade` migration Job. Use `values-production.yaml` for HA defaults and mTLS.
+- **Observability manifests**: `deploy/observability/prometheus-alerts.yaml` and `deploy/observability/grafana-dashboard.json` (validated by `go test ./deploy/helm/...`).
+- **Internal gRPC mTLS**: Configure `grpctls` (`enabled`, `caFile`, `certFile`, `keyFile`, `serverName`) on services; `cmd/grpc-healthcheck` supports `-tls`, `-tls-ca`, `-tls-cert`, `-tls-key`, and `-tls-server-name`.
+- **Chaos & load tests**: `chaos_load_test.go` suites under Gateway, Dispatcher, and Session cover 50-client WebSocket burst load, abrupt Session disconnect, limiter saturation, partial Session node failure, Redis resolver outage/recovery, Guild visibility outage fail-closed behavior, and concurrent dispatch/attach/detach/teardown storms under `-race`.
+- See the [Operational runbook](runbook.md) for deployment and incident playbooks.

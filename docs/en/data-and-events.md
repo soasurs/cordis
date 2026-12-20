@@ -137,3 +137,11 @@ no creation events itself, so upload idempotency has no event-suppression
 concerns. The response exposes the Media status snapshot and whether the
 existing idempotency record was replayed; terminal assets remain bound to the
 old key until its retention expires.
+
+## Outbox Dead-Letter Queues and Phase 4 Schemas
+
+- **PostgreSQL Outbox DLQ**: Migrations `000009_add_user_outbox_dlq.sql`, `000019_add_guild_outbox_dlq.sql`, and `000018_add_message_outbox_dlq.sql` add `*_outbox_dead_letters`. `pkg/outbox/relay` quarantines records atomically after `MaxAttempts` (default 16), unblocking the stream while incrementing `cordis_outbox_relay_dead_lettered_total{namespace}`. `outbox.ReplayDeadLetters` supports atomic recovery.
+- **Presence Redis Streams Outbox**: Uses hash-tagged keys `presence:outbox:{<shard>}`, `:dlq`, and `:attempts` for Redis Cluster compatibility, exposing `cordis_presence_outbox_events_total` and `cordis_presence_outbox_dead_lettered_total`.
+- **`user_push_tokens` (Message `000019_create_push_tokens.sql`)**: Stores per-device APNs, FCM, and Web Push registrations with `UNIQUE (user_id, device_id)`. Raw token secrets are never returned by list or register RPCs.
+- **`guild_voice_states` (Guild `000020_add_voice_states.sql`)**: Keyed by `(guild_id, user_id)` with index `(channel_id, joined_at, user_id)`. Preserves `server_mute` and `server_deaf` across voice channel switches.
+- **`voice.state.updated`**: Guild-routed realtime event emitted on join, switch, update, leave, timeout, kick, ban, and voice channel deletion.

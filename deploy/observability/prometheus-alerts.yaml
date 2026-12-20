@@ -1,0 +1,120 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cordis-alerts
+  labels:
+    app.kubernetes.io/part-of: cordis
+spec:
+  groups:
+    - name: cordis.api
+      rules:
+        - alert: CordisAPIHighErrorRate
+          expr: |
+            sum(rate(connect_server_requests_code_total{code=~"internal|unavailable|deadline_exceeded"}[5m]))
+              / clamp_min(sum(rate(connect_server_requests_code_total[5m])), 1) > 0.05
+          for: 5m
+          labels:
+            severity: critical
+            service: api
+          annotations:
+            summary: "Cordis API 5xx/unavailable error rate above 5%"
+            description: "More than 5% of Connect-RPC requests are returning internal, unavailable, or deadline_exceeded over 5m."
+
+        - alert: CordisAPIHighLatencyP99
+          expr: |
+            histogram_quantile(0.99, sum(rate(connect_server_requests_duration_ms_bucket[5m])) by (le, procedure)) > 1000
+          for: 5m
+          labels:
+            severity: warning
+            service: api
+          annotations:
+            summary: "Cordis API p99 latency above 1000ms for {{ $labels.procedure }}"
+            description: "Procedure {{ $labels.procedure }} p99 latency has exceeded 1000ms for 5 minutes."
+
+        - alert: CordisAPIProtectionPanics
+          expr: increase(cordis_api_protection_panic_total[5m]) > 0
+          for: 0m
+          labels:
+            severity: critical
+            service: api
+          annotations:
+            summary: "Panic recovered in Cordis API service"
+            description: "cordis_api_protection_panic_total increased in the last 5 minutes."
+
+    - name: cordis.outbox
+      rules:
+        - alert: CordisOutboxRelayDeadLetters
+          expr: increase(cordis_outbox_relay_dead_lettered_total[10m]) > 0
+          for: 1m
+          labels:
+            severity: critical
+            component: outbox-relay
+          annotations:
+            summary: "PostgreSQL outbox events moved to DLQ ({{ $labels.namespace }})"
+            description: "Outbox relay quarantined records into the dead-letter table for namespace {{ $labels.namespace }}. See docs/en/runbook.md."
+
+        - alert: CordisOutboxRelayPoisonEvents
+          expr: increase(cordis_outbox_relay_poison_events_total[5m]) > 0
+          for: 2m
+          labels:
+            severity: warning
+            component: outbox-relay
+          annotations:
+            summary: "Repeated publish failures in outbox relay ({{ $labels.namespace }})"
+            description: "Outbox relay records hit poison alert threshold in namespace {{ $labels.namespace }}."
+
+        - alert: CordisOutboxRelayScanErrors
+          expr: increase(cordis_outbox_relay_scan_errors_total[5m]) > 3
+          for: 2m
+          labels:
+            severity: warning
+            component: outbox-relay
+          annotations:
+            summary: "Outbox relay scan errors in {{ $labels.namespace }}"
+            description: "PostgreSQL outbox relay encountered repeated scan errors."
+
+        - alert: CordisPresenceOutboxDeadLetters
+          expr: increase(cordis_presence_outbox_dead_lettered_total[10m]) > 0
+          for: 1m
+          labels:
+            severity: warning
+            service: presence
+          annotations:
+            summary: "Presence Redis Streams outbox events moved to DLQ"
+            description: "Presence relay moved records to presence:outbox:{shard}:dlq after exhausting retries."
+
+    - name: cordis.realtime
+      rules:
+        - alert: CordisSessionQueueOverflows
+          expr: rate(cordis_session_binding_queue_overflows_total[5m]) > 0
+          for: 3m
+          labels:
+            severity: warning
+            service: session
+          annotations:
+            summary: "Session binding send queue overflows detected"
+            description: "Session nodes are dropping slow consumer connections due to binding queue overflows."
+
+        - alert: CordisGatewayWriteFailures
+          expr: rate(cordis_gateway_websocket_write_failures_total[5m]) > 5
+          for: 5m
+          labels:
+            severity: warning
+            service: gateway
+          annotations:
+            summary: "Elevated Gateway WebSocket write failures"
+            description: "Gateway WebSocket write failure rate exceeded 5/s over 5 minutes."
+
+    - name: cordis.push
+      rules:
+        - alert: CordisPushDeliveryFailureRate
+          expr: |
+            sum by (platform) (rate(cordis_push_deliveries_total{result="error"}[5m]))
+              / clamp_min(sum by (platform) (rate(cordis_push_deliveries_total[5m])), 1) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+            service: message
+          annotations:
+            summary: "Offline push failure rate above 10% for {{ $labels.platform }}"
+            description: "Check APNs/FCM/VAPID credentials and upstream push gateway reachability."

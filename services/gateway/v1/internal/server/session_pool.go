@@ -8,6 +8,7 @@ import (
 
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 
 	sessionv1 "github.com/soasurs/cordis/gen/session/v1"
@@ -48,18 +49,27 @@ func newSessionClientPool(
 	}
 }
 
-func defaultSessionDial(address string) (sessionv1.SessionServiceClient, io.Closer, error) {
-	conn, err := grpc.NewClient(
-		address,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithStatsHandler(otelgrpc.NewClientHandler(otelgrpc.WithFilter(
-			observability.ExcludeGRPCMethods(sessionv1.SessionService_Connect_FullMethodName),
-		))),
-	)
-	if err != nil {
-		return nil, nil, err
+func newSessionDialer(creds credentials.TransportCredentials) func(address string) (sessionv1.SessionServiceClient, io.Closer, error) {
+	if creds == nil {
+		creds = insecure.NewCredentials()
 	}
-	return sessionv1.NewSessionServiceClient(conn), conn, nil
+	return func(address string) (sessionv1.SessionServiceClient, io.Closer, error) {
+		conn, err := grpc.NewClient(
+			address,
+			grpc.WithTransportCredentials(creds),
+			grpc.WithStatsHandler(otelgrpc.NewClientHandler(otelgrpc.WithFilter(
+				observability.ExcludeGRPCMethods(sessionv1.SessionService_Connect_FullMethodName),
+			))),
+		)
+		if err != nil {
+			return nil, nil, err
+		}
+		return sessionv1.NewSessionServiceClient(conn), conn, nil
+	}
+}
+
+func defaultSessionDial(address string) (sessionv1.SessionServiceClient, io.Closer, error) {
+	return newSessionDialer(insecure.NewCredentials())(address)
 }
 
 func (p *sessionClientPool) Client(address string) (sessionv1.SessionServiceClient, error) {

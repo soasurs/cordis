@@ -4,11 +4,14 @@ import (
 	"time"
 
 	"github.com/zeromicro/go-zero/zrpc"
+
+	"github.com/soasurs/cordis/pkg/grpctls"
 )
 
 type Config struct {
 	zrpc.RpcServerConf
-	Mailer MailerConfig
+	GRPCTLS grpctls.Config `json:",optional"`
+	Mailer  MailerConfig
 }
 
 // MailerConfig selects the outbound mail provider and configures links used by

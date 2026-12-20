@@ -45,6 +45,11 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	if tlsOpt, err := cfg.GRPCTLS.ServerOption(); err != nil {
+		panic(err)
+	} else if tlsOpt != nil {
+		s.AddOptions(tlsOpt)
+	}
 
 	probeState.SetReadiness(true)
 	s.Start()

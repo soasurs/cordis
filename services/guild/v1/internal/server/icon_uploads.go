@@ -2,7 +2,11 @@ package server
 
 import (
 	"context"
+	"database/sql"
+	"errors"
+	"time"
 
+	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -11,6 +15,8 @@ import (
 	"github.com/soasurs/cordis/services/guild/v1/internal/model"
 	"github.com/soasurs/cordis/services/guild/v1/internal/store"
 )
+
+const mediaRefSyncTimeout = 5 * time.Second
 
 func (s *guildServer) CreateGuildIconUpload(
 	ctx context.Context,
@@ -47,6 +53,9 @@ func (s *guildServer) CompleteGuildIconUpload(
 	ctx context.Context,
 	req *guildv1.CompleteGuildIconUploadRequest,
 ) (*guildv1.CompleteGuildIconUploadResponse, error) {
+	if err := s.requireManageGuild(ctx, req.GetGuildId(), req.GetActorUserId()); err != nil {
+		return nil, err
+	}
 	asset, err := s.getGuildIconUpload(
 		ctx,
 		req.GetGuildId(),
@@ -65,6 +74,9 @@ func (s *guildServer) CompleteGuildIconUpload(
 	}
 	if mediaResp.GetAssetId() != asset.GetId() {
 		return nil, status.Error(codes.Internal, "media returned an unexpected asset id")
+	}
+	if err := s.attachGuildIconReference(ctx, req.GetGuildId(), mediaResp.GetAssetId()); err != nil {
+		return nil, err
 	}
 
 	var updated *model.Guild
@@ -92,8 +104,10 @@ func (s *guildServer) CompleteGuildIconUpload(
 		return s.enqueueEvents(ctx, txStore, []guildEvent{event})
 	})
 	if err != nil {
+		s.reconcileGuildIconReferenceBestEffort(ctx, req.GetGuildId())
 		return nil, mapStoreError(err)
 	}
+	s.syncGuildIconReferenceBestEffort(ctx, req.GetGuildId(), mediaResp.GetAssetId())
 
 	resp := new(guildv1.CompleteGuildIconUploadResponse)
 	resp.SetGuild(guildToProto(updated))
@@ -163,4 +177,49 @@ func (s *guildServer) getGuildIconUpload(
 		return nil, status.Error(codes.PermissionDenied, "upload is not this Guild's icon")
 	}
 	return asset, nil
+}
+
+func (s *guildServer) attachGuildIconReference(ctx context.Context, guildID, assetID int64) error {
+	req := new(mediav1.AttachAssetReferencesRequest)
+	req.SetOwnerType(mediav1.AssetOwnerType_ASSET_OWNER_TYPE_GUILD_ICON)
+	req.SetOwnerId(guildID)
+	req.SetAssetIds([]int64{assetID})
+	_, err := s.svcCtx.MediaClient.AttachAssetReferences(ctx, req)
+	return err
+}
+
+func (s *guildServer) reconcileGuildIconReferenceBestEffort(ctx context.Context, guildID int64) {
+	syncCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), mediaRefSyncTimeout)
+	defer cancel()
+	guild, err := s.svcCtx.Store.GetGuild(syncCtx, guildID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			s.syncGuildIconReferenceBestEffort(ctx, guildID, 0)
+			return
+		}
+		logx.WithContext(ctx).Errorw("reload guild for icon reference reconciliation",
+			logx.Field("guild_id", guildID),
+			logx.Field("err", err),
+		)
+		return
+	}
+	s.syncGuildIconReferenceBestEffort(ctx, guildID, guild.IconAssetID)
+}
+
+func (s *guildServer) syncGuildIconReferenceBestEffort(ctx context.Context, guildID, assetID int64) {
+	syncCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), mediaRefSyncTimeout)
+	defer cancel()
+	req := new(mediav1.SyncAssetReferencesRequest)
+	req.SetOwnerType(mediav1.AssetOwnerType_ASSET_OWNER_TYPE_GUILD_ICON)
+	req.SetOwnerId(guildID)
+	if assetID > 0 {
+		req.SetAssetIds([]int64{assetID})
+	}
+	if _, err := s.svcCtx.MediaClient.SyncAssetReferences(syncCtx, req); err != nil {
+		logx.WithContext(ctx).Errorw("sync guild icon reference",
+			logx.Field("guild_id", guildID),
+			logx.Field("asset_id", assetID),
+			logx.Field("err", err),
+		)
+	}
 }

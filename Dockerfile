@@ -25,6 +25,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/user ./services/user/v1 && \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/migrate-authenticator ./services/authenticator/v1/cmd/migrate && \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/migrate-guild ./services/guild/v1/cmd/migrate && \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/migrate-media ./services/media/v1/cmd/migrate && \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/migrate-message ./services/message/v1/cmd/migrate && \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/migrate-user ./services/user/v1/cmd/migrate && \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/grpc-healthcheck ./cmd/grpc-healthcheck

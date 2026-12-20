@@ -67,6 +67,8 @@ type Asset struct {
 	Height          int32  `db:"height"`
 	Blurhash        string `db:"blurhash"`
 	ErrorMessage    string `db:"error_message"`
+	ReadyAt         int64  `db:"ready_at"`
+	UnreferencedAt  int64  `db:"unreferenced_at"`
 	CreatedAt       int64  `db:"created_at"`
 	UpdatedAt       int64  `db:"updated_at"`
 	DeletedAt       int64  `db:"deleted_at"`

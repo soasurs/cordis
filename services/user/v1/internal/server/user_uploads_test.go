@@ -55,6 +55,10 @@ func TestAvatarUploadLifecycle(t *testing.T) {
 	require.Equal(t, int64(7001), completeResp.GetProfile().GetAvatarAssetId())
 	require.Equal(t, int64(1001), mediaClient.completeRequest.GetActorUserId())
 	require.Equal(t, int64(7001), mediaClient.completeRequest.GetUploadId())
+	require.Len(t, mediaClient.attachRequests, 1)
+	require.Equal(t, []int64{7001}, mediaClient.attachRequests[0].GetAssetIds())
+	require.Len(t, mediaClient.syncRequests, 1)
+	require.Equal(t, []int64{7001}, mediaClient.syncRequests[0].GetAssetIds())
 	assertProfileUpdatedEvent(t, fakeStore, fakeStore.profile)
 }
 

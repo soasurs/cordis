@@ -2,7 +2,11 @@ package server
 
 import (
 	"context"
+	"database/sql"
+	"errors"
+	"time"
 
+	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -12,6 +16,8 @@ import (
 	"github.com/soasurs/cordis/services/user/v1/internal/model"
 	"github.com/soasurs/cordis/services/user/v1/internal/store"
 )
+
+const mediaRefSyncTimeout = 5 * time.Second
 
 func (s *userServer) GetAvatarUploadConstraints(
 	ctx context.Context,
@@ -72,6 +78,9 @@ func (s *userServer) CompleteAvatarUpload(
 	if err != nil {
 		return nil, err
 	}
+	if err := s.attachAvatarReference(ctx, req.GetUserId(), assetID); err != nil {
+		return nil, err
+	}
 	var profile *model.UserProfile
 	err = s.svcCtx.Store.Transact(ctx, func(tx store.Store) error {
 		updated, err := tx.UpdateUserAvatar(ctx, req.GetUserId(), assetID)
@@ -93,8 +102,10 @@ func (s *userServer) CompleteAvatarUpload(
 		)
 	})
 	if err != nil {
+		s.reconcileAvatarReferenceBestEffort(ctx, req.GetUserId())
 		return nil, mapStoreError(err)
 	}
+	s.syncAvatarReferenceBestEffort(ctx, req.GetUserId(), assetID)
 	resp := new(userv1.CompleteAvatarUploadResponse)
 	resp.SetProfile(userProfileToProto(profile))
 	return resp, nil
@@ -166,4 +177,49 @@ func (s *userServer) getAvatarUpload(
 		return nil, status.Error(codes.PermissionDenied, "upload is not this user's avatar")
 	}
 	return asset, nil
+}
+
+func (s *userServer) attachAvatarReference(ctx context.Context, userID, assetID int64) error {
+	req := new(mediav1.AttachAssetReferencesRequest)
+	req.SetOwnerType(mediav1.AssetOwnerType_ASSET_OWNER_TYPE_USER_AVATAR)
+	req.SetOwnerId(userID)
+	req.SetAssetIds([]int64{assetID})
+	_, err := s.svcCtx.MediaClient.AttachAssetReferences(ctx, req)
+	return err
+}
+
+func (s *userServer) reconcileAvatarReferenceBestEffort(ctx context.Context, userID int64) {
+	syncCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), mediaRefSyncTimeout)
+	defer cancel()
+	profile, err := s.svcCtx.Store.GetUserProfile(syncCtx, userID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			s.syncAvatarReferenceBestEffort(ctx, userID, 0)
+			return
+		}
+		logx.WithContext(ctx).Errorw("reload user profile for avatar reference reconciliation",
+			logx.Field("user_id", userID),
+			logx.Field("err", err),
+		)
+		return
+	}
+	s.syncAvatarReferenceBestEffort(ctx, userID, profile.AvatarAssetID)
+}
+
+func (s *userServer) syncAvatarReferenceBestEffort(ctx context.Context, userID, assetID int64) {
+	syncCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), mediaRefSyncTimeout)
+	defer cancel()
+	req := new(mediav1.SyncAssetReferencesRequest)
+	req.SetOwnerType(mediav1.AssetOwnerType_ASSET_OWNER_TYPE_USER_AVATAR)
+	req.SetOwnerId(userID)
+	if assetID > 0 {
+		req.SetAssetIds([]int64{assetID})
+	}
+	if _, err := s.svcCtx.MediaClient.SyncAssetReferences(syncCtx, req); err != nil {
+		logx.WithContext(ctx).Errorw("sync user avatar reference",
+			logx.Field("user_id", userID),
+			logx.Field("asset_id", assetID),
+			logx.Field("err", err),
+		)
+	}
 }

@@ -285,6 +285,10 @@ func TestGuildIconUploadLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, int64(7001), completeResp.GetGuild().GetIconAssetId())
 	require.Equal(t, int64(7001), mediaClient.completeRequest.GetUploadId())
+	require.Len(t, mediaClient.attachRequests, 1)
+	require.Equal(t, []int64{7001}, mediaClient.attachRequests[0].GetAssetIds())
+	require.Len(t, mediaClient.syncRequests, 1)
+	require.Equal(t, []int64{7001}, mediaClient.syncRequests[0].GetAssetIds())
 	require.Len(t, publisher.records, 1)
 }
 
@@ -302,6 +306,24 @@ func TestCompleteGuildIconUploadRejectsWrongSubject(t *testing.T) {
 	_, err := server.CompleteGuildIconUpload(t.Context(), req)
 	require.Equal(t, codes.PermissionDenied, status.Code(err))
 	require.Nil(t, mediaClient.completeRequest)
+	require.Equal(t, int64(77), fakeStore.guilds[10].IconAssetID)
+}
+
+func TestCompleteGuildIconUploadRejectsUnauthorizedBeforeMediaCalls(t *testing.T) {
+	fakeStore := newFakeStore()
+	fakeStore.guilds[10] = testGuild(10, 1001)
+	fakeStore.members[10] = testMembers(10, 1001, 2002)
+	mediaClient := &fakeMediaClient{asset: guildIconAsset(7001, 10, 2002)}
+	server := newTestGuildServerWithMedia(t, fakeStore, nil, mediaClient)
+
+	req := new(guildv1.CompleteGuildIconUploadRequest)
+	req.SetGuildId(10)
+	req.SetActorUserId(2002)
+	req.SetUploadId(7001)
+	_, err := server.CompleteGuildIconUpload(t.Context(), req)
+	require.Equal(t, codes.PermissionDenied, status.Code(err))
+	require.Nil(t, mediaClient.completeRequest)
+	require.Empty(t, mediaClient.attachRequests)
 	require.Equal(t, int64(77), fakeStore.guilds[10].IconAssetID)
 }
 

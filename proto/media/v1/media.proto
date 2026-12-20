@@ -24,6 +24,12 @@ service MediaService {
   // BatchGetAssetURLs resolves delivery URLs for ready attachments after the
   // trusted Message caller has authorized the containing messages.
   rpc BatchGetAssetURLs(BatchGetAssetURLsRequest) returns (BatchGetAssetURLsResponse);
+  // AttachAssetReferences records durable owner references to ready assets
+  // before the owning domain service commits them.
+  rpc AttachAssetReferences(AttachAssetReferencesRequest) returns (AttachAssetReferencesResponse);
+  // SyncAssetReferences reconciles an owner's full set of durable asset
+  // references, releasing any removed references for delayed garbage collection.
+  rpc SyncAssetReferences(SyncAssetReferencesRequest) returns (SyncAssetReferencesResponse);
 }
 
 // CreateUploadRequest describes the actor, typed purpose, and exact object the
@@ -262,6 +268,45 @@ message BatchGetAssetURLsResponse {
   // assets follows the first-occurrence order of asset_ids.
   repeated AssetURL assets = 1;
 }
+
+// AssetOwnerType identifies the domain resource owning durable asset references.
+enum AssetOwnerType {
+  // ASSET_OWNER_TYPE_UNSPECIFIED represents an unknown or unset owner type.
+  ASSET_OWNER_TYPE_UNSPECIFIED = 0;
+  // ASSET_OWNER_TYPE_USER_AVATAR identifies a user profile avatar reference.
+  ASSET_OWNER_TYPE_USER_AVATAR = 1;
+  // ASSET_OWNER_TYPE_GUILD_ICON identifies a guild icon reference.
+  ASSET_OWNER_TYPE_GUILD_ICON = 2;
+  // ASSET_OWNER_TYPE_MESSAGE_ATTACHMENT identifies a message attachment reference.
+  ASSET_OWNER_TYPE_MESSAGE_ATTACHMENT = 3;
+}
+
+// AttachAssetReferencesRequest adds durable owner references for ready assets.
+message AttachAssetReferencesRequest {
+  // owner_type selects the domain entity type referencing the assets.
+  AssetOwnerType owner_type = 1;
+  // owner_id identifies the owning user, guild, or message.
+  int64 owner_id = 2;
+  // asset_ids lists the ready assets to reference. Duplicates are ignored.
+  repeated int64 asset_ids = 3;
+}
+
+// AttachAssetReferencesResponse confirms the references were recorded.
+message AttachAssetReferencesResponse {}
+
+// SyncAssetReferencesRequest replaces an owner's durable asset reference set.
+message SyncAssetReferencesRequest {
+  // owner_type selects the domain entity type referencing the assets.
+  AssetOwnerType owner_type = 1;
+  // owner_id identifies the owning user, guild, or message.
+  int64 owner_id = 2;
+  // asset_ids lists the complete desired set of ready assets for this owner.
+  // An empty list releases all existing references for this owner.
+  repeated int64 asset_ids = 3;
+}
+
+// SyncAssetReferencesResponse confirms the references were synchronized.
+message SyncAssetReferencesResponse {}
 
 // AssetKind selects the asset-specific upload and publication policy.
 enum AssetKind {

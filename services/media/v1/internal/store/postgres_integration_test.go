@@ -48,6 +48,9 @@ func TestMediaStoreWithPostgres(t *testing.T) {
 	t.Run("media idempotency claims", func(t *testing.T) {
 		testMediaIdempotency(t, assetStore)
 	})
+	t.Run("asset references and orphan gc", func(t *testing.T) {
+		testAssetReferencesAndOrphanGC(t, assetStore)
+	})
 	t.Run("constraints", func(t *testing.T) {
 		testConstraints(t, assetStore)
 	})
@@ -366,4 +369,100 @@ func assetIDs(assets []*Asset) []int64 {
 		ids = append(ids, asset.ID)
 	}
 	return ids
+}
+
+func testAssetReferencesAndOrphanGC(t *testing.T, assetStore Store) {
+	ctx := t.Context()
+	now := time.Now().UnixMilli()
+
+	// Create READY attachment assets and an avatar asset.
+	createReady := func(id, userID int64, kind Kind, readyAt, unrefAt int64) *Asset {
+		a := integrationAsset(id, userID)
+		a.Kind = kind
+		if kind == KindMessageAttachment {
+			a.StagingKey = ""
+			a.PublishedKey = fmt.Sprintf("attachments/%d/%d/tok/file.bin", userID, id)
+			a.Filename = "file.bin"
+			a.StorageToken = "tok"
+		} else {
+			a.PublishedKey = fmt.Sprintf("avatars/%d/%d", userID, id)
+		}
+		require.NoError(t, assetStore.CreateAssetWithQuota(ctx, a, 20))
+		a.Status = StatusReady
+		a.ReadyAt = readyAt
+		a.UnreferencedAt = unrefAt
+		require.NoError(t, assetStore.UpdateAsset(ctx, a))
+		return a
+	}
+
+	attShared := createReady(6101, 1601, KindMessageAttachment, now-100_000, 0)
+	attRemoved := createReady(6102, 1601, KindMessageAttachment, now-100_000, 0)
+	attUnattached := createReady(6103, 1601, KindMessageAttachment, now-100_000, 0)
+	attLegacy := createReady(6104, 1601, KindMessageAttachment, 0, 0)
+
+	// Shared attach across two owners.
+	require.NoError(t, assetStore.AttachAssetReferences(ctx, KindMessageAttachment, 9001, []int64{attShared.ID, attRemoved.ID}, now))
+	require.NoError(t, assetStore.AttachAssetReferences(ctx, KindMessageAttachment, 9002, []int64{attShared.ID}, now))
+
+	// Wrong owner type rejected.
+	require.ErrorIs(t, assetStore.AttachAssetReferences(ctx, KindUserAvatar, 1601, []int64{attShared.ID}, now), ErrInvalidState)
+
+	// Sync owner 9001 to empty: attShared stays referenced by 9002, attRemoved gets unreferenced_at.
+	require.NoError(t, assetStore.SyncAssetReferences(ctx, KindMessageAttachment, 9001, nil, now))
+	loadedShared, err := assetStore.GetAsset(ctx, attShared.ID)
+	require.NoError(t, err)
+	require.Zero(t, loadedShared.UnreferencedAt)
+
+	loadedRemoved, err := assetStore.GetAsset(ctx, attRemoved.ID)
+	require.NoError(t, err)
+	require.Equal(t, now, loadedRemoved.UnreferencedAt)
+
+	// Only unattachedOld qualifies before unreferenced grace expires; legacy ready_at==0 never qualifies.
+	orphans, err := assetStore.ListOrphanReadyAssets(ctx, now-50_000, now-50_000)
+	require.NoError(t, err)
+	require.Contains(t, assetIDs(orphans), attUnattached.ID)
+	require.NotContains(t, assetIDs(orphans), attShared.ID)
+	require.NotContains(t, assetIDs(orphans), attRemoved.ID)
+	require.NotContains(t, assetIDs(orphans), attLegacy.ID)
+
+	// SoftDeleteOrphanReadyAsset deletes unattached and skips referenced/grace-protected.
+	_, deleted, err := assetStore.SoftDeleteOrphanReadyAsset(ctx, attShared.ID, now-50_000, now-50_000, now)
+	require.NoError(t, err)
+	require.False(t, deleted)
+
+	deletedAsset, deleted, err := assetStore.SoftDeleteOrphanReadyAsset(ctx, attUnattached.ID, now-50_000, now-50_000, now)
+	require.NoError(t, err)
+	require.True(t, deleted)
+	require.Equal(t, now, deletedAsset.DeletedAt)
+	_, err = assetStore.GetAsset(ctx, attUnattached.ID)
+	require.ErrorIs(t, err, ErrNotFound)
+
+	// After grace period, attRemoved can be soft-deleted.
+	_, deleted, err = assetStore.SoftDeleteOrphanReadyAsset(ctx, attRemoved.ID, now-50_000, now+1000, now+2000)
+	require.NoError(t, err)
+	require.True(t, deleted)
+
+	// Stuck COMPLETING upload detection.
+	completing := integrationAsset(6105, 1601)
+	require.NoError(t, assetStore.CreateAssetWithQuota(ctx, completing, 20))
+	completing.Status = StatusCompleting
+	require.NoError(t, assetStore.UpdateAsset(ctx, completing))
+	stuck, err := assetStore.ListStuckCompletingUploads(ctx, time.Now().Add(time.Minute).UnixMilli())
+	require.NoError(t, err)
+	require.Contains(t, assetIDs(stuck), completing.ID)
+
+	// Expired idempotency key sweep.
+	_, err = assetStore.ClaimMediaIdempotency(ctx, ClaimMediaIdempotencyParams{
+		ActorUserID:    1601,
+		Operation:      "media.create.user_avatar",
+		IdempotencyKey: "sweep-old",
+		RequestHash:    []byte("12345678901234567890123456789012"),
+		AssetID:        6106,
+		CreatedAt:      now - 10_000,
+		ExpiresAt:      now - 1000,
+	})
+	require.NoError(t, err)
+	deletedKeys, err := assetStore.DeleteExpiredIdempotencyKeys(ctx, now, 100)
+	require.NoError(t, err)
+	require.GreaterOrEqual(t, deletedKeys, int64(1))
 }

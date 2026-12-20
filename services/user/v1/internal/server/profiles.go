@@ -96,6 +96,7 @@ func (s *userServer) UpdateUserProfile(ctx context.Context, req *userv1.UpdateUs
 		params.Bio = &bio
 	}
 
+	var avatarAssetIDToSync *int64
 	if req.HasAvatarAssetId() {
 		assetID := req.GetAvatarAssetId()
 		if assetID < 0 {
@@ -106,9 +107,13 @@ func (s *userServer) UpdateUserProfile(ctx context.Context, req *userv1.UpdateUs
 			if err != nil {
 				return nil, err
 			}
+			if err := s.attachAvatarReference(ctx, req.GetUserId(), mountedID); err != nil {
+				return nil, err
+			}
 			assetID = mountedID
 		}
 		params.AvatarAssetID = &assetID
+		avatarAssetIDToSync = &assetID
 	}
 
 	var profile *model.UserProfile
@@ -132,7 +137,13 @@ func (s *userServer) UpdateUserProfile(ctx context.Context, req *userv1.UpdateUs
 		)
 	})
 	if err != nil {
+		if avatarAssetIDToSync != nil && *avatarAssetIDToSync > 0 {
+			s.reconcileAvatarReferenceBestEffort(ctx, req.GetUserId())
+		}
 		return nil, mapStoreError(err)
+	}
+	if avatarAssetIDToSync != nil {
+		s.syncAvatarReferenceBestEffort(ctx, req.GetUserId(), *avatarAssetIDToSync)
 	}
 
 	resp := new(userv1.UpdateUserProfileResponse)

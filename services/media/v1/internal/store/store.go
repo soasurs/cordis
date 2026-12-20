@@ -18,6 +18,12 @@ type Store interface {
 	CreateAssetWithQuota(ctx context.Context, asset *Asset, activeUploadLimit int64) error
 	ListAssets(ctx context.Context, ids []int64) ([]*Asset, error)
 	ListExpiredUploads(ctx context.Context, before int64) ([]*Asset, error)
+	ListStuckCompletingUploads(ctx context.Context, updatedBefore int64) ([]*Asset, error)
+	ListOrphanReadyAssets(ctx context.Context, unattachedBefore, unreferencedBefore int64) ([]*Asset, error)
+	SoftDeleteOrphanReadyAsset(ctx context.Context, assetID, unattachedBefore, unreferencedBefore, now int64) (*Asset, bool, error)
+	AttachAssetReferences(ctx context.Context, ownerType Kind, ownerID int64, assetIDs []int64, now int64) error
+	SyncAssetReferences(ctx context.Context, ownerType Kind, ownerID int64, assetIDs []int64, now int64) error
+	DeleteExpiredIdempotencyKeys(ctx context.Context, now int64, limit int) (int64, error)
 	AcquireAssetLock(ctx context.Context, id int64) (AssetStore, func(), error)
 	Transact(ctx context.Context, fn func(txStore Store) error) error
 	ClaimMediaIdempotency(ctx context.Context, params ClaimMediaIdempotencyParams) (*MediaIdempotencyClaim, error)

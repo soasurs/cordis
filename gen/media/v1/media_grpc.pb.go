@@ -25,6 +25,8 @@ const (
 	MediaService_GetAsset_FullMethodName                  = "/media.v1.MediaService/GetAsset"
 	MediaService_GetImageUploadConstraints_FullMethodName = "/media.v1.MediaService/GetImageUploadConstraints"
 	MediaService_BatchGetAssetURLs_FullMethodName         = "/media.v1.MediaService/BatchGetAssetURLs"
+	MediaService_AttachAssetReferences_FullMethodName     = "/media.v1.MediaService/AttachAssetReferences"
+	MediaService_SyncAssetReferences_FullMethodName       = "/media.v1.MediaService/SyncAssetReferences"
 )
 
 // MediaServiceClient is the client API for MediaService service.
@@ -53,6 +55,12 @@ type MediaServiceClient interface {
 	// BatchGetAssetURLs resolves delivery URLs for ready attachments after the
 	// trusted Message caller has authorized the containing messages.
 	BatchGetAssetURLs(ctx context.Context, in *BatchGetAssetURLsRequest, opts ...grpc.CallOption) (*BatchGetAssetURLsResponse, error)
+	// AttachAssetReferences records durable owner references to ready assets
+	// before the owning domain service commits them.
+	AttachAssetReferences(ctx context.Context, in *AttachAssetReferencesRequest, opts ...grpc.CallOption) (*AttachAssetReferencesResponse, error)
+	// SyncAssetReferences reconciles an owner's full set of durable asset
+	// references, releasing any removed references for delayed garbage collection.
+	SyncAssetReferences(ctx context.Context, in *SyncAssetReferencesRequest, opts ...grpc.CallOption) (*SyncAssetReferencesResponse, error)
 }
 
 type mediaServiceClient struct {
@@ -123,6 +131,26 @@ func (c *mediaServiceClient) BatchGetAssetURLs(ctx context.Context, in *BatchGet
 	return out, nil
 }
 
+func (c *mediaServiceClient) AttachAssetReferences(ctx context.Context, in *AttachAssetReferencesRequest, opts ...grpc.CallOption) (*AttachAssetReferencesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AttachAssetReferencesResponse)
+	err := c.cc.Invoke(ctx, MediaService_AttachAssetReferences_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mediaServiceClient) SyncAssetReferences(ctx context.Context, in *SyncAssetReferencesRequest, opts ...grpc.CallOption) (*SyncAssetReferencesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SyncAssetReferencesResponse)
+	err := c.cc.Invoke(ctx, MediaService_SyncAssetReferences_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MediaServiceServer is the server API for MediaService service.
 // All implementations should embed UnimplementedMediaServiceServer
 // for forward compatibility.
@@ -149,6 +177,12 @@ type MediaServiceServer interface {
 	// BatchGetAssetURLs resolves delivery URLs for ready attachments after the
 	// trusted Message caller has authorized the containing messages.
 	BatchGetAssetURLs(context.Context, *BatchGetAssetURLsRequest) (*BatchGetAssetURLsResponse, error)
+	// AttachAssetReferences records durable owner references to ready assets
+	// before the owning domain service commits them.
+	AttachAssetReferences(context.Context, *AttachAssetReferencesRequest) (*AttachAssetReferencesResponse, error)
+	// SyncAssetReferences reconciles an owner's full set of durable asset
+	// references, releasing any removed references for delayed garbage collection.
+	SyncAssetReferences(context.Context, *SyncAssetReferencesRequest) (*SyncAssetReferencesResponse, error)
 }
 
 // UnimplementedMediaServiceServer should be embedded to have
@@ -175,6 +209,12 @@ func (UnimplementedMediaServiceServer) GetImageUploadConstraints(context.Context
 }
 func (UnimplementedMediaServiceServer) BatchGetAssetURLs(context.Context, *BatchGetAssetURLsRequest) (*BatchGetAssetURLsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method BatchGetAssetURLs not implemented")
+}
+func (UnimplementedMediaServiceServer) AttachAssetReferences(context.Context, *AttachAssetReferencesRequest) (*AttachAssetReferencesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AttachAssetReferences not implemented")
+}
+func (UnimplementedMediaServiceServer) SyncAssetReferences(context.Context, *SyncAssetReferencesRequest) (*SyncAssetReferencesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SyncAssetReferences not implemented")
 }
 func (UnimplementedMediaServiceServer) testEmbeddedByValue() {}
 
@@ -304,6 +344,42 @@ func _MediaService_BatchGetAssetURLs_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MediaService_AttachAssetReferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AttachAssetReferencesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MediaServiceServer).AttachAssetReferences(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MediaService_AttachAssetReferences_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MediaServiceServer).AttachAssetReferences(ctx, req.(*AttachAssetReferencesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MediaService_SyncAssetReferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SyncAssetReferencesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MediaServiceServer).SyncAssetReferences(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MediaService_SyncAssetReferences_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MediaServiceServer).SyncAssetReferences(ctx, req.(*SyncAssetReferencesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MediaService_ServiceDesc is the grpc.ServiceDesc for MediaService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -334,6 +410,14 @@ var MediaService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "BatchGetAssetURLs",
 			Handler:    _MediaService_BatchGetAssetURLs_Handler,
+		},
+		{
+			MethodName: "AttachAssetReferences",
+			Handler:    _MediaService_AttachAssetReferences_Handler,
+		},
+		{
+			MethodName: "SyncAssetReferences",
+			Handler:    _MediaService_SyncAssetReferences_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

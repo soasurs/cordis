@@ -50,6 +50,9 @@ const (
 	MessageService_DeleteThread_FullMethodName              = "/message.v1.MessageService/DeleteThread"
 	MessageService_JoinThread_FullMethodName                = "/message.v1.MessageService/JoinThread"
 	MessageService_LeaveThread_FullMethodName               = "/message.v1.MessageService/LeaveThread"
+	MessageService_RegisterPushToken_FullMethodName         = "/message.v1.MessageService/RegisterPushToken"
+	MessageService_UnregisterPushToken_FullMethodName       = "/message.v1.MessageService/UnregisterPushToken"
+	MessageService_ListPushTokens_FullMethodName            = "/message.v1.MessageService/ListPushTokens"
 )
 
 // MessageServiceClient is the client API for MessageService service.
@@ -127,6 +130,12 @@ type MessageServiceClient interface {
 	JoinThread(ctx context.Context, in *JoinThreadRequest, opts ...grpc.CallOption) (*JoinThreadResponse, error)
 	// LeaveThread removes a user from a thread's membership set.
 	LeaveThread(ctx context.Context, in *LeaveThreadRequest, opts ...grpc.CallOption) (*LeaveThreadResponse, error)
+	// RegisterPushToken registers or updates one device push token for a user.
+	RegisterPushToken(ctx context.Context, in *RegisterPushTokenRequest, opts ...grpc.CallOption) (*RegisterPushTokenResponse, error)
+	// UnregisterPushToken removes one device push token for a user.
+	UnregisterPushToken(ctx context.Context, in *UnregisterPushTokenRequest, opts ...grpc.CallOption) (*UnregisterPushTokenResponse, error)
+	// ListPushTokens returns redacted push device registrations for a user.
+	ListPushTokens(ctx context.Context, in *ListPushTokensRequest, opts ...grpc.CallOption) (*ListPushTokensResponse, error)
 }
 
 type messageServiceClient struct {
@@ -447,6 +456,36 @@ func (c *messageServiceClient) LeaveThread(ctx context.Context, in *LeaveThreadR
 	return out, nil
 }
 
+func (c *messageServiceClient) RegisterPushToken(ctx context.Context, in *RegisterPushTokenRequest, opts ...grpc.CallOption) (*RegisterPushTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RegisterPushTokenResponse)
+	err := c.cc.Invoke(ctx, MessageService_RegisterPushToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) UnregisterPushToken(ctx context.Context, in *UnregisterPushTokenRequest, opts ...grpc.CallOption) (*UnregisterPushTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UnregisterPushTokenResponse)
+	err := c.cc.Invoke(ctx, MessageService_UnregisterPushToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messageServiceClient) ListPushTokens(ctx context.Context, in *ListPushTokensRequest, opts ...grpc.CallOption) (*ListPushTokensResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListPushTokensResponse)
+	err := c.cc.Invoke(ctx, MessageService_ListPushTokens_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MessageServiceServer is the server API for MessageService service.
 // All implementations should embed UnimplementedMessageServiceServer
 // for forward compatibility.
@@ -522,6 +561,12 @@ type MessageServiceServer interface {
 	JoinThread(context.Context, *JoinThreadRequest) (*JoinThreadResponse, error)
 	// LeaveThread removes a user from a thread's membership set.
 	LeaveThread(context.Context, *LeaveThreadRequest) (*LeaveThreadResponse, error)
+	// RegisterPushToken registers or updates one device push token for a user.
+	RegisterPushToken(context.Context, *RegisterPushTokenRequest) (*RegisterPushTokenResponse, error)
+	// UnregisterPushToken removes one device push token for a user.
+	UnregisterPushToken(context.Context, *UnregisterPushTokenRequest) (*UnregisterPushTokenResponse, error)
+	// ListPushTokens returns redacted push device registrations for a user.
+	ListPushTokens(context.Context, *ListPushTokensRequest) (*ListPushTokensResponse, error)
 }
 
 // UnimplementedMessageServiceServer should be embedded to have
@@ -623,6 +668,15 @@ func (UnimplementedMessageServiceServer) JoinThread(context.Context, *JoinThread
 }
 func (UnimplementedMessageServiceServer) LeaveThread(context.Context, *LeaveThreadRequest) (*LeaveThreadResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method LeaveThread not implemented")
+}
+func (UnimplementedMessageServiceServer) RegisterPushToken(context.Context, *RegisterPushTokenRequest) (*RegisterPushTokenResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RegisterPushToken not implemented")
+}
+func (UnimplementedMessageServiceServer) UnregisterPushToken(context.Context, *UnregisterPushTokenRequest) (*UnregisterPushTokenResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UnregisterPushToken not implemented")
+}
+func (UnimplementedMessageServiceServer) ListPushTokens(context.Context, *ListPushTokensRequest) (*ListPushTokensResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListPushTokens not implemented")
 }
 func (UnimplementedMessageServiceServer) testEmbeddedByValue() {}
 
@@ -1202,6 +1256,60 @@ func _MessageService_LeaveThread_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MessageService_RegisterPushToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RegisterPushTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).RegisterPushToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_RegisterPushToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).RegisterPushToken(ctx, req.(*RegisterPushTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_UnregisterPushToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnregisterPushTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).UnregisterPushToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_UnregisterPushToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).UnregisterPushToken(ctx, req.(*UnregisterPushTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessageService_ListPushTokens_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPushTokensRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessageServiceServer).ListPushTokens(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessageService_ListPushTokens_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessageServiceServer).ListPushTokens(ctx, req.(*ListPushTokensRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MessageService_ServiceDesc is the grpc.ServiceDesc for MessageService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1332,6 +1440,18 @@ var MessageService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "LeaveThread",
 			Handler:    _MessageService_LeaveThread_Handler,
+		},
+		{
+			MethodName: "RegisterPushToken",
+			Handler:    _MessageService_RegisterPushToken_Handler,
+		},
+		{
+			MethodName: "UnregisterPushToken",
+			Handler:    _MessageService_UnregisterPushToken_Handler,
+		},
+		{
+			MethodName: "ListPushTokens",
+			Handler:    _MessageService_ListPushTokens_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

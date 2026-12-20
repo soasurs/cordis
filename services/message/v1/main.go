@@ -71,6 +71,31 @@ func main() {
 			expander.Run(expanderCtx)
 		}()
 	}
+	pusher, err := server.NewPushWorker(svcCtx)
+	if err != nil {
+		panic(err)
+	}
+	if pusher != nil {
+		pusherCtx, cancelPusher := context.WithCancel(context.Background())
+		pusherDone := make(chan struct{})
+		proc.AddShutdownListener(func() {
+			cancelPusher()
+			shutdownCtx, cancelShutdown := context.WithTimeout(context.Background(), shutdownTimeout)
+			defer cancelShutdown()
+			if err := pusher.CloseContext(shutdownCtx); err != nil && shutdownCtx.Err() == nil {
+				logx.Errorw("close push worker", logx.Field("error", err))
+			}
+			select {
+			case <-pusherDone:
+			case <-shutdownCtx.Done():
+				logx.Error("push worker did not stop before shutdown timeout")
+			}
+		})
+		go func() {
+			defer close(pusherDone)
+			pusher.Run(pusherCtx)
+		}()
+	}
 	probeState := probe.New()
 	probeState.SetLiveness(true)
 	proc.AddWrapUpListener(func() {
@@ -83,6 +108,11 @@ func main() {
 	})
 	if err != nil {
 		panic(err)
+	}
+	if tlsOpt, err := cfg.GRPCTLS.ServerOption(); err != nil {
+		panic(err)
+	} else if tlsOpt != nil {
+		zrpcSrv.AddOptions(tlsOpt)
 	}
 
 	logx.Infow("starting message service",

@@ -123,6 +123,15 @@ const (
 	// MessageServiceLeaveThreadProcedure is the fully-qualified name of the MessageService's
 	// LeaveThread RPC.
 	MessageServiceLeaveThreadProcedure = "/api.v1.MessageService/LeaveThread"
+	// MessageServiceRegisterPushTokenProcedure is the fully-qualified name of the MessageService's
+	// RegisterPushToken RPC.
+	MessageServiceRegisterPushTokenProcedure = "/api.v1.MessageService/RegisterPushToken"
+	// MessageServiceUnregisterPushTokenProcedure is the fully-qualified name of the MessageService's
+	// UnregisterPushToken RPC.
+	MessageServiceUnregisterPushTokenProcedure = "/api.v1.MessageService/UnregisterPushToken"
+	// MessageServiceListPushTokensProcedure is the fully-qualified name of the MessageService's
+	// ListPushTokens RPC.
+	MessageServiceListPushTokensProcedure = "/api.v1.MessageService/ListPushTokens"
 )
 
 // MessageServiceClient is a client for the api.v1.MessageService service.
@@ -191,6 +200,12 @@ type MessageServiceClient interface {
 	JoinThread(context.Context, *v1.JoinThreadRequest) (*v1.JoinThreadResponse, error)
 	// LeaveThread removes the caller from one thread.
 	LeaveThread(context.Context, *v1.LeaveThreadRequest) (*v1.LeaveThreadResponse, error)
+	// RegisterPushToken registers or updates one device push token for the caller.
+	RegisterPushToken(context.Context, *v1.RegisterPushTokenRequest) (*v1.RegisterPushTokenResponse, error)
+	// UnregisterPushToken removes one device push token for the caller.
+	UnregisterPushToken(context.Context, *v1.UnregisterPushTokenRequest) (*v1.UnregisterPushTokenResponse, error)
+	// ListPushTokens lists the caller's redacted push device registrations.
+	ListPushTokens(context.Context, *v1.ListPushTokensRequest) (*v1.ListPushTokensResponse, error)
 }
 
 // NewMessageServiceClient constructs a client for the api.v1.MessageService service. By default, it
@@ -384,6 +399,24 @@ func NewMessageServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(messageServiceMethods.ByName("LeaveThread")),
 			connect.WithClientOptions(opts...),
 		),
+		registerPushToken: connect.NewClient[v1.RegisterPushTokenRequest, v1.RegisterPushTokenResponse](
+			httpClient,
+			baseURL+MessageServiceRegisterPushTokenProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("RegisterPushToken")),
+			connect.WithClientOptions(opts...),
+		),
+		unregisterPushToken: connect.NewClient[v1.UnregisterPushTokenRequest, v1.UnregisterPushTokenResponse](
+			httpClient,
+			baseURL+MessageServiceUnregisterPushTokenProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("UnregisterPushToken")),
+			connect.WithClientOptions(opts...),
+		),
+		listPushTokens: connect.NewClient[v1.ListPushTokensRequest, v1.ListPushTokensResponse](
+			httpClient,
+			baseURL+MessageServiceListPushTokensProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("ListPushTokens")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -419,6 +452,9 @@ type messageServiceClient struct {
 	deleteThread              *connect.Client[v1.DeleteThreadRequest, v1.DeleteThreadResponse]
 	joinThread                *connect.Client[v1.JoinThreadRequest, v1.JoinThreadResponse]
 	leaveThread               *connect.Client[v1.LeaveThreadRequest, v1.LeaveThreadResponse]
+	registerPushToken         *connect.Client[v1.RegisterPushTokenRequest, v1.RegisterPushTokenResponse]
+	unregisterPushToken       *connect.Client[v1.UnregisterPushTokenRequest, v1.UnregisterPushTokenResponse]
+	listPushTokens            *connect.Client[v1.ListPushTokensRequest, v1.ListPushTokensResponse]
 }
 
 // CreateMessage calls api.v1.MessageService.CreateMessage.
@@ -691,6 +727,33 @@ func (c *messageServiceClient) LeaveThread(ctx context.Context, req *v1.LeaveThr
 	return nil, err
 }
 
+// RegisterPushToken calls api.v1.MessageService.RegisterPushToken.
+func (c *messageServiceClient) RegisterPushToken(ctx context.Context, req *v1.RegisterPushTokenRequest) (*v1.RegisterPushTokenResponse, error) {
+	response, err := c.registerPushToken.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UnregisterPushToken calls api.v1.MessageService.UnregisterPushToken.
+func (c *messageServiceClient) UnregisterPushToken(ctx context.Context, req *v1.UnregisterPushTokenRequest) (*v1.UnregisterPushTokenResponse, error) {
+	response, err := c.unregisterPushToken.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListPushTokens calls api.v1.MessageService.ListPushTokens.
+func (c *messageServiceClient) ListPushTokens(ctx context.Context, req *v1.ListPushTokensRequest) (*v1.ListPushTokensResponse, error) {
+	response, err := c.listPushTokens.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // MessageServiceHandler is an implementation of the api.v1.MessageService service.
 type MessageServiceHandler interface {
 	// CreateMessage creates a message authored by the bearer token owner.
@@ -757,6 +820,12 @@ type MessageServiceHandler interface {
 	JoinThread(context.Context, *v1.JoinThreadRequest) (*v1.JoinThreadResponse, error)
 	// LeaveThread removes the caller from one thread.
 	LeaveThread(context.Context, *v1.LeaveThreadRequest) (*v1.LeaveThreadResponse, error)
+	// RegisterPushToken registers or updates one device push token for the caller.
+	RegisterPushToken(context.Context, *v1.RegisterPushTokenRequest) (*v1.RegisterPushTokenResponse, error)
+	// UnregisterPushToken removes one device push token for the caller.
+	UnregisterPushToken(context.Context, *v1.UnregisterPushTokenRequest) (*v1.UnregisterPushTokenResponse, error)
+	// ListPushTokens lists the caller's redacted push device registrations.
+	ListPushTokens(context.Context, *v1.ListPushTokensRequest) (*v1.ListPushTokensResponse, error)
 }
 
 // NewMessageServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -946,6 +1015,24 @@ func NewMessageServiceHandler(svc MessageServiceHandler, opts ...connect.Handler
 		connect.WithSchema(messageServiceMethods.ByName("LeaveThread")),
 		connect.WithHandlerOptions(opts...),
 	)
+	messageServiceRegisterPushTokenHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceRegisterPushTokenProcedure,
+		svc.RegisterPushToken,
+		connect.WithSchema(messageServiceMethods.ByName("RegisterPushToken")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceUnregisterPushTokenHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceUnregisterPushTokenProcedure,
+		svc.UnregisterPushToken,
+		connect.WithSchema(messageServiceMethods.ByName("UnregisterPushToken")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceListPushTokensHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceListPushTokensProcedure,
+		svc.ListPushTokens,
+		connect.WithSchema(messageServiceMethods.ByName("ListPushTokens")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/api.v1.MessageService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case MessageServiceCreateMessageProcedure:
@@ -1008,6 +1095,12 @@ func NewMessageServiceHandler(svc MessageServiceHandler, opts ...connect.Handler
 			messageServiceJoinThreadHandler.ServeHTTP(w, r)
 		case MessageServiceLeaveThreadProcedure:
 			messageServiceLeaveThreadHandler.ServeHTTP(w, r)
+		case MessageServiceRegisterPushTokenProcedure:
+			messageServiceRegisterPushTokenHandler.ServeHTTP(w, r)
+		case MessageServiceUnregisterPushTokenProcedure:
+			messageServiceUnregisterPushTokenHandler.ServeHTTP(w, r)
+		case MessageServiceListPushTokensProcedure:
+			messageServiceListPushTokensHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1135,4 +1228,16 @@ func (UnimplementedMessageServiceHandler) JoinThread(context.Context, *v1.JoinTh
 
 func (UnimplementedMessageServiceHandler) LeaveThread(context.Context, *v1.LeaveThreadRequest) (*v1.LeaveThreadResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.LeaveThread is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) RegisterPushToken(context.Context, *v1.RegisterPushTokenRequest) (*v1.RegisterPushTokenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.RegisterPushToken is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) UnregisterPushToken(context.Context, *v1.UnregisterPushTokenRequest) (*v1.UnregisterPushTokenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.UnregisterPushToken is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) ListPushTokens(context.Context, *v1.ListPushTokensRequest) (*v1.ListPushTokensResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.ListPushTokens is not implemented"))
 }

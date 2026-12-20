@@ -314,6 +314,7 @@ type fakeStore struct {
 	reactions            map[int64]map[string]map[int64]int64
 	pins                 map[int64]map[int64]fakePin
 	notificationSettings map[fakeNotificationKey]*model.NotificationSetting
+	pushTokens           map[fakePushKey]*model.PushToken
 	threads              map[int64]*model.Thread
 	threadMembers        map[int64]map[int64]int64
 	slowmodeLocks        int
@@ -326,6 +327,11 @@ type fakeStore struct {
 	getMessageErr        error
 	messageOutbox        []outbox.Record
 	readStateOutbox      []outbox.Record
+}
+
+type fakePushKey struct {
+	userID   int64
+	deviceID string
 }
 
 type fakeIdempotencyRecord struct {
@@ -343,6 +349,7 @@ func newFakeStore() *fakeStore {
 		reactions:            make(map[int64]map[string]map[int64]int64),
 		pins:                 make(map[int64]map[int64]fakePin),
 		notificationSettings: make(map[fakeNotificationKey]*model.NotificationSetting),
+		pushTokens:           make(map[fakePushKey]*model.PushToken),
 		threads:              make(map[int64]*model.Thread),
 		threadMembers:        make(map[int64]map[int64]int64),
 		idempotency:          make(map[string]fakeIdempotencyRecord),

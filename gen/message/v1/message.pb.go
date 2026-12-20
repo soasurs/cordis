@@ -326,6 +326,58 @@ func (x ReadStateScopeType) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// PushPlatform identifies the transport used to deliver offline push alerts.
+type PushPlatform int32
+
+const (
+	// Zero value; invalid in registration requests.
+	PushPlatform_PUSH_PLATFORM_UNSPECIFIED PushPlatform = 0
+	// Apple Push Notification service (iOS/macOS).
+	PushPlatform_PUSH_PLATFORM_APNS PushPlatform = 1
+	// Firebase Cloud Messaging (Android/cross-platform).
+	PushPlatform_PUSH_PLATFORM_FCM PushPlatform = 2
+	// Web Push API subscription with VAPID authentication.
+	PushPlatform_PUSH_PLATFORM_WEB_PUSH PushPlatform = 3
+)
+
+// Enum value maps for PushPlatform.
+var (
+	PushPlatform_name = map[int32]string{
+		0: "PUSH_PLATFORM_UNSPECIFIED",
+		1: "PUSH_PLATFORM_APNS",
+		2: "PUSH_PLATFORM_FCM",
+		3: "PUSH_PLATFORM_WEB_PUSH",
+	}
+	PushPlatform_value = map[string]int32{
+		"PUSH_PLATFORM_UNSPECIFIED": 0,
+		"PUSH_PLATFORM_APNS":        1,
+		"PUSH_PLATFORM_FCM":         2,
+		"PUSH_PLATFORM_WEB_PUSH":    3,
+	}
+)
+
+func (x PushPlatform) Enum() *PushPlatform {
+	p := new(PushPlatform)
+	*p = x
+	return p
+}
+
+func (x PushPlatform) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PushPlatform) Descriptor() protoreflect.EnumDescriptor {
+	return file_message_v1_message_proto_enumTypes[6].Descriptor()
+}
+
+func (PushPlatform) Type() protoreflect.EnumType {
+	return &file_message_v1_message_proto_enumTypes[6]
+}
+
+func (x PushPlatform) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // DmChannel is a private 1:1 conversation. Participants are stored in
 // ascending user ID order.
 type DmChannel struct {
@@ -10739,6 +10791,957 @@ func (b0 LeaveThreadResponse_builder) Build() *LeaveThreadResponse {
 	return m0
 }
 
+// PushDevice summarizes one registered push destination without exposing raw
+// device tokens or Web Push encryption keys.
+type PushDevice struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id          int64                  `protobuf:"varint,1,opt,name=id"`
+	xxx_hidden_DeviceId    *string                `protobuf:"bytes,2,opt,name=device_id,json=deviceId"`
+	xxx_hidden_Platform    PushPlatform           `protobuf:"varint,3,opt,name=platform,enum=message.v1.PushPlatform"`
+	xxx_hidden_AppId       *string                `protobuf:"bytes,4,opt,name=app_id,json=appId"`
+	xxx_hidden_CreatedAt   int64                  `protobuf:"varint,5,opt,name=created_at,json=createdAt"`
+	xxx_hidden_UpdatedAt   int64                  `protobuf:"varint,6,opt,name=updated_at,json=updatedAt"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *PushDevice) Reset() {
+	*x = PushDevice{}
+	mi := &file_message_v1_message_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PushDevice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PushDevice) ProtoMessage() {}
+
+func (x *PushDevice) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[72]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PushDevice) GetId() int64 {
+	if x != nil {
+		return x.xxx_hidden_Id
+	}
+	return 0
+}
+
+func (x *PushDevice) GetDeviceId() string {
+	if x != nil {
+		if x.xxx_hidden_DeviceId != nil {
+			return *x.xxx_hidden_DeviceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PushDevice) GetPlatform() PushPlatform {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 2) {
+			return x.xxx_hidden_Platform
+		}
+	}
+	return PushPlatform_PUSH_PLATFORM_UNSPECIFIED
+}
+
+func (x *PushDevice) GetAppId() string {
+	if x != nil {
+		if x.xxx_hidden_AppId != nil {
+			return *x.xxx_hidden_AppId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PushDevice) GetCreatedAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_CreatedAt
+	}
+	return 0
+}
+
+func (x *PushDevice) GetUpdatedAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_UpdatedAt
+	}
+	return 0
+}
+
+func (x *PushDevice) SetId(v int64) {
+	x.xxx_hidden_Id = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+}
+
+func (x *PushDevice) SetDeviceId(v string) {
+	x.xxx_hidden_DeviceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+}
+
+func (x *PushDevice) SetPlatform(v PushPlatform) {
+	x.xxx_hidden_Platform = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+}
+
+func (x *PushDevice) SetAppId(v string) {
+	x.xxx_hidden_AppId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *PushDevice) SetCreatedAt(v int64) {
+	x.xxx_hidden_CreatedAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *PushDevice) SetUpdatedAt(v int64) {
+	x.xxx_hidden_UpdatedAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+}
+
+func (x *PushDevice) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PushDevice) HasDeviceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PushDevice) HasPlatform() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *PushDevice) HasAppId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *PushDevice) HasCreatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *PushDevice) HasUpdatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *PushDevice) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = 0
+}
+
+func (x *PushDevice) ClearDeviceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_DeviceId = nil
+}
+
+func (x *PushDevice) ClearPlatform() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Platform = PushPlatform_PUSH_PLATFORM_UNSPECIFIED
+}
+
+func (x *PushDevice) ClearAppId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_AppId = nil
+}
+
+func (x *PushDevice) ClearCreatedAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_CreatedAt = 0
+}
+
+func (x *PushDevice) ClearUpdatedAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_UpdatedAt = 0
+}
+
+type PushDevice_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Unique registration ID.
+	Id *int64
+	// Client-supplied stable identifier for the device.
+	DeviceId *string
+	// Push transport platform.
+	Platform *PushPlatform
+	// Optional application bundle or package identifier.
+	AppId *string
+	// Registration creation timestamp in Unix milliseconds.
+	CreatedAt *int64
+	// Last registration update timestamp in Unix milliseconds.
+	UpdatedAt *int64
+}
+
+func (b0 PushDevice_builder) Build() *PushDevice {
+	m0 := &PushDevice{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		x.xxx_hidden_Id = *b.Id
+	}
+	if b.DeviceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		x.xxx_hidden_DeviceId = b.DeviceId
+	}
+	if b.Platform != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		x.xxx_hidden_Platform = *b.Platform
+	}
+	if b.AppId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		x.xxx_hidden_AppId = b.AppId
+	}
+	if b.CreatedAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_CreatedAt = *b.CreatedAt
+	}
+	if b.UpdatedAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_UpdatedAt = *b.UpdatedAt
+	}
+	return m0
+}
+
+// RegisterPushTokenRequest registers or replaces a push destination for one device.
+type RegisterPushTokenRequest struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_UserId          int64                  `protobuf:"varint,1,opt,name=user_id,json=userId"`
+	xxx_hidden_DeviceId        *string                `protobuf:"bytes,2,opt,name=device_id,json=deviceId"`
+	xxx_hidden_Platform        PushPlatform           `protobuf:"varint,3,opt,name=platform,enum=message.v1.PushPlatform"`
+	xxx_hidden_Token           *string                `protobuf:"bytes,4,opt,name=token"`
+	xxx_hidden_WebPushEndpoint *string                `protobuf:"bytes,5,opt,name=web_push_endpoint,json=webPushEndpoint"`
+	xxx_hidden_WebPushP256Dh   *string                `protobuf:"bytes,6,opt,name=web_push_p256dh,json=webPushP256dh"`
+	xxx_hidden_WebPushAuth     *string                `protobuf:"bytes,7,opt,name=web_push_auth,json=webPushAuth"`
+	xxx_hidden_AppId           *string                `protobuf:"bytes,8,opt,name=app_id,json=appId"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *RegisterPushTokenRequest) Reset() {
+	*x = RegisterPushTokenRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterPushTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterPushTokenRequest) ProtoMessage() {}
+
+func (x *RegisterPushTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RegisterPushTokenRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *RegisterPushTokenRequest) GetDeviceId() string {
+	if x != nil {
+		if x.xxx_hidden_DeviceId != nil {
+			return *x.xxx_hidden_DeviceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RegisterPushTokenRequest) GetPlatform() PushPlatform {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 2) {
+			return x.xxx_hidden_Platform
+		}
+	}
+	return PushPlatform_PUSH_PLATFORM_UNSPECIFIED
+}
+
+func (x *RegisterPushTokenRequest) GetToken() string {
+	if x != nil {
+		if x.xxx_hidden_Token != nil {
+			return *x.xxx_hidden_Token
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RegisterPushTokenRequest) GetWebPushEndpoint() string {
+	if x != nil {
+		if x.xxx_hidden_WebPushEndpoint != nil {
+			return *x.xxx_hidden_WebPushEndpoint
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RegisterPushTokenRequest) GetWebPushP256Dh() string {
+	if x != nil {
+		if x.xxx_hidden_WebPushP256Dh != nil {
+			return *x.xxx_hidden_WebPushP256Dh
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RegisterPushTokenRequest) GetWebPushAuth() string {
+	if x != nil {
+		if x.xxx_hidden_WebPushAuth != nil {
+			return *x.xxx_hidden_WebPushAuth
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RegisterPushTokenRequest) GetAppId() string {
+	if x != nil {
+		if x.xxx_hidden_AppId != nil {
+			return *x.xxx_hidden_AppId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RegisterPushTokenRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
+}
+
+func (x *RegisterPushTokenRequest) SetDeviceId(v string) {
+	x.xxx_hidden_DeviceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
+}
+
+func (x *RegisterPushTokenRequest) SetPlatform(v PushPlatform) {
+	x.xxx_hidden_Platform = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+}
+
+func (x *RegisterPushTokenRequest) SetToken(v string) {
+	x.xxx_hidden_Token = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+}
+
+func (x *RegisterPushTokenRequest) SetWebPushEndpoint(v string) {
+	x.xxx_hidden_WebPushEndpoint = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+}
+
+func (x *RegisterPushTokenRequest) SetWebPushP256Dh(v string) {
+	x.xxx_hidden_WebPushP256Dh = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *RegisterPushTokenRequest) SetWebPushAuth(v string) {
+	x.xxx_hidden_WebPushAuth = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *RegisterPushTokenRequest) SetAppId(v string) {
+	x.xxx_hidden_AppId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
+}
+
+func (x *RegisterPushTokenRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RegisterPushTokenRequest) HasDeviceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RegisterPushTokenRequest) HasPlatform() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *RegisterPushTokenRequest) HasToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *RegisterPushTokenRequest) HasWebPushEndpoint() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *RegisterPushTokenRequest) HasWebPushP256Dh() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *RegisterPushTokenRequest) HasWebPushAuth() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *RegisterPushTokenRequest) HasAppId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *RegisterPushTokenRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_UserId = 0
+}
+
+func (x *RegisterPushTokenRequest) ClearDeviceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_DeviceId = nil
+}
+
+func (x *RegisterPushTokenRequest) ClearPlatform() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Platform = PushPlatform_PUSH_PLATFORM_UNSPECIFIED
+}
+
+func (x *RegisterPushTokenRequest) ClearToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Token = nil
+}
+
+func (x *RegisterPushTokenRequest) ClearWebPushEndpoint() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_WebPushEndpoint = nil
+}
+
+func (x *RegisterPushTokenRequest) ClearWebPushP256Dh() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_WebPushP256Dh = nil
+}
+
+func (x *RegisterPushTokenRequest) ClearWebPushAuth() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_WebPushAuth = nil
+}
+
+func (x *RegisterPushTokenRequest) ClearAppId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_AppId = nil
+}
+
+type RegisterPushTokenRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// User owning the device registration.
+	UserId *int64
+	// Client-supplied stable identifier for the device.
+	DeviceId *string
+	// Push transport platform.
+	Platform *PushPlatform
+	// Native APNs or FCM device token. Required for APNS and FCM platforms.
+	Token *string
+	// HTTPS Web Push subscription endpoint. Required for WEB_PUSH platform.
+	WebPushEndpoint *string
+	// Web Push P-256 ECDH public key. Required for WEB_PUSH platform.
+	WebPushP256Dh *string
+	// Web Push authentication secret. Required for WEB_PUSH platform.
+	WebPushAuth *string
+	// Optional application bundle ID or APNs topic override.
+	AppId *string
+}
+
+func (b0 RegisterPushTokenRequest_builder) Build() *RegisterPushTokenRequest {
+	m0 := &RegisterPushTokenRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	if b.DeviceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
+		x.xxx_hidden_DeviceId = b.DeviceId
+	}
+	if b.Platform != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		x.xxx_hidden_Platform = *b.Platform
+	}
+	if b.Token != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		x.xxx_hidden_Token = b.Token
+	}
+	if b.WebPushEndpoint != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		x.xxx_hidden_WebPushEndpoint = b.WebPushEndpoint
+	}
+	if b.WebPushP256Dh != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		x.xxx_hidden_WebPushP256Dh = b.WebPushP256Dh
+	}
+	if b.WebPushAuth != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_WebPushAuth = b.WebPushAuth
+	}
+	if b.AppId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_AppId = b.AppId
+	}
+	return m0
+}
+
+// RegisterPushTokenResponse returns the stored redacted device metadata.
+type RegisterPushTokenResponse struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Device *PushDevice            `protobuf:"bytes,1,opt,name=device"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *RegisterPushTokenResponse) Reset() {
+	*x = RegisterPushTokenResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[74]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterPushTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterPushTokenResponse) ProtoMessage() {}
+
+func (x *RegisterPushTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[74]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RegisterPushTokenResponse) GetDevice() *PushDevice {
+	if x != nil {
+		return x.xxx_hidden_Device
+	}
+	return nil
+}
+
+func (x *RegisterPushTokenResponse) SetDevice(v *PushDevice) {
+	x.xxx_hidden_Device = v
+}
+
+func (x *RegisterPushTokenResponse) HasDevice() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Device != nil
+}
+
+func (x *RegisterPushTokenResponse) ClearDevice() {
+	x.xxx_hidden_Device = nil
+}
+
+type RegisterPushTokenResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Stored device registration metadata.
+	Device *PushDevice
+}
+
+func (b0 RegisterPushTokenResponse_builder) Build() *RegisterPushTokenResponse {
+	m0 := &RegisterPushTokenResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Device = b.Device
+	return m0
+}
+
+// UnregisterPushTokenRequest deletes one device push registration.
+type UnregisterPushTokenRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_UserId      int64                  `protobuf:"varint,1,opt,name=user_id,json=userId"`
+	xxx_hidden_DeviceId    *string                `protobuf:"bytes,2,opt,name=device_id,json=deviceId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *UnregisterPushTokenRequest) Reset() {
+	*x = UnregisterPushTokenRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[75]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnregisterPushTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnregisterPushTokenRequest) ProtoMessage() {}
+
+func (x *UnregisterPushTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[75]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UnregisterPushTokenRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *UnregisterPushTokenRequest) GetDeviceId() string {
+	if x != nil {
+		if x.xxx_hidden_DeviceId != nil {
+			return *x.xxx_hidden_DeviceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UnregisterPushTokenRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *UnregisterPushTokenRequest) SetDeviceId(v string) {
+	x.xxx_hidden_DeviceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *UnregisterPushTokenRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UnregisterPushTokenRequest) HasDeviceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *UnregisterPushTokenRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_UserId = 0
+}
+
+func (x *UnregisterPushTokenRequest) ClearDeviceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_DeviceId = nil
+}
+
+type UnregisterPushTokenRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// User owning the device registration.
+	UserId *int64
+	// Client-supplied stable identifier for the device.
+	DeviceId *string
+}
+
+func (b0 UnregisterPushTokenRequest_builder) Build() *UnregisterPushTokenRequest {
+	m0 := &UnregisterPushTokenRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	if b.DeviceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_DeviceId = b.DeviceId
+	}
+	return m0
+}
+
+// UnregisterPushTokenResponse reports whether a registration was deleted.
+type UnregisterPushTokenResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Ok          bool                   `protobuf:"varint,1,opt,name=ok"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *UnregisterPushTokenResponse) Reset() {
+	*x = UnregisterPushTokenResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[76]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnregisterPushTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnregisterPushTokenResponse) ProtoMessage() {}
+
+func (x *UnregisterPushTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[76]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UnregisterPushTokenResponse) GetOk() bool {
+	if x != nil {
+		return x.xxx_hidden_Ok
+	}
+	return false
+}
+
+func (x *UnregisterPushTokenResponse) SetOk(v bool) {
+	x.xxx_hidden_Ok = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *UnregisterPushTokenResponse) HasOk() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UnregisterPushTokenResponse) ClearOk() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Ok = false
+}
+
+type UnregisterPushTokenResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// True when an existing device registration was removed.
+	Ok *bool
+}
+
+func (b0 UnregisterPushTokenResponse_builder) Build() *UnregisterPushTokenResponse {
+	m0 := &UnregisterPushTokenResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Ok != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Ok = *b.Ok
+	}
+	return m0
+}
+
+// ListPushTokensRequest lists one user's registered push destinations.
+type ListPushTokensRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_UserId      int64                  `protobuf:"varint,1,opt,name=user_id,json=userId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListPushTokensRequest) Reset() {
+	*x = ListPushTokensRequest{}
+	mi := &file_message_v1_message_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPushTokensRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPushTokensRequest) ProtoMessage() {}
+
+func (x *ListPushTokensRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListPushTokensRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *ListPushTokensRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *ListPushTokensRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListPushTokensRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_UserId = 0
+}
+
+type ListPushTokensRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// User whose registered devices are listed.
+	UserId *int64
+}
+
+func (b0 ListPushTokensRequest_builder) Build() *ListPushTokensRequest {
+	m0 := &ListPushTokensRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	return m0
+}
+
+// ListPushTokensResponse returns redacted push device registrations.
+type ListPushTokensResponse struct {
+	state              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Devices *[]*PushDevice         `protobuf:"bytes,1,rep,name=devices"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ListPushTokensResponse) Reset() {
+	*x = ListPushTokensResponse{}
+	mi := &file_message_v1_message_proto_msgTypes[78]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPushTokensResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPushTokensResponse) ProtoMessage() {}
+
+func (x *ListPushTokensResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_message_v1_message_proto_msgTypes[78]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListPushTokensResponse) GetDevices() []*PushDevice {
+	if x != nil {
+		if x.xxx_hidden_Devices != nil {
+			return *x.xxx_hidden_Devices
+		}
+	}
+	return nil
+}
+
+func (x *ListPushTokensResponse) SetDevices(v []*PushDevice) {
+	x.xxx_hidden_Devices = &v
+}
+
+type ListPushTokensResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Registered push devices ordered most recently updated first.
+	Devices []*PushDevice
+}
+
+func (b0 ListPushTokensResponse_builder) Build() *ListPushTokensResponse {
+	m0 := &ListPushTokensResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Devices = &b.Devices
+	return m0
+}
+
 var File_message_v1_message_proto protoreflect.FileDescriptor
 
 const file_message_v1_message_proto_rawDesc = "" +
@@ -11118,7 +12121,37 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\tthread_id\x18\x01 \x01(\x03R\bthreadId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\x03R\x06userId\"%\n" +
 	"\x13LeaveThreadResponse\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok*~\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\"\xc4\x01\n" +
+	"\n" +
+	"PushDevice\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x124\n" +
+	"\bplatform\x18\x03 \x01(\x0e2\x18.message.v1.PushPlatformR\bplatform\x12\x15\n" +
+	"\x06app_id\x18\x04 \x01(\tR\x05appId\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\x05 \x01(\x03R\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\x06 \x01(\x03R\tupdatedAt\"\xab\x02\n" +
+	"\x18RegisterPushTokenRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x124\n" +
+	"\bplatform\x18\x03 \x01(\x0e2\x18.message.v1.PushPlatformR\bplatform\x12\x14\n" +
+	"\x05token\x18\x04 \x01(\tR\x05token\x12*\n" +
+	"\x11web_push_endpoint\x18\x05 \x01(\tR\x0fwebPushEndpoint\x12&\n" +
+	"\x0fweb_push_p256dh\x18\x06 \x01(\tR\rwebPushP256dh\x12\"\n" +
+	"\rweb_push_auth\x18\a \x01(\tR\vwebPushAuth\x12\x15\n" +
+	"\x06app_id\x18\b \x01(\tR\x05appId\"K\n" +
+	"\x19RegisterPushTokenResponse\x12.\n" +
+	"\x06device\x18\x01 \x01(\v2\x16.message.v1.PushDeviceR\x06device\"R\n" +
+	"\x1aUnregisterPushTokenRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\"-\n" +
+	"\x1bUnregisterPushTokenResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\"0\n" +
+	"\x15ListPushTokensRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\"J\n" +
+	"\x16ListPushTokensResponse\x120\n" +
+	"\adevices\x18\x01 \x03(\v2\x16.message.v1.PushDeviceR\adevices*~\n" +
 	"\vMessageType\x12\x1c\n" +
 	"\x18MESSAGE_TYPE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14MESSAGE_TYPE_DEFAULT\x10\x01\x12\x16\n" +
@@ -11146,7 +12179,12 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\x12ReadStateScopeType\x12%\n" +
 	"!READ_STATE_SCOPE_TYPE_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bREAD_STATE_SCOPE_TYPE_GUILD\x10\x01\x12!\n" +
-	"\x1dREAD_STATE_SCOPE_TYPE_ALL_DMS\x10\x022\x87\x16\n" +
+	"\x1dREAD_STATE_SCOPE_TYPE_ALL_DMS\x10\x02*x\n" +
+	"\fPushPlatform\x12\x1d\n" +
+	"\x19PUSH_PLATFORM_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12PUSH_PLATFORM_APNS\x10\x01\x12\x15\n" +
+	"\x11PUSH_PLATFORM_FCM\x10\x02\x12\x1a\n" +
+	"\x16PUSH_PLATFORM_WEB_PUSH\x10\x032\xaa\x18\n" +
 	"\x0eMessageService\x12T\n" +
 	"\rCreateMessage\x12 .message.v1.CreateMessageRequest\x1a!.message.v1.CreateMessageResponse\x12T\n" +
 	"\rUpdateMessage\x12 .message.v1.UpdateMessageRequest\x1a!.message.v1.UpdateMessageResponse\x12T\n" +
@@ -11182,13 +12220,16 @@ const file_message_v1_message_proto_rawDesc = "" +
 	"\fDeleteThread\x12\x1f.message.v1.DeleteThreadRequest\x1a .message.v1.DeleteThreadResponse\x12K\n" +
 	"\n" +
 	"JoinThread\x12\x1d.message.v1.JoinThreadRequest\x1a\x1e.message.v1.JoinThreadResponse\x12N\n" +
-	"\vLeaveThread\x12\x1e.message.v1.LeaveThreadRequest\x1a\x1f.message.v1.LeaveThreadResponseB\x9b\x01\n" +
+	"\vLeaveThread\x12\x1e.message.v1.LeaveThreadRequest\x1a\x1f.message.v1.LeaveThreadResponse\x12`\n" +
+	"\x11RegisterPushToken\x12$.message.v1.RegisterPushTokenRequest\x1a%.message.v1.RegisterPushTokenResponse\x12f\n" +
+	"\x13UnregisterPushToken\x12&.message.v1.UnregisterPushTokenRequest\x1a'.message.v1.UnregisterPushTokenResponse\x12W\n" +
+	"\x0eListPushTokens\x12!.message.v1.ListPushTokensRequest\x1a\".message.v1.ListPushTokensResponseB\x9b\x01\n" +
 	"\x0ecom.message.v1B\fMessageProtoP\x01Z2github.com/soasurs/cordis/gen/message/v1;messagev1\xa2\x02\x03MXX\xaa\x02\n" +
 	"Message.V1\xca\x02\n" +
 	"Message\\V1\xe2\x02\x16Message\\V1\\GPBMetadata\xea\x02\vMessage::V1b\beditionsp\xe8\a"
 
-var file_message_v1_message_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_message_v1_message_proto_msgTypes = make([]protoimpl.MessageInfo, 73)
+var file_message_v1_message_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
+var file_message_v1_message_proto_msgTypes = make([]protoimpl.MessageInfo, 80)
 var file_message_v1_message_proto_goTypes = []any{
 	(MessageType)(0),                          // 0: message.v1.MessageType
 	(MessageFlag)(0),                          // 1: message.v1.MessageFlag
@@ -11196,196 +12237,214 @@ var file_message_v1_message_proto_goTypes = []any{
 	(NotificationScopeType)(0),                // 3: message.v1.NotificationScopeType
 	(NotificationLevel)(0),                    // 4: message.v1.NotificationLevel
 	(ReadStateScopeType)(0),                   // 5: message.v1.ReadStateScopeType
-	(*DmChannel)(nil),                         // 6: message.v1.DmChannel
-	(*AllowedMentions)(nil),                   // 7: message.v1.AllowedMentions
-	(*Message)(nil),                           // 8: message.v1.Message
-	(*MessageReaction)(nil),                   // 9: message.v1.MessageReaction
-	(*PinnedMessage)(nil),                     // 10: message.v1.PinnedMessage
-	(*NotificationSetting)(nil),               // 11: message.v1.NotificationSetting
-	(*Attachment)(nil),                        // 12: message.v1.Attachment
-	(*CreateAttachmentUploadRequest)(nil),     // 13: message.v1.CreateAttachmentUploadRequest
-	(*CreateAttachmentUploadResponse)(nil),    // 14: message.v1.CreateAttachmentUploadResponse
-	(*CompleteAttachmentUploadRequest)(nil),   // 15: message.v1.CompleteAttachmentUploadRequest
-	(*CompleteAttachmentUploadResponse)(nil),  // 16: message.v1.CompleteAttachmentUploadResponse
-	(*AbortAttachmentUploadRequest)(nil),      // 17: message.v1.AbortAttachmentUploadRequest
-	(*AbortAttachmentUploadResponse)(nil),     // 18: message.v1.AbortAttachmentUploadResponse
-	(*AttachmentList)(nil),                    // 19: message.v1.AttachmentList
-	(*CreateMessageRequest)(nil),              // 20: message.v1.CreateMessageRequest
-	(*CreateMessageResponse)(nil),             // 21: message.v1.CreateMessageResponse
-	(*UpdateMessageRequest)(nil),              // 22: message.v1.UpdateMessageRequest
-	(*UpdateMessageResponse)(nil),             // 23: message.v1.UpdateMessageResponse
-	(*DeleteMessageRequest)(nil),              // 24: message.v1.DeleteMessageRequest
-	(*DeleteMessageResponse)(nil),             // 25: message.v1.DeleteMessageResponse
-	(*GetMessageRequest)(nil),                 // 26: message.v1.GetMessageRequest
-	(*GetMessageResponse)(nil),                // 27: message.v1.GetMessageResponse
-	(*ListMessagesRequest)(nil),               // 28: message.v1.ListMessagesRequest
-	(*ListMessagesResponse)(nil),              // 29: message.v1.ListMessagesResponse
-	(*CreateDmChannelRequest)(nil),            // 30: message.v1.CreateDmChannelRequest
-	(*CreateDmChannelResponse)(nil),           // 31: message.v1.CreateDmChannelResponse
-	(*ListDmChannelsRequest)(nil),             // 32: message.v1.ListDmChannelsRequest
-	(*ListDmChannelsResponse)(nil),            // 33: message.v1.ListDmChannelsResponse
-	(*AckMessageRequest)(nil),                 // 34: message.v1.AckMessageRequest
-	(*AckMessageResponse)(nil),                // 35: message.v1.AckMessageResponse
-	(*GetUserReadyStateRequest)(nil),          // 36: message.v1.GetUserReadyStateRequest
-	(*ChannelReadState)(nil),                  // 37: message.v1.ChannelReadState
-	(*GetUserReadyStateResponse)(nil),         // 38: message.v1.GetUserReadyStateResponse
-	(*GetReadStatesRequest)(nil),              // 39: message.v1.GetReadStatesRequest
-	(*GetReadStatesResponse)(nil),             // 40: message.v1.GetReadStatesResponse
-	(*AddReactionRequest)(nil),                // 41: message.v1.AddReactionRequest
-	(*AddReactionResponse)(nil),               // 42: message.v1.AddReactionResponse
-	(*RemoveReactionRequest)(nil),             // 43: message.v1.RemoveReactionRequest
-	(*RemoveReactionResponse)(nil),            // 44: message.v1.RemoveReactionResponse
-	(*ListReactionUsersRequest)(nil),          // 45: message.v1.ListReactionUsersRequest
-	(*ListReactionUsersResponse)(nil),         // 46: message.v1.ListReactionUsersResponse
-	(*PinMessageRequest)(nil),                 // 47: message.v1.PinMessageRequest
-	(*PinMessageResponse)(nil),                // 48: message.v1.PinMessageResponse
-	(*UnpinMessageRequest)(nil),               // 49: message.v1.UnpinMessageRequest
-	(*UnpinMessageResponse)(nil),              // 50: message.v1.UnpinMessageResponse
-	(*ListPinnedMessagesRequest)(nil),         // 51: message.v1.ListPinnedMessagesRequest
-	(*ListPinnedMessagesResponse)(nil),        // 52: message.v1.ListPinnedMessagesResponse
-	(*TriggerTypingRequest)(nil),              // 53: message.v1.TriggerTypingRequest
-	(*TriggerTypingResponse)(nil),             // 54: message.v1.TriggerTypingResponse
-	(*ListNotificationSettingsRequest)(nil),   // 55: message.v1.ListNotificationSettingsRequest
-	(*ListNotificationSettingsResponse)(nil),  // 56: message.v1.ListNotificationSettingsResponse
-	(*UpdateNotificationSettingRequest)(nil),  // 57: message.v1.UpdateNotificationSettingRequest
-	(*UpdateNotificationSettingResponse)(nil), // 58: message.v1.UpdateNotificationSettingResponse
-	(*BulkDeleteMessagesRequest)(nil),         // 59: message.v1.BulkDeleteMessagesRequest
-	(*BulkDeleteMessagesResponse)(nil),        // 60: message.v1.BulkDeleteMessagesResponse
-	(*SearchMessagesRequest)(nil),             // 61: message.v1.SearchMessagesRequest
-	(*SearchMessagesResponse)(nil),            // 62: message.v1.SearchMessagesResponse
-	(*Thread)(nil),                            // 63: message.v1.Thread
-	(*CreateThreadRequest)(nil),               // 64: message.v1.CreateThreadRequest
-	(*CreateThreadResponse)(nil),              // 65: message.v1.CreateThreadResponse
-	(*GetThreadRequest)(nil),                  // 66: message.v1.GetThreadRequest
-	(*GetThreadResponse)(nil),                 // 67: message.v1.GetThreadResponse
-	(*ListThreadsRequest)(nil),                // 68: message.v1.ListThreadsRequest
-	(*ListThreadsResponse)(nil),               // 69: message.v1.ListThreadsResponse
-	(*UpdateThreadRequest)(nil),               // 70: message.v1.UpdateThreadRequest
-	(*UpdateThreadResponse)(nil),              // 71: message.v1.UpdateThreadResponse
-	(*DeleteThreadRequest)(nil),               // 72: message.v1.DeleteThreadRequest
-	(*DeleteThreadResponse)(nil),              // 73: message.v1.DeleteThreadResponse
-	(*JoinThreadRequest)(nil),                 // 74: message.v1.JoinThreadRequest
-	(*JoinThreadResponse)(nil),                // 75: message.v1.JoinThreadResponse
-	(*LeaveThreadRequest)(nil),                // 76: message.v1.LeaveThreadRequest
-	(*LeaveThreadResponse)(nil),               // 77: message.v1.LeaveThreadResponse
-	nil,                                       // 78: message.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
-	(v1.AssetStatus)(0),                       // 79: media.v1.AssetStatus
-	(*v11.UserProfile)(nil),                   // 80: user.v1.UserProfile
+	(PushPlatform)(0),                         // 6: message.v1.PushPlatform
+	(*DmChannel)(nil),                         // 7: message.v1.DmChannel
+	(*AllowedMentions)(nil),                   // 8: message.v1.AllowedMentions
+	(*Message)(nil),                           // 9: message.v1.Message
+	(*MessageReaction)(nil),                   // 10: message.v1.MessageReaction
+	(*PinnedMessage)(nil),                     // 11: message.v1.PinnedMessage
+	(*NotificationSetting)(nil),               // 12: message.v1.NotificationSetting
+	(*Attachment)(nil),                        // 13: message.v1.Attachment
+	(*CreateAttachmentUploadRequest)(nil),     // 14: message.v1.CreateAttachmentUploadRequest
+	(*CreateAttachmentUploadResponse)(nil),    // 15: message.v1.CreateAttachmentUploadResponse
+	(*CompleteAttachmentUploadRequest)(nil),   // 16: message.v1.CompleteAttachmentUploadRequest
+	(*CompleteAttachmentUploadResponse)(nil),  // 17: message.v1.CompleteAttachmentUploadResponse
+	(*AbortAttachmentUploadRequest)(nil),      // 18: message.v1.AbortAttachmentUploadRequest
+	(*AbortAttachmentUploadResponse)(nil),     // 19: message.v1.AbortAttachmentUploadResponse
+	(*AttachmentList)(nil),                    // 20: message.v1.AttachmentList
+	(*CreateMessageRequest)(nil),              // 21: message.v1.CreateMessageRequest
+	(*CreateMessageResponse)(nil),             // 22: message.v1.CreateMessageResponse
+	(*UpdateMessageRequest)(nil),              // 23: message.v1.UpdateMessageRequest
+	(*UpdateMessageResponse)(nil),             // 24: message.v1.UpdateMessageResponse
+	(*DeleteMessageRequest)(nil),              // 25: message.v1.DeleteMessageRequest
+	(*DeleteMessageResponse)(nil),             // 26: message.v1.DeleteMessageResponse
+	(*GetMessageRequest)(nil),                 // 27: message.v1.GetMessageRequest
+	(*GetMessageResponse)(nil),                // 28: message.v1.GetMessageResponse
+	(*ListMessagesRequest)(nil),               // 29: message.v1.ListMessagesRequest
+	(*ListMessagesResponse)(nil),              // 30: message.v1.ListMessagesResponse
+	(*CreateDmChannelRequest)(nil),            // 31: message.v1.CreateDmChannelRequest
+	(*CreateDmChannelResponse)(nil),           // 32: message.v1.CreateDmChannelResponse
+	(*ListDmChannelsRequest)(nil),             // 33: message.v1.ListDmChannelsRequest
+	(*ListDmChannelsResponse)(nil),            // 34: message.v1.ListDmChannelsResponse
+	(*AckMessageRequest)(nil),                 // 35: message.v1.AckMessageRequest
+	(*AckMessageResponse)(nil),                // 36: message.v1.AckMessageResponse
+	(*GetUserReadyStateRequest)(nil),          // 37: message.v1.GetUserReadyStateRequest
+	(*ChannelReadState)(nil),                  // 38: message.v1.ChannelReadState
+	(*GetUserReadyStateResponse)(nil),         // 39: message.v1.GetUserReadyStateResponse
+	(*GetReadStatesRequest)(nil),              // 40: message.v1.GetReadStatesRequest
+	(*GetReadStatesResponse)(nil),             // 41: message.v1.GetReadStatesResponse
+	(*AddReactionRequest)(nil),                // 42: message.v1.AddReactionRequest
+	(*AddReactionResponse)(nil),               // 43: message.v1.AddReactionResponse
+	(*RemoveReactionRequest)(nil),             // 44: message.v1.RemoveReactionRequest
+	(*RemoveReactionResponse)(nil),            // 45: message.v1.RemoveReactionResponse
+	(*ListReactionUsersRequest)(nil),          // 46: message.v1.ListReactionUsersRequest
+	(*ListReactionUsersResponse)(nil),         // 47: message.v1.ListReactionUsersResponse
+	(*PinMessageRequest)(nil),                 // 48: message.v1.PinMessageRequest
+	(*PinMessageResponse)(nil),                // 49: message.v1.PinMessageResponse
+	(*UnpinMessageRequest)(nil),               // 50: message.v1.UnpinMessageRequest
+	(*UnpinMessageResponse)(nil),              // 51: message.v1.UnpinMessageResponse
+	(*ListPinnedMessagesRequest)(nil),         // 52: message.v1.ListPinnedMessagesRequest
+	(*ListPinnedMessagesResponse)(nil),        // 53: message.v1.ListPinnedMessagesResponse
+	(*TriggerTypingRequest)(nil),              // 54: message.v1.TriggerTypingRequest
+	(*TriggerTypingResponse)(nil),             // 55: message.v1.TriggerTypingResponse
+	(*ListNotificationSettingsRequest)(nil),   // 56: message.v1.ListNotificationSettingsRequest
+	(*ListNotificationSettingsResponse)(nil),  // 57: message.v1.ListNotificationSettingsResponse
+	(*UpdateNotificationSettingRequest)(nil),  // 58: message.v1.UpdateNotificationSettingRequest
+	(*UpdateNotificationSettingResponse)(nil), // 59: message.v1.UpdateNotificationSettingResponse
+	(*BulkDeleteMessagesRequest)(nil),         // 60: message.v1.BulkDeleteMessagesRequest
+	(*BulkDeleteMessagesResponse)(nil),        // 61: message.v1.BulkDeleteMessagesResponse
+	(*SearchMessagesRequest)(nil),             // 62: message.v1.SearchMessagesRequest
+	(*SearchMessagesResponse)(nil),            // 63: message.v1.SearchMessagesResponse
+	(*Thread)(nil),                            // 64: message.v1.Thread
+	(*CreateThreadRequest)(nil),               // 65: message.v1.CreateThreadRequest
+	(*CreateThreadResponse)(nil),              // 66: message.v1.CreateThreadResponse
+	(*GetThreadRequest)(nil),                  // 67: message.v1.GetThreadRequest
+	(*GetThreadResponse)(nil),                 // 68: message.v1.GetThreadResponse
+	(*ListThreadsRequest)(nil),                // 69: message.v1.ListThreadsRequest
+	(*ListThreadsResponse)(nil),               // 70: message.v1.ListThreadsResponse
+	(*UpdateThreadRequest)(nil),               // 71: message.v1.UpdateThreadRequest
+	(*UpdateThreadResponse)(nil),              // 72: message.v1.UpdateThreadResponse
+	(*DeleteThreadRequest)(nil),               // 73: message.v1.DeleteThreadRequest
+	(*DeleteThreadResponse)(nil),              // 74: message.v1.DeleteThreadResponse
+	(*JoinThreadRequest)(nil),                 // 75: message.v1.JoinThreadRequest
+	(*JoinThreadResponse)(nil),                // 76: message.v1.JoinThreadResponse
+	(*LeaveThreadRequest)(nil),                // 77: message.v1.LeaveThreadRequest
+	(*LeaveThreadResponse)(nil),               // 78: message.v1.LeaveThreadResponse
+	(*PushDevice)(nil),                        // 79: message.v1.PushDevice
+	(*RegisterPushTokenRequest)(nil),          // 80: message.v1.RegisterPushTokenRequest
+	(*RegisterPushTokenResponse)(nil),         // 81: message.v1.RegisterPushTokenResponse
+	(*UnregisterPushTokenRequest)(nil),        // 82: message.v1.UnregisterPushTokenRequest
+	(*UnregisterPushTokenResponse)(nil),       // 83: message.v1.UnregisterPushTokenResponse
+	(*ListPushTokensRequest)(nil),             // 84: message.v1.ListPushTokensRequest
+	(*ListPushTokensResponse)(nil),            // 85: message.v1.ListPushTokensResponse
+	nil,                                       // 86: message.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
+	(v1.AssetStatus)(0),                       // 87: media.v1.AssetStatus
+	(*v11.UserProfile)(nil),                   // 88: user.v1.UserProfile
 }
 var file_message_v1_message_proto_depIdxs = []int32{
 	2,  // 0: message.v1.AllowedMentions.parse:type_name -> message.v1.MentionParseType
 	0,  // 1: message.v1.Message.type:type_name -> message.v1.MessageType
-	12, // 2: message.v1.Message.attachments:type_name -> message.v1.Attachment
-	9,  // 3: message.v1.Message.reactions:type_name -> message.v1.MessageReaction
-	8,  // 4: message.v1.PinnedMessage.message:type_name -> message.v1.Message
+	13, // 2: message.v1.Message.attachments:type_name -> message.v1.Attachment
+	10, // 3: message.v1.Message.reactions:type_name -> message.v1.MessageReaction
+	9,  // 4: message.v1.PinnedMessage.message:type_name -> message.v1.Message
 	3,  // 5: message.v1.NotificationSetting.scope_type:type_name -> message.v1.NotificationScopeType
 	4,  // 6: message.v1.NotificationSetting.notification_level:type_name -> message.v1.NotificationLevel
-	78, // 7: message.v1.CreateAttachmentUploadResponse.request_headers:type_name -> message.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
-	79, // 8: message.v1.CreateAttachmentUploadResponse.status:type_name -> media.v1.AssetStatus
-	12, // 9: message.v1.CompleteAttachmentUploadResponse.attachment:type_name -> message.v1.Attachment
-	12, // 10: message.v1.AttachmentList.attachments:type_name -> message.v1.Attachment
+	86, // 7: message.v1.CreateAttachmentUploadResponse.request_headers:type_name -> message.v1.CreateAttachmentUploadResponse.RequestHeadersEntry
+	87, // 8: message.v1.CreateAttachmentUploadResponse.status:type_name -> media.v1.AssetStatus
+	13, // 9: message.v1.CompleteAttachmentUploadResponse.attachment:type_name -> message.v1.Attachment
+	13, // 10: message.v1.AttachmentList.attachments:type_name -> message.v1.Attachment
 	0,  // 11: message.v1.CreateMessageRequest.type:type_name -> message.v1.MessageType
-	12, // 12: message.v1.CreateMessageRequest.attachments:type_name -> message.v1.Attachment
-	7,  // 13: message.v1.CreateMessageRequest.allowed_mentions:type_name -> message.v1.AllowedMentions
-	8,  // 14: message.v1.CreateMessageResponse.message:type_name -> message.v1.Message
-	80, // 15: message.v1.CreateMessageResponse.author:type_name -> user.v1.UserProfile
-	19, // 16: message.v1.UpdateMessageRequest.attachments:type_name -> message.v1.AttachmentList
-	7,  // 17: message.v1.UpdateMessageRequest.allowed_mentions:type_name -> message.v1.AllowedMentions
-	8,  // 18: message.v1.UpdateMessageResponse.message:type_name -> message.v1.Message
-	80, // 19: message.v1.UpdateMessageResponse.author:type_name -> user.v1.UserProfile
-	8,  // 20: message.v1.GetMessageResponse.message:type_name -> message.v1.Message
-	80, // 21: message.v1.GetMessageResponse.author:type_name -> user.v1.UserProfile
-	8,  // 22: message.v1.ListMessagesResponse.messages:type_name -> message.v1.Message
-	6,  // 23: message.v1.CreateDmChannelResponse.channel:type_name -> message.v1.DmChannel
-	6,  // 24: message.v1.ListDmChannelsResponse.channels:type_name -> message.v1.DmChannel
-	37, // 25: message.v1.AckMessageResponse.read_state:type_name -> message.v1.ChannelReadState
-	6,  // 26: message.v1.GetUserReadyStateResponse.dm_channels:type_name -> message.v1.DmChannel
-	37, // 27: message.v1.GetUserReadyStateResponse.read_states:type_name -> message.v1.ChannelReadState
-	11, // 28: message.v1.GetUserReadyStateResponse.notification_settings:type_name -> message.v1.NotificationSetting
+	13, // 12: message.v1.CreateMessageRequest.attachments:type_name -> message.v1.Attachment
+	8,  // 13: message.v1.CreateMessageRequest.allowed_mentions:type_name -> message.v1.AllowedMentions
+	9,  // 14: message.v1.CreateMessageResponse.message:type_name -> message.v1.Message
+	88, // 15: message.v1.CreateMessageResponse.author:type_name -> user.v1.UserProfile
+	20, // 16: message.v1.UpdateMessageRequest.attachments:type_name -> message.v1.AttachmentList
+	8,  // 17: message.v1.UpdateMessageRequest.allowed_mentions:type_name -> message.v1.AllowedMentions
+	9,  // 18: message.v1.UpdateMessageResponse.message:type_name -> message.v1.Message
+	88, // 19: message.v1.UpdateMessageResponse.author:type_name -> user.v1.UserProfile
+	9,  // 20: message.v1.GetMessageResponse.message:type_name -> message.v1.Message
+	88, // 21: message.v1.GetMessageResponse.author:type_name -> user.v1.UserProfile
+	9,  // 22: message.v1.ListMessagesResponse.messages:type_name -> message.v1.Message
+	7,  // 23: message.v1.CreateDmChannelResponse.channel:type_name -> message.v1.DmChannel
+	7,  // 24: message.v1.ListDmChannelsResponse.channels:type_name -> message.v1.DmChannel
+	38, // 25: message.v1.AckMessageResponse.read_state:type_name -> message.v1.ChannelReadState
+	7,  // 26: message.v1.GetUserReadyStateResponse.dm_channels:type_name -> message.v1.DmChannel
+	38, // 27: message.v1.GetUserReadyStateResponse.read_states:type_name -> message.v1.ChannelReadState
+	12, // 28: message.v1.GetUserReadyStateResponse.notification_settings:type_name -> message.v1.NotificationSetting
 	5,  // 29: message.v1.GetReadStatesRequest.scope:type_name -> message.v1.ReadStateScopeType
-	6,  // 30: message.v1.GetReadStatesResponse.dm_channels:type_name -> message.v1.DmChannel
-	37, // 31: message.v1.GetReadStatesResponse.read_states:type_name -> message.v1.ChannelReadState
-	9,  // 32: message.v1.AddReactionResponse.reaction:type_name -> message.v1.MessageReaction
-	9,  // 33: message.v1.RemoveReactionResponse.reaction:type_name -> message.v1.MessageReaction
-	10, // 34: message.v1.ListPinnedMessagesResponse.items:type_name -> message.v1.PinnedMessage
-	80, // 35: message.v1.ListPinnedMessagesResponse.authors:type_name -> user.v1.UserProfile
-	11, // 36: message.v1.ListNotificationSettingsResponse.settings:type_name -> message.v1.NotificationSetting
+	7,  // 30: message.v1.GetReadStatesResponse.dm_channels:type_name -> message.v1.DmChannel
+	38, // 31: message.v1.GetReadStatesResponse.read_states:type_name -> message.v1.ChannelReadState
+	10, // 32: message.v1.AddReactionResponse.reaction:type_name -> message.v1.MessageReaction
+	10, // 33: message.v1.RemoveReactionResponse.reaction:type_name -> message.v1.MessageReaction
+	11, // 34: message.v1.ListPinnedMessagesResponse.items:type_name -> message.v1.PinnedMessage
+	88, // 35: message.v1.ListPinnedMessagesResponse.authors:type_name -> user.v1.UserProfile
+	12, // 36: message.v1.ListNotificationSettingsResponse.settings:type_name -> message.v1.NotificationSetting
 	3,  // 37: message.v1.UpdateNotificationSettingRequest.scope_type:type_name -> message.v1.NotificationScopeType
 	4,  // 38: message.v1.UpdateNotificationSettingRequest.notification_level:type_name -> message.v1.NotificationLevel
-	11, // 39: message.v1.UpdateNotificationSettingResponse.setting:type_name -> message.v1.NotificationSetting
-	8,  // 40: message.v1.SearchMessagesResponse.messages:type_name -> message.v1.Message
-	80, // 41: message.v1.SearchMessagesResponse.authors:type_name -> user.v1.UserProfile
-	63, // 42: message.v1.CreateThreadResponse.thread:type_name -> message.v1.Thread
-	63, // 43: message.v1.GetThreadResponse.thread:type_name -> message.v1.Thread
-	63, // 44: message.v1.ListThreadsResponse.threads:type_name -> message.v1.Thread
-	63, // 45: message.v1.UpdateThreadResponse.thread:type_name -> message.v1.Thread
-	20, // 46: message.v1.MessageService.CreateMessage:input_type -> message.v1.CreateMessageRequest
-	22, // 47: message.v1.MessageService.UpdateMessage:input_type -> message.v1.UpdateMessageRequest
-	24, // 48: message.v1.MessageService.DeleteMessage:input_type -> message.v1.DeleteMessageRequest
-	26, // 49: message.v1.MessageService.GetMessage:input_type -> message.v1.GetMessageRequest
-	28, // 50: message.v1.MessageService.ListMessages:input_type -> message.v1.ListMessagesRequest
-	13, // 51: message.v1.MessageService.CreateAttachmentUpload:input_type -> message.v1.CreateAttachmentUploadRequest
-	15, // 52: message.v1.MessageService.CompleteAttachmentUpload:input_type -> message.v1.CompleteAttachmentUploadRequest
-	17, // 53: message.v1.MessageService.AbortAttachmentUpload:input_type -> message.v1.AbortAttachmentUploadRequest
-	30, // 54: message.v1.MessageService.CreateDmChannel:input_type -> message.v1.CreateDmChannelRequest
-	32, // 55: message.v1.MessageService.ListDmChannels:input_type -> message.v1.ListDmChannelsRequest
-	34, // 56: message.v1.MessageService.AckMessage:input_type -> message.v1.AckMessageRequest
-	36, // 57: message.v1.MessageService.GetUserReadyState:input_type -> message.v1.GetUserReadyStateRequest
-	39, // 58: message.v1.MessageService.GetReadStates:input_type -> message.v1.GetReadStatesRequest
-	41, // 59: message.v1.MessageService.AddReaction:input_type -> message.v1.AddReactionRequest
-	43, // 60: message.v1.MessageService.RemoveReaction:input_type -> message.v1.RemoveReactionRequest
-	45, // 61: message.v1.MessageService.ListReactionUsers:input_type -> message.v1.ListReactionUsersRequest
-	47, // 62: message.v1.MessageService.PinMessage:input_type -> message.v1.PinMessageRequest
-	49, // 63: message.v1.MessageService.UnpinMessage:input_type -> message.v1.UnpinMessageRequest
-	51, // 64: message.v1.MessageService.ListPinnedMessages:input_type -> message.v1.ListPinnedMessagesRequest
-	53, // 65: message.v1.MessageService.TriggerTyping:input_type -> message.v1.TriggerTypingRequest
-	55, // 66: message.v1.MessageService.ListNotificationSettings:input_type -> message.v1.ListNotificationSettingsRequest
-	57, // 67: message.v1.MessageService.UpdateNotificationSetting:input_type -> message.v1.UpdateNotificationSettingRequest
-	59, // 68: message.v1.MessageService.BulkDeleteMessages:input_type -> message.v1.BulkDeleteMessagesRequest
-	61, // 69: message.v1.MessageService.SearchMessages:input_type -> message.v1.SearchMessagesRequest
-	64, // 70: message.v1.MessageService.CreateThread:input_type -> message.v1.CreateThreadRequest
-	66, // 71: message.v1.MessageService.GetThread:input_type -> message.v1.GetThreadRequest
-	68, // 72: message.v1.MessageService.ListThreads:input_type -> message.v1.ListThreadsRequest
-	70, // 73: message.v1.MessageService.UpdateThread:input_type -> message.v1.UpdateThreadRequest
-	72, // 74: message.v1.MessageService.DeleteThread:input_type -> message.v1.DeleteThreadRequest
-	74, // 75: message.v1.MessageService.JoinThread:input_type -> message.v1.JoinThreadRequest
-	76, // 76: message.v1.MessageService.LeaveThread:input_type -> message.v1.LeaveThreadRequest
-	21, // 77: message.v1.MessageService.CreateMessage:output_type -> message.v1.CreateMessageResponse
-	23, // 78: message.v1.MessageService.UpdateMessage:output_type -> message.v1.UpdateMessageResponse
-	25, // 79: message.v1.MessageService.DeleteMessage:output_type -> message.v1.DeleteMessageResponse
-	27, // 80: message.v1.MessageService.GetMessage:output_type -> message.v1.GetMessageResponse
-	29, // 81: message.v1.MessageService.ListMessages:output_type -> message.v1.ListMessagesResponse
-	14, // 82: message.v1.MessageService.CreateAttachmentUpload:output_type -> message.v1.CreateAttachmentUploadResponse
-	16, // 83: message.v1.MessageService.CompleteAttachmentUpload:output_type -> message.v1.CompleteAttachmentUploadResponse
-	18, // 84: message.v1.MessageService.AbortAttachmentUpload:output_type -> message.v1.AbortAttachmentUploadResponse
-	31, // 85: message.v1.MessageService.CreateDmChannel:output_type -> message.v1.CreateDmChannelResponse
-	33, // 86: message.v1.MessageService.ListDmChannels:output_type -> message.v1.ListDmChannelsResponse
-	35, // 87: message.v1.MessageService.AckMessage:output_type -> message.v1.AckMessageResponse
-	38, // 88: message.v1.MessageService.GetUserReadyState:output_type -> message.v1.GetUserReadyStateResponse
-	40, // 89: message.v1.MessageService.GetReadStates:output_type -> message.v1.GetReadStatesResponse
-	42, // 90: message.v1.MessageService.AddReaction:output_type -> message.v1.AddReactionResponse
-	44, // 91: message.v1.MessageService.RemoveReaction:output_type -> message.v1.RemoveReactionResponse
-	46, // 92: message.v1.MessageService.ListReactionUsers:output_type -> message.v1.ListReactionUsersResponse
-	48, // 93: message.v1.MessageService.PinMessage:output_type -> message.v1.PinMessageResponse
-	50, // 94: message.v1.MessageService.UnpinMessage:output_type -> message.v1.UnpinMessageResponse
-	52, // 95: message.v1.MessageService.ListPinnedMessages:output_type -> message.v1.ListPinnedMessagesResponse
-	54, // 96: message.v1.MessageService.TriggerTyping:output_type -> message.v1.TriggerTypingResponse
-	56, // 97: message.v1.MessageService.ListNotificationSettings:output_type -> message.v1.ListNotificationSettingsResponse
-	58, // 98: message.v1.MessageService.UpdateNotificationSetting:output_type -> message.v1.UpdateNotificationSettingResponse
-	60, // 99: message.v1.MessageService.BulkDeleteMessages:output_type -> message.v1.BulkDeleteMessagesResponse
-	62, // 100: message.v1.MessageService.SearchMessages:output_type -> message.v1.SearchMessagesResponse
-	65, // 101: message.v1.MessageService.CreateThread:output_type -> message.v1.CreateThreadResponse
-	67, // 102: message.v1.MessageService.GetThread:output_type -> message.v1.GetThreadResponse
-	69, // 103: message.v1.MessageService.ListThreads:output_type -> message.v1.ListThreadsResponse
-	71, // 104: message.v1.MessageService.UpdateThread:output_type -> message.v1.UpdateThreadResponse
-	73, // 105: message.v1.MessageService.DeleteThread:output_type -> message.v1.DeleteThreadResponse
-	75, // 106: message.v1.MessageService.JoinThread:output_type -> message.v1.JoinThreadResponse
-	77, // 107: message.v1.MessageService.LeaveThread:output_type -> message.v1.LeaveThreadResponse
-	77, // [77:108] is the sub-list for method output_type
-	46, // [46:77] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	12, // 39: message.v1.UpdateNotificationSettingResponse.setting:type_name -> message.v1.NotificationSetting
+	9,  // 40: message.v1.SearchMessagesResponse.messages:type_name -> message.v1.Message
+	88, // 41: message.v1.SearchMessagesResponse.authors:type_name -> user.v1.UserProfile
+	64, // 42: message.v1.CreateThreadResponse.thread:type_name -> message.v1.Thread
+	64, // 43: message.v1.GetThreadResponse.thread:type_name -> message.v1.Thread
+	64, // 44: message.v1.ListThreadsResponse.threads:type_name -> message.v1.Thread
+	64, // 45: message.v1.UpdateThreadResponse.thread:type_name -> message.v1.Thread
+	6,  // 46: message.v1.PushDevice.platform:type_name -> message.v1.PushPlatform
+	6,  // 47: message.v1.RegisterPushTokenRequest.platform:type_name -> message.v1.PushPlatform
+	79, // 48: message.v1.RegisterPushTokenResponse.device:type_name -> message.v1.PushDevice
+	79, // 49: message.v1.ListPushTokensResponse.devices:type_name -> message.v1.PushDevice
+	21, // 50: message.v1.MessageService.CreateMessage:input_type -> message.v1.CreateMessageRequest
+	23, // 51: message.v1.MessageService.UpdateMessage:input_type -> message.v1.UpdateMessageRequest
+	25, // 52: message.v1.MessageService.DeleteMessage:input_type -> message.v1.DeleteMessageRequest
+	27, // 53: message.v1.MessageService.GetMessage:input_type -> message.v1.GetMessageRequest
+	29, // 54: message.v1.MessageService.ListMessages:input_type -> message.v1.ListMessagesRequest
+	14, // 55: message.v1.MessageService.CreateAttachmentUpload:input_type -> message.v1.CreateAttachmentUploadRequest
+	16, // 56: message.v1.MessageService.CompleteAttachmentUpload:input_type -> message.v1.CompleteAttachmentUploadRequest
+	18, // 57: message.v1.MessageService.AbortAttachmentUpload:input_type -> message.v1.AbortAttachmentUploadRequest
+	31, // 58: message.v1.MessageService.CreateDmChannel:input_type -> message.v1.CreateDmChannelRequest
+	33, // 59: message.v1.MessageService.ListDmChannels:input_type -> message.v1.ListDmChannelsRequest
+	35, // 60: message.v1.MessageService.AckMessage:input_type -> message.v1.AckMessageRequest
+	37, // 61: message.v1.MessageService.GetUserReadyState:input_type -> message.v1.GetUserReadyStateRequest
+	40, // 62: message.v1.MessageService.GetReadStates:input_type -> message.v1.GetReadStatesRequest
+	42, // 63: message.v1.MessageService.AddReaction:input_type -> message.v1.AddReactionRequest
+	44, // 64: message.v1.MessageService.RemoveReaction:input_type -> message.v1.RemoveReactionRequest
+	46, // 65: message.v1.MessageService.ListReactionUsers:input_type -> message.v1.ListReactionUsersRequest
+	48, // 66: message.v1.MessageService.PinMessage:input_type -> message.v1.PinMessageRequest
+	50, // 67: message.v1.MessageService.UnpinMessage:input_type -> message.v1.UnpinMessageRequest
+	52, // 68: message.v1.MessageService.ListPinnedMessages:input_type -> message.v1.ListPinnedMessagesRequest
+	54, // 69: message.v1.MessageService.TriggerTyping:input_type -> message.v1.TriggerTypingRequest
+	56, // 70: message.v1.MessageService.ListNotificationSettings:input_type -> message.v1.ListNotificationSettingsRequest
+	58, // 71: message.v1.MessageService.UpdateNotificationSetting:input_type -> message.v1.UpdateNotificationSettingRequest
+	60, // 72: message.v1.MessageService.BulkDeleteMessages:input_type -> message.v1.BulkDeleteMessagesRequest
+	62, // 73: message.v1.MessageService.SearchMessages:input_type -> message.v1.SearchMessagesRequest
+	65, // 74: message.v1.MessageService.CreateThread:input_type -> message.v1.CreateThreadRequest
+	67, // 75: message.v1.MessageService.GetThread:input_type -> message.v1.GetThreadRequest
+	69, // 76: message.v1.MessageService.ListThreads:input_type -> message.v1.ListThreadsRequest
+	71, // 77: message.v1.MessageService.UpdateThread:input_type -> message.v1.UpdateThreadRequest
+	73, // 78: message.v1.MessageService.DeleteThread:input_type -> message.v1.DeleteThreadRequest
+	75, // 79: message.v1.MessageService.JoinThread:input_type -> message.v1.JoinThreadRequest
+	77, // 80: message.v1.MessageService.LeaveThread:input_type -> message.v1.LeaveThreadRequest
+	80, // 81: message.v1.MessageService.RegisterPushToken:input_type -> message.v1.RegisterPushTokenRequest
+	82, // 82: message.v1.MessageService.UnregisterPushToken:input_type -> message.v1.UnregisterPushTokenRequest
+	84, // 83: message.v1.MessageService.ListPushTokens:input_type -> message.v1.ListPushTokensRequest
+	22, // 84: message.v1.MessageService.CreateMessage:output_type -> message.v1.CreateMessageResponse
+	24, // 85: message.v1.MessageService.UpdateMessage:output_type -> message.v1.UpdateMessageResponse
+	26, // 86: message.v1.MessageService.DeleteMessage:output_type -> message.v1.DeleteMessageResponse
+	28, // 87: message.v1.MessageService.GetMessage:output_type -> message.v1.GetMessageResponse
+	30, // 88: message.v1.MessageService.ListMessages:output_type -> message.v1.ListMessagesResponse
+	15, // 89: message.v1.MessageService.CreateAttachmentUpload:output_type -> message.v1.CreateAttachmentUploadResponse
+	17, // 90: message.v1.MessageService.CompleteAttachmentUpload:output_type -> message.v1.CompleteAttachmentUploadResponse
+	19, // 91: message.v1.MessageService.AbortAttachmentUpload:output_type -> message.v1.AbortAttachmentUploadResponse
+	32, // 92: message.v1.MessageService.CreateDmChannel:output_type -> message.v1.CreateDmChannelResponse
+	34, // 93: message.v1.MessageService.ListDmChannels:output_type -> message.v1.ListDmChannelsResponse
+	36, // 94: message.v1.MessageService.AckMessage:output_type -> message.v1.AckMessageResponse
+	39, // 95: message.v1.MessageService.GetUserReadyState:output_type -> message.v1.GetUserReadyStateResponse
+	41, // 96: message.v1.MessageService.GetReadStates:output_type -> message.v1.GetReadStatesResponse
+	43, // 97: message.v1.MessageService.AddReaction:output_type -> message.v1.AddReactionResponse
+	45, // 98: message.v1.MessageService.RemoveReaction:output_type -> message.v1.RemoveReactionResponse
+	47, // 99: message.v1.MessageService.ListReactionUsers:output_type -> message.v1.ListReactionUsersResponse
+	49, // 100: message.v1.MessageService.PinMessage:output_type -> message.v1.PinMessageResponse
+	51, // 101: message.v1.MessageService.UnpinMessage:output_type -> message.v1.UnpinMessageResponse
+	53, // 102: message.v1.MessageService.ListPinnedMessages:output_type -> message.v1.ListPinnedMessagesResponse
+	55, // 103: message.v1.MessageService.TriggerTyping:output_type -> message.v1.TriggerTypingResponse
+	57, // 104: message.v1.MessageService.ListNotificationSettings:output_type -> message.v1.ListNotificationSettingsResponse
+	59, // 105: message.v1.MessageService.UpdateNotificationSetting:output_type -> message.v1.UpdateNotificationSettingResponse
+	61, // 106: message.v1.MessageService.BulkDeleteMessages:output_type -> message.v1.BulkDeleteMessagesResponse
+	63, // 107: message.v1.MessageService.SearchMessages:output_type -> message.v1.SearchMessagesResponse
+	66, // 108: message.v1.MessageService.CreateThread:output_type -> message.v1.CreateThreadResponse
+	68, // 109: message.v1.MessageService.GetThread:output_type -> message.v1.GetThreadResponse
+	70, // 110: message.v1.MessageService.ListThreads:output_type -> message.v1.ListThreadsResponse
+	72, // 111: message.v1.MessageService.UpdateThread:output_type -> message.v1.UpdateThreadResponse
+	74, // 112: message.v1.MessageService.DeleteThread:output_type -> message.v1.DeleteThreadResponse
+	76, // 113: message.v1.MessageService.JoinThread:output_type -> message.v1.JoinThreadResponse
+	78, // 114: message.v1.MessageService.LeaveThread:output_type -> message.v1.LeaveThreadResponse
+	81, // 115: message.v1.MessageService.RegisterPushToken:output_type -> message.v1.RegisterPushTokenResponse
+	83, // 116: message.v1.MessageService.UnregisterPushToken:output_type -> message.v1.UnregisterPushTokenResponse
+	85, // 117: message.v1.MessageService.ListPushTokens:output_type -> message.v1.ListPushTokensResponse
+	84, // [84:118] is the sub-list for method output_type
+	50, // [50:84] is the sub-list for method input_type
+	50, // [50:50] is the sub-list for extension type_name
+	50, // [50:50] is the sub-list for extension extendee
+	0,  // [0:50] is the sub-list for field type_name
 }
 
 func init() { file_message_v1_message_proto_init() }
@@ -11403,8 +12462,8 @@ func file_message_v1_message_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_message_v1_message_proto_rawDesc), len(file_message_v1_message_proto_rawDesc)),
-			NumEnums:      6,
-			NumMessages:   73,
+			NumEnums:      7,
+			NumMessages:   80,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

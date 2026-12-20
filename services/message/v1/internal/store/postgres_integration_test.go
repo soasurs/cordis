@@ -39,4 +39,5 @@ func TestSQLStoreWithPostgres(t *testing.T) {
 	t.Run("notification settings", func(t *testing.T) { testNotificationSettings(t, store) })
 	t.Run("outbox", func(t *testing.T) { testOutbox(t, store, db) })
 	t.Run("phase 3", func(t *testing.T) { testMessagePhase3(t, store) })
+	t.Run("push tokens", func(t *testing.T) { testPushTokens(t, store) })
 }

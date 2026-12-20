@@ -53,6 +53,21 @@ type NotificationSetting struct {
 	UpdatedAt         int64
 }
 
+// PushToken stores a registered APNs, FCM, or Web Push destination for one user device.
+type PushToken struct {
+	ID              int64
+	UserID          int64
+	DeviceID        string
+	Platform        int16
+	Token           string
+	WebPushEndpoint string
+	WebPushP256DH   string
+	WebPushAuth     string
+	AppID           string
+	CreatedAt       int64
+	UpdatedAt       int64
+}
+
 // MessageMentions is the parsed mention set stored with a message. UserIDs
 // are written synchronously; RoleIDs and Everyone are definitions that the
 // expansion worker additionally materializes per visible member.

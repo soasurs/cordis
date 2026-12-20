@@ -246,3 +246,108 @@ func (s *fakeStore) UpsertNotificationSetting(_ context.Context, setting *model.
 	ret := copied
 	return &ret, nil
 }
+
+func (s *fakeStore) ListUsersNotificationSettings(_ context.Context, userIDs []int64, guildID, channelID, parentChannelID int64) ([]*model.NotificationSetting, error) {
+	allowed := make(map[int64]struct{}, len(userIDs))
+	for _, userID := range userIDs {
+		allowed[userID] = struct{}{}
+	}
+	var out []*model.NotificationSetting
+	for key, setting := range s.notificationSettings {
+		if _, ok := allowed[key.userID]; !ok {
+			continue
+		}
+		if (guildID > 0 && key.scopeType == 1 && key.targetID == guildID) ||
+			(key.scopeType == 2 && (key.targetID == channelID || (parentChannelID > 0 && key.targetID == parentChannelID))) {
+			copied := *setting
+			out = append(out, &copied)
+		}
+	}
+	return out, nil
+}
+
+func (s *fakeStore) UpsertPushToken(_ context.Context, token *model.PushToken) (*model.PushToken, error) {
+	key := fakePushKey{userID: token.UserID, deviceID: token.DeviceID}
+	if existing, ok := s.pushTokens[key]; ok {
+		copied := *token
+		copied.ID = existing.ID
+		copied.CreatedAt = existing.CreatedAt
+		s.pushTokens[key] = &copied
+		ret := copied
+		return &ret, nil
+	}
+	copied := *token
+	s.pushTokens[key] = &copied
+	ret := copied
+	return &ret, nil
+}
+
+func (s *fakeStore) GetPushToken(_ context.Context, userID int64, deviceID string) (*model.PushToken, error) {
+	existing, ok := s.pushTokens[fakePushKey{userID: userID, deviceID: deviceID}]
+	if !ok {
+		return nil, sql.ErrNoRows
+	}
+	copied := *existing
+	return &copied, nil
+}
+
+func (s *fakeStore) DeletePushToken(_ context.Context, userID int64, deviceID string) (bool, error) {
+	key := fakePushKey{userID: userID, deviceID: deviceID}
+	if _, ok := s.pushTokens[key]; !ok {
+		return false, nil
+	}
+	delete(s.pushTokens, key)
+	return true, nil
+}
+
+func (s *fakeStore) DeletePushTokenByID(_ context.Context, id int64) (bool, error) {
+	for key, token := range s.pushTokens {
+		if token.ID == id {
+			delete(s.pushTokens, key)
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func (s *fakeStore) ListUserPushTokens(_ context.Context, userID int64) ([]*model.PushToken, error) {
+	var out []*model.PushToken
+	for key, token := range s.pushTokens {
+		if key.userID == userID {
+			copied := *token
+			out = append(out, &copied)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].UpdatedAt != out[j].UpdatedAt {
+			return out[i].UpdatedAt > out[j].UpdatedAt
+		}
+		return out[i].ID > out[j].ID
+	})
+	return out, nil
+}
+
+func (s *fakeStore) ListUsersPushTokens(_ context.Context, userIDs []int64) ([]*model.PushToken, error) {
+	allowed := make(map[int64]struct{}, len(userIDs))
+	for _, userID := range userIDs {
+		allowed[userID] = struct{}{}
+	}
+	var out []*model.PushToken
+	for key, token := range s.pushTokens {
+		if _, ok := allowed[key.userID]; ok {
+			copied := *token
+			out = append(out, &copied)
+		}
+	}
+	return out, nil
+}
+
+func (s *fakeStore) CountUserPushTokens(_ context.Context, userID int64) (int, error) {
+	count := 0
+	for key := range s.pushTokens {
+		if key.userID == userID {
+			count++
+		}
+	}
+	return count, nil
+}

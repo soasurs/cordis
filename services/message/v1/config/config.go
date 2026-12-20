@@ -6,12 +6,14 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 
 	"github.com/soasurs/cordis/pkg/database"
+	"github.com/soasurs/cordis/pkg/grpctls"
 	"github.com/soasurs/cordis/pkg/kafka"
 	"github.com/soasurs/cordis/pkg/kafka/partitionconsumer"
 )
 
 type Config struct {
 	zrpc.RpcServerConf
+	GRPCTLS         grpctls.Config  `json:",optional"`
 	ShutdownTimeout time.Duration   `json:",default=20s"`
 	Database        database.Config `json:",optional"`
 	Kafka           KafkaConfig     `json:",optional"`
@@ -20,6 +22,7 @@ type Config struct {
 	Limits          ResourceLimitsConfig
 	Idempotency     IdempotencyConfig
 	Outbox          OutboxConfig
+	Push            PushConfig `json:",optional"`
 	Services        ServiceConfig
 }
 
@@ -176,4 +179,66 @@ func (c KafkaConfig) EventTopic() string {
 		return "cordis.message.events.v1"
 	}
 	return c.Topic
+}
+
+// PushConfig controls offline push notification delivery and device token limits.
+// Presence is placed here rather than in ServiceConfig so optional push deployments
+// do not alter required Compose client checks.
+type PushConfig struct {
+	Enabled           bool                `json:",optional"`
+	ConsumerGroup     string              `json:",default=cordis.message.push.v1"`
+	MaxDevicesPerUser int                 `json:",default=25"`
+	Presence          *zrpc.RpcClientConf `json:",optional"`
+	APNS              PushAPNSConfig      `json:",optional"`
+	FCM               PushFCMConfig       `json:",optional"`
+	WebPush           PushWebPushConfig   `json:",optional"`
+}
+
+// PushConsumerGroup returns the Kafka consumer group for the offline push worker.
+func (c PushConfig) PushConsumerGroup() string {
+	if c.ConsumerGroup == "" {
+		return "cordis.message.push.v1"
+	}
+	return c.ConsumerGroup
+}
+
+// MaxDevices returns the maximum number of push registrations allowed per user.
+func (c PushConfig) MaxDevices() int {
+	if c.MaxDevicesPerUser <= 0 {
+		return 25
+	}
+	return c.MaxDevicesPerUser
+}
+
+// PushAPNSConfig configures Apple Push Notification service credentials.
+type PushAPNSConfig struct {
+	Enabled        bool   `json:",optional"`
+	TeamID         string `json:",optional"`
+	KeyID          string `json:",optional"`
+	BundleID       string `json:",optional"`
+	PrivateKeyPEM  string `json:",optional"`
+	PrivateKeyPath string `json:",optional"`
+	Sandbox        bool   `json:",optional"`
+	BaseURL        string `json:",optional"`
+}
+
+// PushFCMConfig configures Firebase Cloud Messaging HTTP v1 credentials.
+type PushFCMConfig struct {
+	Enabled         bool   `json:",optional"`
+	ProjectID       string `json:",optional"`
+	ClientEmail     string `json:",optional"`
+	PrivateKeyPEM   string `json:",optional"`
+	CredentialsFile string `json:",optional"`
+	BaseURL         string `json:",optional"`
+	TokenURL        string `json:",optional"`
+}
+
+// PushWebPushConfig configures RFC 8292 VAPID Web Push credentials.
+type PushWebPushConfig struct {
+	Enabled        bool   `json:",optional"`
+	Subject        string `json:",optional"`
+	PrivateKey     string `json:",optional"`
+	PrivateKeyPEM  string `json:",optional"`
+	PrivateKeyPath string `json:",optional"`
+	TTLSeconds     int    `json:",default=86400"`
 }

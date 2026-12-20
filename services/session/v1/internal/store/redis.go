@@ -14,6 +14,7 @@ const (
 	// go-zero records every pipeline command name in redis.cmds. Fifty owners
 	// cap that attribute at 100 entries (one HSET and one EXPIRE per owner).
 	ownerPipelineBatchSize = 50
+	routePipelineBatchSize = 50
 )
 
 type RedisStore struct {
@@ -77,14 +78,21 @@ func (s *RedisStore) RefreshRoutes(ctx context.Context, nodeID, generation strin
 	}
 	expiresAt := s.now().Add(ttl).UnixMilli()
 	member := routeMember(nodeID, generation)
-	return s.rds.PipelinedCtx(ctx, func(pipe redis.Pipeliner) error {
-		for _, route := range routes {
-			key := routeKey(route.Kind, route.ID)
-			pipe.ZAdd(ctx, key, redis.Z{Score: float64(expiresAt), Member: member})
-			pipe.Expire(ctx, key, ttl+time.Minute)
+	for start := 0; start < len(routes); start += routePipelineBatchSize {
+		end := min(start+routePipelineBatchSize, len(routes))
+		batch := routes[start:end]
+		if err := s.rds.PipelinedCtx(ctx, func(pipe redis.Pipeliner) error {
+			for _, route := range batch {
+				key := routeKey(route.Kind, route.ID)
+				pipe.ZAdd(ctx, key, redis.Z{Score: float64(expiresAt), Member: member})
+				pipe.Expire(ctx, key, ttl+time.Minute)
+			}
+			return nil
+		}); err != nil {
+			return err
 		}
-		return nil
-	})
+	}
+	return nil
 }
 
 func (s *RedisStore) DetachRoutes(ctx context.Context, nodeID, generation string, routes []Route) error {
@@ -92,12 +100,19 @@ func (s *RedisStore) DetachRoutes(ctx context.Context, nodeID, generation string
 		return nil
 	}
 	member := routeMember(nodeID, generation)
-	return s.rds.PipelinedCtx(ctx, func(pipe redis.Pipeliner) error {
-		for _, route := range routes {
-			pipe.ZRem(ctx, routeKey(route.Kind, route.ID), member)
+	for start := 0; start < len(routes); start += routePipelineBatchSize {
+		end := min(start+routePipelineBatchSize, len(routes))
+		batch := routes[start:end]
+		if err := s.rds.PipelinedCtx(ctx, func(pipe redis.Pipeliner) error {
+			for _, route := range batch {
+				pipe.ZRem(ctx, routeKey(route.Kind, route.ID), member)
+			}
+			return nil
+		}); err != nil {
+			return err
 		}
-		return nil
-	})
+	}
+	return nil
 }
 
 func ownerKey(sessionID string) string {

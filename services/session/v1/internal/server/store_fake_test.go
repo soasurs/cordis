@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"strconv"
+	"sync"
 	"time"
 
 	"google.golang.org/grpc"
@@ -12,8 +13,11 @@ import (
 )
 
 type fakeStore struct {
+	mu            sync.Mutex
 	refreshed     []store.Route
 	detached      []store.Route
+	refreshCalls  [][]store.Route
+	detachCalls   [][]store.Route
 	batchOwners   []store.Owner
 	batchOwnerTTL time.Duration
 	ownerBatches  [][]store.Owner
@@ -54,11 +58,19 @@ func (s *fakeStore) SetOwners(_ context.Context, owners []store.Owner, ttl time.
 func (*fakeStore) DeleteOwner(context.Context, string, string, string) error { return nil }
 
 func (s *fakeStore) RefreshRoutes(_ context.Context, _, _ string, routes []store.Route, _ time.Duration) error {
-	s.refreshed = append([]store.Route(nil), routes...)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	copied := append([]store.Route(nil), routes...)
+	s.refreshed = copied
+	s.refreshCalls = append(s.refreshCalls, copied)
 	return nil
 }
 
 func (s *fakeStore) DetachRoutes(_ context.Context, _, _ string, routes []store.Route) error {
-	s.detached = append(s.detached, routes...)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	copied := append([]store.Route(nil), routes...)
+	s.detached = append(s.detached, copied...)
+	s.detachCalls = append(s.detachCalls, copied)
 	return nil
 }

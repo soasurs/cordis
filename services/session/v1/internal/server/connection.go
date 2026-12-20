@@ -209,7 +209,7 @@ func (s *Server) identify(
 		s.removeSession(ctx, session)
 		return nil, err
 	}
-	s.refreshAllRoutes(ctx)
+	s.syncRoutes(ctx, sessionCandidateRoutes(session.userID, mapKeys(session.guilds)))
 
 	messageReq := new(messagev1.GetUserReadyStateRequest)
 	messageReq.SetUserId(session.userID)

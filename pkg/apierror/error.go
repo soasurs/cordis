@@ -141,6 +141,11 @@ var reasonMappings = map[rpcerror.Key]mapping{
 		publicCode:  CodeIdempotencyKeyReused,
 		message:     "Idempotency key was already used with different request parameters.",
 	},
+	{Domain: rpcerror.MessageDomain, Reason: rpcerror.MessageSlowmodeActive}: {
+		connectCode: connect.CodeResourceExhausted,
+		publicCode:  CodeRateLimitExceeded,
+		message:     "Slowmode is active in this channel. Please wait before sending another message.",
+	},
 	{Domain: rpcerror.AuthenticatorDomain, Reason: rpcerror.AuthenticatorInvalidPasswordResetToken}: {
 		connectCode: connect.CodeInvalidArgument,
 		publicCode:  CodeInvalidArgument,

@@ -70,6 +70,27 @@ type fakeMessageClient struct {
 	updateNotificationSettingRequest  *messagev1.UpdateNotificationSettingRequest
 	updateNotificationSettingResponse *messagev1.UpdateNotificationSettingResponse
 	updateNotificationSettingError    error
+
+	bulkDeleteRequest  *messagev1.BulkDeleteMessagesRequest
+	bulkDeleteResponse *messagev1.BulkDeleteMessagesResponse
+	bulkDeleteError    error
+	searchRequest      *messagev1.SearchMessagesRequest
+	searchResponse     *messagev1.SearchMessagesResponse
+	searchError        error
+	createThreadReq    *messagev1.CreateThreadRequest
+	createThreadResp   *messagev1.CreateThreadResponse
+	getThreadReq       *messagev1.GetThreadRequest
+	getThreadResp      *messagev1.GetThreadResponse
+	listThreadsReq     *messagev1.ListThreadsRequest
+	listThreadsResp    *messagev1.ListThreadsResponse
+	updateThreadReq    *messagev1.UpdateThreadRequest
+	updateThreadResp   *messagev1.UpdateThreadResponse
+	deleteThreadReq    *messagev1.DeleteThreadRequest
+	deleteThreadResp   *messagev1.DeleteThreadResponse
+	joinThreadReq      *messagev1.JoinThreadRequest
+	joinThreadResp     *messagev1.JoinThreadResponse
+	leaveThreadReq     *messagev1.LeaveThreadRequest
+	leaveThreadResp    *messagev1.LeaveThreadResponse
 }
 
 func (f *fakeMessageClient) CreateMessage(_ context.Context, req *messagev1.CreateMessageRequest, _ ...grpc.CallOption) (*messagev1.CreateMessageResponse, error) {
@@ -208,4 +229,49 @@ func (f *fakeMessageClient) UpdateNotificationSetting(_ context.Context, req *me
 		return nil, f.updateNotificationSettingError
 	}
 	return f.updateNotificationSettingResponse, nil
+}
+
+func (f *fakeMessageClient) BulkDeleteMessages(_ context.Context, req *messagev1.BulkDeleteMessagesRequest, _ ...grpc.CallOption) (*messagev1.BulkDeleteMessagesResponse, error) {
+	f.bulkDeleteRequest = req
+	return f.bulkDeleteResponse, f.bulkDeleteError
+}
+
+func (f *fakeMessageClient) SearchMessages(_ context.Context, req *messagev1.SearchMessagesRequest, _ ...grpc.CallOption) (*messagev1.SearchMessagesResponse, error) {
+	f.searchRequest = req
+	return f.searchResponse, f.searchError
+}
+
+func (f *fakeMessageClient) CreateThread(_ context.Context, req *messagev1.CreateThreadRequest, _ ...grpc.CallOption) (*messagev1.CreateThreadResponse, error) {
+	f.createThreadReq = req
+	return f.createThreadResp, nil
+}
+
+func (f *fakeMessageClient) GetThread(_ context.Context, req *messagev1.GetThreadRequest, _ ...grpc.CallOption) (*messagev1.GetThreadResponse, error) {
+	f.getThreadReq = req
+	return f.getThreadResp, nil
+}
+
+func (f *fakeMessageClient) ListThreads(_ context.Context, req *messagev1.ListThreadsRequest, _ ...grpc.CallOption) (*messagev1.ListThreadsResponse, error) {
+	f.listThreadsReq = req
+	return f.listThreadsResp, nil
+}
+
+func (f *fakeMessageClient) UpdateThread(_ context.Context, req *messagev1.UpdateThreadRequest, _ ...grpc.CallOption) (*messagev1.UpdateThreadResponse, error) {
+	f.updateThreadReq = req
+	return f.updateThreadResp, nil
+}
+
+func (f *fakeMessageClient) DeleteThread(_ context.Context, req *messagev1.DeleteThreadRequest, _ ...grpc.CallOption) (*messagev1.DeleteThreadResponse, error) {
+	f.deleteThreadReq = req
+	return f.deleteThreadResp, nil
+}
+
+func (f *fakeMessageClient) JoinThread(_ context.Context, req *messagev1.JoinThreadRequest, _ ...grpc.CallOption) (*messagev1.JoinThreadResponse, error) {
+	f.joinThreadReq = req
+	return f.joinThreadResp, nil
+}
+
+func (f *fakeMessageClient) LeaveThread(_ context.Context, req *messagev1.LeaveThreadRequest, _ ...grpc.CallOption) (*messagev1.LeaveThreadResponse, error) {
+	f.leaveThreadReq = req
+	return f.leaveThreadResp, nil
 }

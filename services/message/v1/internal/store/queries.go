@@ -3,7 +3,7 @@ package store
 const messageColumns = `
 	id, channel_id, author_id, content, type, flags, referenced_message_id,
 	referenced_channel_id, attachments, edited_at, created_at, updated_at, revision,
-	deleted_at, mention_everyone
+	deleted_at, mention_everyone, mention_channel_ids
 `
 
 const (
@@ -52,18 +52,17 @@ const (
 		messages (
 			id, channel_id, author_id, content, type, flags, referenced_message_id,
 			referenced_channel_id, attachments, edited_at, created_at, updated_at, revision,
-			deleted_at, mention_everyone
+			deleted_at, mention_everyone, mention_channel_ids
 		)
 	VALUES
 		(
 			@id, @channel_id, @author_id, @content, @type, @flags,
 			@referenced_message_id, @referenced_channel_id, CAST(@attachments AS JSONB),
-			@edited_at, @created_at, @updated_at, @revision, @deleted_at, @mention_everyone
+			@edited_at, @created_at, @updated_at, @revision, @deleted_at, @mention_everyone,
+			@mention_channel_ids
 		)
 	RETURNING
-		id, channel_id, author_id, content, type, flags, referenced_message_id,
-		referenced_channel_id, attachments, edited_at, created_at, updated_at, revision,
-		deleted_at, mention_everyone
+		` + messageColumns + `
 	`
 
 	GetMessageQuery = `
@@ -270,7 +269,8 @@ const (
 	UPDATE
 		messages
 	SET
-		mention_everyone = $2
+		mention_everyone = $2,
+		mention_channel_ids = $3
 	WHERE
 		id = $1
 	`
@@ -309,7 +309,7 @@ const (
 
 	ListMessagesMentionEveryoneQuery = `
 	SELECT
-		id, mention_everyone
+		id, mention_everyone, mention_channel_ids
 	FROM
 		messages
 	WHERE
@@ -488,7 +488,7 @@ const listPinnedMessagesQuery = `
 	SELECT
 		m.id, m.channel_id, m.author_id, m.content, m.type, m.flags, m.referenced_message_id,
 		m.referenced_channel_id, m.attachments, m.edited_at, m.created_at, m.updated_at, m.revision,
-		m.deleted_at, m.mention_everyone,
+		m.deleted_at, m.mention_everyone, m.mention_channel_ids,
 		p.pinned_by_user_id, p.pinned_at
 	FROM channel_pinned_messages p
 	JOIN messages m ON m.id = p.message_id

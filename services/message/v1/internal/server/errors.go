@@ -28,6 +28,10 @@ func resourceLimitExceeded(message string) error {
 	return rpcerror.New(codes.ResourceExhausted, rpcerror.MessageDomain, rpcerror.MessageResourceLimitExceeded, message)
 }
 
+func slowmodeActive() error {
+	return rpcerror.New(codes.ResourceExhausted, rpcerror.MessageDomain, rpcerror.MessageSlowmodeActive, "channel slowmode is active")
+}
+
 func idempotencyKeyReused() error {
 	return rpcerror.New(
 		codes.InvalidArgument,
@@ -49,6 +53,9 @@ func mapStoreError(err error) error {
 	}
 	if errors.Is(err, store.ErrPermissionDenied) {
 		return permissionDenied()
+	}
+	if errors.Is(err, store.ErrThreadAlreadyExists) {
+		return invalidRequest("starter message already has a thread")
 	}
 	if isCheckViolation(err) {
 		return invalidRequest("invalid message state")

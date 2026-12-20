@@ -176,10 +176,13 @@ message DispatchGuildEventRequest {
 message DispatchGuildMessageEventRequest {
   // Guild of the channel.
   int64 guild_id = 1;
-  // Channel the message belongs to.
+  // Channel or thread the message belongs to.
   int64 channel_id = 2;
   // Event to fan out.
   EventEnvelope event = 3;
+  // Optional parent channel ID used to evaluate Guild visibility snapshots
+  // for thread events. Defaults to channel_id when unset or zero.
+  int64 visibility_channel_id = 4;
 }
 
 // DispatchUserEventRequest fans one event out to one user's sessions.

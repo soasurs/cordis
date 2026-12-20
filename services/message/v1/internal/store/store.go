@@ -13,6 +13,12 @@ import (
 )
 
 var ErrPermissionDenied = errors.New("permission denied")
+var ErrThreadAlreadyExists = errors.New("thread already exists")
+
+type ThreadMemberStats struct {
+	MemberCount int32
+	Joined      bool
+}
 
 type CreateMessageParams struct {
 	MessageID           int64
@@ -67,6 +73,32 @@ type ListReactionUsersParams struct {
 	Limit          int
 }
 
+type SearchMessagesParams struct {
+	ChannelIDs     []int64
+	Query          string
+	AuthorID       int64
+	HasAttachments bool
+	BeforeID       int64
+	Limit          int
+}
+
+type ListThreadsParams struct {
+	ParentChannelID      int64
+	Archived             bool
+	BeforeLastActivityAt int64
+	BeforeID             int64
+	Limit                int
+}
+
+type UpdateThreadParams struct {
+	ThreadID                   int64
+	Name                       *string
+	Archived                   *bool
+	Locked                     *bool
+	AutoArchiveDurationMinutes *int32
+	UpdatedAt                  int64
+}
+
 type Store interface {
 	Transact(ctx context.Context, fn func(txStore Store) error) error
 	ClaimMessageIdempotency(ctx context.Context, params ClaimMessageIdempotencyParams) (*MessageIdempotencyClaim, error)
@@ -108,6 +140,26 @@ type Store interface {
 	AckMessage(ctx context.Context, userID, channelID, messageID int64) (bool, error)
 	ListReadyChannelReadStates(ctx context.Context, userID int64, channelIDs []int64) ([]*model.ChannelReadState, error)
 	GetLastMessageID(ctx context.Context, channelID int64) (int64, error)
+	LockAuthorSlowmode(ctx context.Context, channelID, authorID int64) error
+	GetLastAuthorMessageCreatedAt(ctx context.Context, channelID, authorID int64) (int64, error)
+	BulkDeleteMessages(ctx context.Context, channelID int64, messageIDs []int64, deletedAt int64) ([]*model.Message, error)
+	UnpinMessages(ctx context.Context, channelID int64, messageIDs []int64) ([]int64, error)
+	SearchMessages(ctx context.Context, params SearchMessagesParams) ([]*model.Message, error)
+	CreateThread(ctx context.Context, thread *model.Thread) (*model.Thread, error)
+	GetThread(ctx context.Context, threadID int64) (*model.Thread, error)
+	GetThreadForUpdate(ctx context.Context, threadID int64) (*model.Thread, error)
+	ListThreads(ctx context.Context, params ListThreadsParams) ([]*model.Thread, error)
+	ListThreadIDsByParentChannels(ctx context.Context, parentChannelIDs []int64) ([]int64, error)
+	UpdateThread(ctx context.Context, params UpdateThreadParams) (*model.Thread, error)
+	DeleteThread(ctx context.Context, threadID, deletedAt int64) (*model.Thread, error)
+	JoinThread(ctx context.Context, threadID, userID, joinedAt int64) (bool, error)
+	LeaveThread(ctx context.Context, threadID, userID int64) (bool, error)
+	IsThreadMember(ctx context.Context, threadID, userID int64) (bool, error)
+	CountThreadMembers(ctx context.Context, threadID int64) (int32, error)
+	ListThreadMemberStats(ctx context.Context, threadIDs []int64, userID int64) (map[int64]ThreadMemberStats, error)
+	TouchThreadActivity(ctx context.Context, threadID, messageID, activityAt int64) error
+	RefreshThreadActivity(ctx context.Context, threadID int64) error
+	SetMessageHasThreadFlag(ctx context.Context, messageID int64, hasThread bool, updatedAt int64) (*model.Message, error)
 	EnsureMessageStream(ctx context.Context, streamKey string, shardID int) error
 	ReserveMessageSequences(ctx context.Context, streamKey string, count int) (outbox.ReservedRange, error)
 	InsertMessageOutbox(ctx context.Context, records []outbox.Record) error

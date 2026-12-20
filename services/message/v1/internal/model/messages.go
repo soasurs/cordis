@@ -57,9 +57,31 @@ type NotificationSetting struct {
 // are written synchronously; RoleIDs and Everyone are definitions that the
 // expansion worker additionally materializes per visible member.
 type MessageMentions struct {
-	UserIDs  []int64
-	RoleIDs  []int64
-	Everyone bool
+	UserIDs    []int64
+	RoleIDs    []int64
+	ChannelIDs []int64
+	Everyone   bool
+}
+
+// Thread represents a conversation thread attached to a Guild text channel.
+type Thread struct {
+	ID                         int64
+	GuildID                    int64
+	ParentChannelID            int64
+	StarterMessageID           int64
+	CreatorUserID              int64
+	Name                       string
+	Archived                   bool
+	Locked                     bool
+	AutoArchiveDurationMinutes int32
+	MessageCount               int32
+	MemberCount                int32
+	LastMessageID              int64
+	LastActivityAt             int64
+	CreatedAt                  int64
+	UpdatedAt                  int64
+	DeletedAt                  int64
+	Joined                     bool
 }
 
 type Attachment struct {

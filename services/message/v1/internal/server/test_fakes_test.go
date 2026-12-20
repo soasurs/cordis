@@ -27,6 +27,8 @@ type fakeGuildClient struct {
 	visibleMentionUserIDs  []int64
 	visibleMentionRequests [][]int64
 	channelType            guildv1.GuildChannelType
+	rateLimitPerUser       int32
+	channels               []*guildv1.GuildChannel
 	authorizeRequests      []*guildv1.AuthorizeGuildChannelRequest
 	visibleTextChannelIDs  []int64
 }
@@ -194,6 +196,17 @@ func (f *fakeGuildClient) AuthorizeGuildChannel(
 	}
 	resp.SetPermissions(permissions)
 	resp.SetChannelType(f.channelType)
+	resp.SetRateLimitPerUser(f.rateLimitPerUser)
+	return resp, nil
+}
+
+func (f *fakeGuildClient) ListGuildChannels(
+	_ context.Context,
+	_ *guildv1.ListGuildChannelsRequest,
+	_ ...grpc.CallOption,
+) (*guildv1.ListGuildChannelsResponse, error) {
+	resp := new(guildv1.ListGuildChannelsResponse)
+	resp.SetChannels(f.channels)
 	return resp, nil
 }
 
@@ -301,6 +314,9 @@ type fakeStore struct {
 	reactions            map[int64]map[string]map[int64]int64
 	pins                 map[int64]map[int64]fakePin
 	notificationSettings map[fakeNotificationKey]*model.NotificationSetting
+	threads              map[int64]*model.Thread
+	threadMembers        map[int64]map[int64]int64
+	slowmodeLocks        int
 	idempotency          map[string]fakeIdempotencyRecord
 	listReadyCalls       int
 	readyBatchSizes      []int
@@ -327,6 +343,8 @@ func newFakeStore() *fakeStore {
 		reactions:            make(map[int64]map[string]map[int64]int64),
 		pins:                 make(map[int64]map[int64]fakePin),
 		notificationSettings: make(map[fakeNotificationKey]*model.NotificationSetting),
+		threads:              make(map[int64]*model.Thread),
+		threadMembers:        make(map[int64]map[int64]int64),
 		idempotency:          make(map[string]fakeIdempotencyRecord),
 	}
 }

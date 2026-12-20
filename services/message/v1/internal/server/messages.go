@@ -68,12 +68,28 @@ func (s *messageServer) CreateMessage(ctx context.Context, req *messagev1.Create
 	if err != nil {
 		return nil, err
 	}
-	mentions, err := s.resolveMentions(ctx, req.GetContent(), audience, req.GetAuthorId())
+	var allowedMentions *messagev1.AllowedMentions
+	if req.HasAllowedMentions() {
+		allowedMentions = req.GetAllowedMentions()
+	}
+	mentions, err := s.resolveMentions(ctx, req.GetContent(), allowedMentions, audience, req.GetAuthorId())
 	if err != nil {
 		return nil, err
 	}
 	if err := validateMentionsSet(mentions, s.svcCtx.Cfg.Limits.Mentions()); err != nil {
 		return nil, err
+	}
+	enforceSlowmode := audience.guildID > 0 &&
+		audience.rateLimitPerUser > 0 &&
+		audience.permissions&(permissionManageMessages|permissionManageChannels) == 0
+	if enforceSlowmode && !req.HasIdempotencyKey() {
+		lastCreatedAt, err := s.svcCtx.Store.GetLastAuthorMessageCreatedAt(ctx, req.GetChannelId(), req.GetAuthorId())
+		if err != nil {
+			return nil, mapStoreError(err)
+		}
+		if lastCreatedAt > 0 && time.Now().UnixMilli()-lastCreatedAt < int64(audience.rateLimitPerUser)*1000 {
+			return nil, slowmodeActive()
+		}
 	}
 
 	if req.GetReferencedMessageId() != 0 {
@@ -153,6 +169,19 @@ func (s *messageServer) CreateMessage(ctx context.Context, req *messagev1.Create
 			createdNewMessage = true
 		}
 
+		if enforceSlowmode {
+			if err := txStore.LockAuthorSlowmode(ctx, req.GetChannelId(), req.GetAuthorId()); err != nil {
+				return err
+			}
+			lastCreatedAt, err := txStore.GetLastAuthorMessageCreatedAt(ctx, req.GetChannelId(), req.GetAuthorId())
+			if err != nil {
+				return err
+			}
+			if lastCreatedAt > 0 && time.Now().UnixMilli()-lastCreatedAt < int64(audience.rateLimitPerUser)*1000 {
+				return slowmodeActive()
+			}
+		}
+
 		message, err := txStore.CreateMessage(ctx, store.CreateMessageParams{
 			MessageID:           messageID,
 			ChannelID:           req.GetChannelId(),
@@ -176,6 +205,13 @@ func (s *messageServer) CreateMessage(ctx context.Context, req *messagev1.Create
 		created.Mentions = mentions
 		if audience.guildID == 0 {
 			if err := txStore.TouchDmChannelActivity(ctx, req.GetChannelId(), created.ID, created.CreatedAt); err != nil {
+				return err
+			}
+		} else if audience.parentChannelID > 0 {
+			if _, err := txStore.JoinThread(ctx, audience.channelID, req.GetAuthorId(), created.CreatedAt); err != nil {
+				return err
+			}
+			if err := txStore.TouchThreadActivity(ctx, audience.channelID, created.ID, created.CreatedAt); err != nil {
 				return err
 			}
 		}
@@ -235,9 +271,15 @@ func (s *messageServer) UpdateMessage(ctx context.Context, req *messagev1.Update
 	if !req.HasContent() && !req.HasFlags() && !req.HasAttachments() {
 		return nil, invalidRequest("at least one field must be updated")
 	}
+	if req.HasAllowedMentions() && !req.HasContent() {
+		return nil, invalidRequest("allowed_mentions requires content")
+	}
 	current, err := s.svcCtx.Store.GetMessage(ctx, req.GetMessageId())
 	if err != nil {
 		return nil, mapStoreError(err)
+	}
+	if current.Type == int32(messagev1.MessageType_MESSAGE_TYPE_THREAD_STARTER) {
+		return nil, invalidRequest("thread starter messages cannot be edited")
 	}
 	requiredPermission := permissionViewChannel | permissionSendMessages
 	hasModPermission := current.AuthorID != req.GetActorUserId()
@@ -271,6 +313,7 @@ func (s *messageServer) UpdateMessage(ctx context.Context, req *messagev1.Update
 		if err := validateFlags(flags); err != nil {
 			return nil, err
 		}
+		flags |= current.Flags & int32(messagev1.MessageFlag_MESSAGE_FLAG_HAS_THREAD)
 		params.Flags = &flags
 	}
 	var newAttachmentIDs []int64
@@ -293,7 +336,11 @@ func (s *messageServer) UpdateMessage(ctx context.Context, req *messagev1.Update
 	}
 	var newMentions model.MessageMentions
 	if req.HasContent() {
-		newMentions, err = s.resolveMentions(ctx, req.GetContent(), audience, req.GetActorUserId())
+		var allowedMentions *messagev1.AllowedMentions
+		if req.HasAllowedMentions() {
+			allowedMentions = req.GetAllowedMentions()
+		}
+		newMentions, err = s.resolveMentions(ctx, req.GetContent(), allowedMentions, audience, req.GetActorUserId())
 		if err != nil {
 			return nil, err
 		}
@@ -395,6 +442,9 @@ func (s *messageServer) DeleteMessage(ctx context.Context, req *messagev1.Delete
 	if err != nil {
 		return nil, mapStoreError(err)
 	}
+	if current.Type == int32(messagev1.MessageType_MESSAGE_TYPE_THREAD_STARTER) {
+		return nil, invalidRequest("thread starter messages cannot be deleted")
+	}
 	requiredPermission := permissionViewChannel | permissionSendMessages
 	hasModPermission := current.AuthorID != req.GetActorUserId()
 	if hasModPermission {
@@ -428,6 +478,10 @@ func (s *messageServer) DeleteMessage(ctx context.Context, req *messagev1.Delete
 		}
 		if audience.guildID == 0 {
 			if err := txStore.RefreshDmChannelActivity(ctx, message.ChannelID); err != nil {
+				return err
+			}
+		} else if audience.parentChannelID > 0 {
+			if err := txStore.RefreshThreadActivity(ctx, audience.channelID); err != nil {
 				return err
 			}
 		}
@@ -514,6 +568,8 @@ func (s *messageServer) GetMessage(ctx context.Context, req *messagev1.GetMessag
 	}
 	message.Mentions.UserIDs = mentions.UserIDs
 	message.Mentions.RoleIDs = mentions.RoleIDs
+	message.Mentions.ChannelIDs = mentions.ChannelIDs
+	message.Mentions.Everyone = mentions.Everyone
 	if err := s.hydrateMessageExtras(ctx, req.GetUserId(), message); err != nil {
 		return nil, err
 	}
@@ -584,6 +640,8 @@ func (s *messageServer) ListMessages(ctx context.Context, req *messagev1.ListMes
 		if mentions, ok := mentionsByMessage[message.ID]; ok {
 			message.Mentions.UserIDs = mentions.UserIDs
 			message.Mentions.RoleIDs = mentions.RoleIDs
+			message.Mentions.ChannelIDs = mentions.ChannelIDs
+			message.Mentions.Everyone = mentions.Everyone
 		}
 	}
 	if err := s.hydrateMessageExtras(ctx, req.GetUserId(), messages...); err != nil {

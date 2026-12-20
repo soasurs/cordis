@@ -15,12 +15,13 @@ import (
 const typingTTL = 10 * time.Second
 
 type typingEventPayload struct {
-	GuildID     string `json:"guild_id,omitempty"`
-	UserID      string `json:"user_id,omitempty"`
-	ChannelID   string `json:"channel_id"`
-	ActorUserID string `json:"actor_user_id"`
-	StartedAt   int64  `json:"started_at"`
-	ExpiresAt   int64  `json:"expires_at"`
+	GuildID         string `json:"guild_id,omitempty"`
+	UserID          string `json:"user_id,omitempty"`
+	ChannelID       string `json:"channel_id"`
+	ParentChannelID string `json:"parent_channel_id,omitempty"`
+	ActorUserID     string `json:"actor_user_id"`
+	StartedAt       int64  `json:"started_at"`
+	ExpiresAt       int64  `json:"expires_at"`
 }
 
 func (s *messageServer) TriggerTyping(ctx context.Context, req *messagev1.TriggerTypingRequest) (*messagev1.TriggerTypingResponse, error) {
@@ -83,6 +84,7 @@ func (s *messageServer) publishTypingBestEffort(
 	}
 	if audience.guildID > 0 {
 		base.GuildID = strconv.FormatInt(audience.guildID, 10)
+		base.ParentChannelID = optionalIDString(audience.parentChannelID)
 		publish(base)
 		return
 	}

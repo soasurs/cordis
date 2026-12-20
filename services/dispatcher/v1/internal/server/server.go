@@ -46,12 +46,13 @@ type eventEnvelope struct {
 }
 
 type eventRouting struct {
-	ID        eventID   `json:"id"`
-	GuildID   eventID   `json:"guild_id"`
-	ChannelID eventID   `json:"channel_id"`
-	UserID    eventID   `json:"user_id"`
-	OwnerID   eventID   `json:"owner_id"`
-	GuildIDs  []eventID `json:"guild_ids"`
+	ID              eventID   `json:"id"`
+	GuildID         eventID   `json:"guild_id"`
+	ChannelID       eventID   `json:"channel_id"`
+	ParentChannelID eventID   `json:"parent_channel_id"`
+	UserID          eventID   `json:"user_id"`
+	OwnerID         eventID   `json:"owner_id"`
+	GuildIDs        []eventID `json:"guild_ids"`
 }
 
 type eventID int64
@@ -253,9 +254,11 @@ func (s *Server) dispatchRecord(ctx context.Context, record *kgo.Record) (perman
 
 	switch event.Type {
 	case realtime.EventMessageCreated, realtime.EventMessageUpdated, realtime.EventMessageDeleted,
+		realtime.EventMessageDeletedBulk,
 		realtime.EventMessageReadUpdated,
 		realtime.EventMessageReactionAdded, realtime.EventMessageReactionRemoved,
-		realtime.EventMessagePinned, realtime.EventMessageUnpinned:
+		realtime.EventMessagePinned, realtime.EventMessageUnpinned,
+		realtime.EventThreadCreated, realtime.EventThreadUpdated, realtime.EventThreadDeleted:
 		channelID := int64(routing.ChannelID)
 		if channelID <= 0 {
 			return true, errors.New("message event channel id is invalid")
@@ -264,7 +267,7 @@ func (s *Server) dispatchRecord(ctx context.Context, record *kgo.Record) (perman
 		userID := int64(routing.UserID)
 		switch {
 		case guildID > 0 && userID == 0:
-			return false, s.dispatchGuildMessage(ctx, guildID, channelID, event, idempotencyKey)
+			return false, s.dispatchGuildMessage(ctx, guildID, channelID, int64(routing.ParentChannelID), event, idempotencyKey)
 		case userID > 0 && guildID == 0:
 			return false, s.dispatchUser(ctx, userID, event, idempotencyKey)
 		case guildID == 0 && userID == 0:
@@ -282,7 +285,7 @@ func (s *Server) dispatchRecord(ctx context.Context, record *kgo.Record) (perman
 		var err error
 		switch {
 		case guildID > 0 && userID == 0:
-			err = s.dispatchGuildMessage(ctx, guildID, channelID, event, idempotencyKey)
+			err = s.dispatchGuildMessage(ctx, guildID, channelID, int64(routing.ParentChannelID), event, idempotencyKey)
 		case userID > 0 && guildID == 0:
 			err = s.dispatchUser(ctx, userID, event, idempotencyKey)
 		default:
@@ -366,7 +369,7 @@ func parseIdempotencyKey(value string) (int64, error) {
 
 // dispatchGuildMessage uses the aggregate Guild route to locate candidate
 // Session nodes. Each node filters recipients through its visibility snapshots.
-func (s *Server) dispatchGuildMessage(ctx context.Context, guildID, channelID int64, event eventEnvelope, idempotencyKey int64) error {
+func (s *Server) dispatchGuildMessage(ctx context.Context, guildID, channelID, parentChannelID int64, event eventEnvelope, idempotencyKey int64) error {
 	nodes, err := s.resolver.Resolve(ctx, discovery.RouteGuild, guildID)
 	if err != nil {
 		return err
@@ -375,6 +378,9 @@ func (s *Server) dispatchGuildMessage(ctx context.Context, guildID, channelID in
 		req := new(sessionv1.DispatchGuildMessageEventRequest)
 		req.SetGuildId(guildID)
 		req.SetChannelId(channelID)
+		if parentChannelID > 0 {
+			req.SetVisibilityChannelId(parentChannelID)
+		}
 		req.SetEvent(protoEvent(event, idempotencyKey))
 		_, err := client.DispatchGuildMessageEvent(ctx, req)
 		return err
@@ -609,11 +615,15 @@ func isCanonicalEventType(eventType string) bool {
 		realtime.EventMessageCreated,
 		realtime.EventMessageUpdated,
 		realtime.EventMessageDeleted,
+		realtime.EventMessageDeletedBulk,
 		realtime.EventMessageReadUpdated,
 		realtime.EventMessageReactionAdded,
 		realtime.EventMessageReactionRemoved,
 		realtime.EventMessagePinned,
 		realtime.EventMessageUnpinned,
+		realtime.EventThreadCreated,
+		realtime.EventThreadUpdated,
+		realtime.EventThreadDeleted,
 		realtime.EventTypingStarted,
 		realtime.EventNotificationSettingUpdated,
 		realtime.EventRelationshipUpdated,

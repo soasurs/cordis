@@ -22,11 +22,16 @@ const (
 	EventMessageCreated         = "message.created"
 	EventMessageUpdated         = "message.updated"
 	EventMessageDeleted         = "message.deleted"
+	EventMessageDeletedBulk     = "message.deleted.bulk"
 	EventMessageReadUpdated     = "message.read.updated"
 	EventMessageReactionAdded   = "message.reaction.added"
 	EventMessageReactionRemoved = "message.reaction.removed"
 	EventMessagePinned          = "message.pinned"
 	EventMessageUnpinned        = "message.unpinned"
+
+	EventThreadCreated = "thread.created"
+	EventThreadUpdated = "thread.updated"
+	EventThreadDeleted = "thread.deleted"
 
 	EventTypingStarted = "typing.started"
 

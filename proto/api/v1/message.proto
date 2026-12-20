@@ -54,6 +54,24 @@ service MessageService {
   rpc ListNotificationSettings(ListNotificationSettingsRequest) returns (ListNotificationSettingsResponse);
   // UpdateNotificationSetting creates or partially updates one notification override.
   rpc UpdateNotificationSetting(UpdateNotificationSettingRequest) returns (UpdateNotificationSettingResponse);
+  // BulkDeleteMessages soft-deletes multiple messages in one Guild channel or thread.
+  rpc BulkDeleteMessages(BulkDeleteMessagesRequest) returns (BulkDeleteMessagesResponse);
+  // SearchMessages searches messages across visible Guild channels, threads, or one channel.
+  rpc SearchMessages(SearchMessagesRequest) returns (SearchMessagesResponse);
+  // CreateThread starts a thread in a Guild text channel, optionally anchored to a message.
+  rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
+  // GetThread returns one thread visible to the caller.
+  rpc GetThread(GetThreadRequest) returns (GetThreadResponse);
+  // ListThreads pages active or archived threads in a parent Guild text channel.
+  rpc ListThreads(ListThreadsRequest) returns (ListThreadsResponse);
+  // UpdateThread partially updates one thread.
+  rpc UpdateThread(UpdateThreadRequest) returns (UpdateThreadResponse);
+  // DeleteThread deletes one thread.
+  rpc DeleteThread(DeleteThreadRequest) returns (DeleteThreadResponse);
+  // JoinThread joins the caller to one thread.
+  rpc JoinThread(JoinThreadRequest) returns (JoinThreadResponse);
+  // LeaveThread removes the caller from one thread.
+  rpc LeaveThread(LeaveThreadRequest) returns (LeaveThreadResponse);
 }
 
 // ChannelReadState is one user's read position relative to a channel head.
@@ -101,6 +119,31 @@ enum MessageFlag {
   MESSAGE_FLAG_SUPPRESS_NOTIFICATIONS = 4096;
 }
 
+// MentionParseType selects which mention categories are parsed automatically from message content.
+enum MentionParseType {
+  // Zero value; invalid when explicitly included in AllowedMentions.parse.
+  MENTION_PARSE_TYPE_UNSPECIFIED = 0;
+  // Parse <@ID> user mentions from content.
+  MENTION_PARSE_TYPE_USERS = 1;
+  // Parse <@&ID> role mentions from content.
+  MENTION_PARSE_TYPE_ROLES = 2;
+  // Parse @everyone and @here mentions from content.
+  MENTION_PARSE_TYPE_EVERYONE = 3;
+}
+
+// AllowedMentions controls which parsed mentions trigger notifications and permission checks.
+message AllowedMentions {
+  // Mention categories to parse from content. Cannot be combined with the
+  // corresponding explicit users or roles list.
+  repeated MentionParseType parse = 1;
+  // Explicit allowlist of user IDs that may be mentioned.
+  repeated int64 users = 2;
+  // Explicit allowlist of role IDs that may be mentioned.
+  repeated int64 roles = 3;
+  // Whether to ping the author of the replied message.
+  bool replied_user = 4;
+}
+
 // Message represents one message in a channel or thread.
 // All timestamps are Unix time in milliseconds.
 message Message {
@@ -136,6 +179,8 @@ message Message {
   repeated MessageReaction reactions = 17;
   // Whether this message is currently pinned in its channel.
   bool pinned = 18;
+  // Channel IDs parsed from <#ID> mentions in content, in ascending order.
+  repeated int64 mention_channel_ids = 19;
 }
 
 // MessageReaction summarizes reactions for one emoji on a message.
@@ -302,6 +347,8 @@ message CreateMessageRequest {
   reserved 8;
   // Optional opaque key identifying one client-side message creation intent.
   string idempotency_key = 9;
+  // Optional mention suppression and allowlist rules for this message.
+  AllowedMentions allowed_mentions = 10;
 }
 
 // CreateMessageResponse returns the stored message.
@@ -320,6 +367,8 @@ message UpdateMessageRequest {
   // When present, replaces the complete attachment list.
   AttachmentList attachments = 4;
   reserved 5;
+  // Optional mention suppression and allowlist rules applied when content changes.
+  AllowedMentions allowed_mentions = 6;
 }
 
 // UpdateMessageResponse returns the updated message.
@@ -548,4 +597,186 @@ message UpdateNotificationSettingRequest {
 // UpdateNotificationSettingResponse returns the stored notification override.
 message UpdateNotificationSettingResponse {
   NotificationSetting setting = 1;
+}
+
+// BulkDeleteMessagesRequest deletes multiple messages in one Guild channel or thread.
+message BulkDeleteMessagesRequest {
+  // Channel or thread containing the messages.
+  int64 channel_id = 1;
+  // Between 2 and 100 message IDs to delete.
+  repeated int64 message_ids = 2;
+}
+
+// BulkDeleteMessagesResponse returns the message IDs that were deleted.
+message BulkDeleteMessagesResponse {
+  // IDs of messages that were soft-deleted by this request.
+  repeated int64 deleted_message_ids = 1;
+}
+
+// SearchMessagesRequest searches messages across visible Guild channels or one channel.
+message SearchMessagesRequest {
+  // Optional Guild ID scope. Required when channel_id is unset.
+  int64 guild_id = 1;
+  // Optional channel or thread ID scope.
+  int64 channel_id = 2;
+  // Search query string.
+  string query = 3;
+  // Optional author user ID filter. Zero disables the filter.
+  int64 author_id = 4;
+  // Optional filter requiring messages with attachments.
+  bool has_attachments = 5;
+  // Opaque continuation cursor from SearchMessagesResponse.next_cursor.
+  string cursor = 6;
+  // Maximum results per page. Zero uses the default of 25; maximum is 50.
+  int32 limit = 7;
+}
+
+// SearchMessagesResponse returns a page of matching messages.
+message SearchMessagesResponse {
+  // Matching messages ordered newest first.
+  repeated Message messages = 1;
+  // Opaque cursor for the next page, omitted when no more results remain.
+  string next_cursor = 2;
+}
+
+// Thread represents a conversation thread attached to a Guild text channel.
+message Thread {
+  // Unique thread ID, also used as channel_id for thread messages.
+  int64 id = 1;
+  // Guild owning the parent channel and thread.
+  int64 guild_id = 2;
+  // Parent Guild text channel ID.
+  int64 parent_channel_id = 3;
+  // Starter message ID in the parent channel, or zero for standalone threads.
+  int64 starter_message_id = 4;
+  // User who created the thread.
+  int64 creator_user_id = 5;
+  // Display name of the thread.
+  string name = 6;
+  // Whether the thread is archived and read-only.
+  bool archived = 7;
+  // Whether only moderators with MANAGE_THREADS may post in the thread.
+  bool locked = 8;
+  // Inactivity timeout before auto-archiving in minutes.
+  int32 auto_archive_duration_minutes = 9;
+  // Number of non-starter messages currently in the thread.
+  int32 message_count = 10;
+  // Number of users who have joined the thread.
+  int32 member_count = 11;
+  // Newest non-deleted message ID in the thread, or zero when empty.
+  int64 last_message_id = 12;
+  // Timestamp of the latest message activity in Unix milliseconds.
+  int64 last_activity_at = 13;
+  // Creation timestamp in Unix milliseconds.
+  int64 created_at = 14;
+  // Last update timestamp in Unix milliseconds.
+  int64 updated_at = 15;
+  // True when the caller has joined the thread.
+  bool joined = 16;
+}
+
+// CreateThreadRequest starts a thread in one Guild text channel.
+message CreateThreadRequest {
+  // Parent Guild text channel ID.
+  int64 parent_channel_id = 1;
+  // Optional message ID in parent_channel_id to anchor this thread to.
+  int64 starter_message_id = 2;
+  // Thread display name (1-100 runes).
+  string name = 3;
+  // Optional auto-archive timeout (60, 1440, 4320, or 10080 minutes). Defaults to 1440.
+  int32 auto_archive_duration_minutes = 4;
+}
+
+// CreateThreadResponse returns the created thread.
+message CreateThreadResponse {
+  // Newly created thread.
+  Thread thread = 1;
+}
+
+// GetThreadRequest fetches one thread by ID.
+message GetThreadRequest {
+  // Thread ID to fetch.
+  int64 thread_id = 1;
+}
+
+// GetThreadResponse returns the requested thread.
+message GetThreadResponse {
+  // Requested thread.
+  Thread thread = 1;
+}
+
+// ListThreadsRequest pages threads belonging to a parent Guild text channel.
+message ListThreadsRequest {
+  // Parent Guild text channel ID.
+  int64 parent_channel_id = 1;
+  // False lists active threads; true lists archived threads.
+  bool archived = 2;
+  // Opaque continuation cursor from ListThreadsResponse.next_cursor.
+  string cursor = 3;
+  // Maximum results per page. Zero uses the default of 50; maximum is 100.
+  int32 limit = 4;
+}
+
+// ListThreadsResponse returns a page of threads.
+message ListThreadsResponse {
+  // Matching threads ordered by last_activity_at descending then id descending.
+  repeated Thread threads = 1;
+  // Opaque cursor for the next page, omitted when no more threads remain.
+  string next_cursor = 2;
+}
+
+// UpdateThreadRequest partially updates one thread.
+message UpdateThreadRequest {
+  // Thread ID to update.
+  int64 thread_id = 1;
+  // Optional new display name.
+  string name = 2;
+  // Optional archived state.
+  bool archived = 3;
+  // Optional locked state (requires MANAGE_THREADS).
+  bool locked = 4;
+  // Optional auto-archive duration in minutes.
+  int32 auto_archive_duration_minutes = 5;
+}
+
+// UpdateThreadResponse returns the updated thread.
+message UpdateThreadResponse {
+  // Updated thread.
+  Thread thread = 1;
+}
+
+// DeleteThreadRequest deletes one thread.
+message DeleteThreadRequest {
+  // Thread ID to delete.
+  int64 thread_id = 1;
+}
+
+// DeleteThreadResponse confirms thread deletion.
+message DeleteThreadResponse {
+  // True when the thread was deleted.
+  bool ok = 1;
+}
+
+// JoinThreadRequest joins the caller to one thread.
+message JoinThreadRequest {
+  // Thread ID to join.
+  int64 thread_id = 1;
+}
+
+// JoinThreadResponse confirms thread membership.
+message JoinThreadResponse {
+  // True when the caller is now a member of the thread.
+  bool ok = 1;
+}
+
+// LeaveThreadRequest removes the caller from one thread.
+message LeaveThreadRequest {
+  // Thread ID to leave.
+  int64 thread_id = 1;
+}
+
+// LeaveThreadResponse confirms departure from the thread.
+message LeaveThreadResponse {
+  // True when the caller is no longer a member of the thread.
+  bool ok = 1;
 }

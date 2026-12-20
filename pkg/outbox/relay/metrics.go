@@ -45,4 +45,13 @@ var (
 		},
 		[]string{"namespace"},
 	)
+	relayDeadLetteredTotal = promauto.NewCounterVec(
+		prometheus.CounterOpts{
+			Namespace: "cordis",
+			Subsystem: "outbox_relay",
+			Name:      "dead_lettered_total",
+			Help:      "Outbox records quarantined to the dead-letter queue after exhausting retries.",
+		},
+		[]string{"namespace"},
+	)
 )

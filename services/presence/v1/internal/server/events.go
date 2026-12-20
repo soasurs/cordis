@@ -41,7 +41,7 @@ func (s *presenceServer) publishTransition(
 	presence store.UserPresence,
 	guildIDs []int64,
 ) {
-	if s.svcCtx.Publisher == nil {
+	if s.svcCtx.Outbox == nil && s.svcCtx.Publisher == nil {
 		return
 	}
 	changedAt := time.Now().UnixMilli()
@@ -69,6 +69,16 @@ func (s *presenceServer) publishTransition(
 	publishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), s.svcCtx.Cfg.Kafka.PublishTimeout())
 	defer cancel()
 	key := fmt.Appendf(nil, "%d", presence.UserID)
+	if s.svcCtx.Outbox != nil {
+		if err := s.svcCtx.Outbox.Enqueue(publishCtx, presence.UserID, key, payload); err != nil {
+			logx.WithContext(ctx).Errorw(
+				"enqueue presence event",
+				logx.Field("user_id", presence.UserID),
+				logx.Field("error", err),
+			)
+		}
+		return
+	}
 	if err := s.svcCtx.Publisher.Publish(publishCtx, key, payload); err != nil {
 		logx.WithContext(ctx).Errorw(
 			"publish presence event",
@@ -84,7 +94,7 @@ func (s *presenceServer) publishPreferenceTransition(
 	ctx context.Context,
 	preference store.UserPresencePreference,
 ) {
-	if s.svcCtx.Publisher == nil {
+	if s.svcCtx.Outbox == nil && s.svcCtx.Publisher == nil {
 		return
 	}
 	payload, err := json.Marshal(struct {
@@ -108,6 +118,16 @@ func (s *presenceServer) publishPreferenceTransition(
 	publishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), s.svcCtx.Cfg.Kafka.PublishTimeout())
 	defer cancel()
 	key := fmt.Appendf(nil, "%d", preference.UserID)
+	if s.svcCtx.Outbox != nil {
+		if err := s.svcCtx.Outbox.Enqueue(publishCtx, preference.UserID, key, payload); err != nil {
+			logx.WithContext(ctx).Errorw(
+				"enqueue presence preference event",
+				logx.Field("user_id", preference.UserID),
+				logx.Field("error", err),
+			)
+		}
+		return
+	}
 	if err := s.svcCtx.Publisher.Publish(publishCtx, key, payload); err != nil {
 		logx.WithContext(ctx).Errorw(
 			"publish presence preference event",

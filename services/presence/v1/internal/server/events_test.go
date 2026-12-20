@@ -241,6 +241,38 @@ func TestConcurrentUpdatesPublishInMutationOrder(t *testing.T) {
 	require.Equal(t, []int32{int32(store.PresenceStatusDND), int32(store.PresenceStatusIdle)}, publishedStatuses(t, records))
 }
 
+type fakeOutbox struct {
+	mu      sync.Mutex
+	records []publishedPresenceRecord
+}
+
+func (o *fakeOutbox) Enqueue(_ context.Context, _ int64, key, payload []byte) error {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	o.records = append(o.records, publishedPresenceRecord{key: string(key), payload: append([]byte(nil), payload...)})
+	return nil
+}
+
+func TestUpdatePresenceEnqueuesToOutboxWhenConfigured(t *testing.T) {
+	fake := &fakeStore{snapshot: &store.UserPresence{UserID: 601, Status: store.PresenceStatusOnline, Version: 100}}
+	ob := new(fakeOutbox)
+	pub := new(fakePublisher)
+	svcCtx := svc.NewServiceContextWithDependencies(config.Config{
+		Kafka: config.KafkaConfig{PublishTimeoutMs: 100},
+	}, svc.Dependencies{Store: fake, Snowflake: newTestSnowflake(), Publisher: pub, Outbox: ob})
+	srv := New(svcCtx)
+
+	req := new(presencev1.UpdateUserPresenceRequest)
+	req.SetUserId(601)
+	req.SetSessionId("sess-1")
+	req.SetStatus(presencev1.PresenceStatus_PRESENCE_STATUS_IDLE)
+	req.SetGuildIds([]int64{11})
+	_, err := srv.UpdateUserPresence(t.Context(), req)
+	require.NoError(t, err)
+	require.Len(t, ob.records, 2)
+	require.Empty(t, pub.records)
+}
+
 func publishedStatuses(t *testing.T, records []publishedPresenceRecord) []int32 {
 	t.Helper()
 	statuses := make([]int32, 0, len(records))

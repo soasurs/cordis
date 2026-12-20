@@ -9,6 +9,7 @@ import (
 	"github.com/zeromicro/go-zero/core/trace"
 	"github.com/zeromicro/go-zero/zrpc"
 
+	"github.com/soasurs/cordis/pkg/grpctls"
 	"github.com/soasurs/cordis/pkg/kafka"
 )
 
@@ -20,9 +21,11 @@ type Config struct {
 	DevServer   service.DevServerConfig `json:",optional"`
 	Telemetry   trace.Config            `json:",optional"`
 	Middlewares zrpc.ServerMiddlewaresConf
+	GRPCTLS     grpctls.Config `json:",optional"`
 	Redis       redis.RedisConf
 	Presence    PresenceConfig `json:",optional"`
 	Kafka       KafkaConfig    `json:",optional"`
+	Outbox      OutboxConfig   `json:",optional"`
 }
 
 // RPCConfig builds the zrpc server configuration with the built-in health
@@ -71,4 +74,14 @@ func (c PresenceConfig) UserSessionTTL() time.Duration {
 		return 60 * time.Second
 	}
 	return time.Duration(c.UserSessionTTLSeconds) * time.Second
+}
+
+// OutboxConfig configures the optional Redis Streams durable outbox for Presence.
+type OutboxConfig struct {
+	Enabled        bool `json:",default=true"`
+	ShardCount     int  `json:",default=16"`
+	MaxAttempts    int  `json:",default=16"`
+	BatchSize      int  `json:",default=100"`
+	PollIntervalMs int  `json:",default=500"`
+	ClaimIdleMs    int  `json:",default=5000"`
 }

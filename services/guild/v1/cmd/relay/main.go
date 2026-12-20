@@ -58,6 +58,7 @@ type RelayConfig struct {
 	TimeSliceMs    int  `json:",default=100"`
 	BackoffMinMs   int  `json:",default=100"`
 	BackoffMaxMs   int  `json:",default=60000"`
+	MaxAttempts    int  `json:",default=16"`
 	NotifyEnabled  bool `json:",default=true"`
 }
 
@@ -120,6 +121,7 @@ func main() {
 		TimeSlice:     ms(cfg.Relay.TimeSliceMs, 100*time.Millisecond),
 		BackoffMin:    ms(cfg.Relay.BackoffMinMs, 100*time.Millisecond),
 		BackoffMax:    ms(cfg.Relay.BackoffMaxMs, time.Minute),
+		MaxAttempts:   cfg.Relay.MaxAttempts,
 	})
 	if err != nil {
 		panic(err)

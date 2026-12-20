@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"hash/fnv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -25,6 +26,8 @@ type Tables struct {
 	Streams string
 	// Events holds one row per Kafka record.
 	Events string
+	// DeadLetters holds records quarantined after exhausting relay retries.
+	DeadLetters string
 }
 
 // Querier is the native pgx query surface used by the package. *pgxpool.Pool,
@@ -68,6 +71,24 @@ type FailedUpdate struct {
 	Attempts      int
 	NextAttemptAt int64
 }
+
+// DeadLetterMove describes one outbox row being quarantined into a dead-letter
+// table after exhausting relay retries.
+type DeadLetterMove struct {
+	OutboxID       int64
+	Attempts       int
+	LastError      string
+	DeadLetteredAt int64
+}
+
+// DeadLetterRecord is one quarantined outbox row.
+type DeadLetterRecord struct {
+	Record
+	LastError      string
+	DeadLetteredAt int64
+}
+
+const maxDeadLetterErrorBytes = 2048
 
 // ShardID returns the stable virtual shard for a stream key.
 func ShardID(streamKey string, shardCount int) int {
@@ -257,6 +278,126 @@ func UpdateFailed(ctx context.Context, q Querier, eventsTable string, updates []
 	`, quoteIdent(eventsTable))
 	_, err := q.Exec(ctx, query, ids, attempts, nextAttempts)
 	return err
+}
+
+// MoveToDeadLetters copies failed head rows into the dead-letter table and
+// removes them from the active outbox table so subsequent stream records can
+// proceed. Callers should execute this inside the relay's ack transaction.
+func MoveToDeadLetters(ctx context.Context, q Querier, eventsTable, deadLettersTable string, moves []DeadLetterMove) error {
+	if len(moves) == 0 {
+		return nil
+	}
+	ids := make([]int64, 0, len(moves))
+	attempts := make([]int32, 0, len(moves))
+	lastErrors := make([]string, 0, len(moves))
+	deadLetteredAt := make([]int64, 0, len(moves))
+	for _, move := range moves {
+		ids = append(ids, move.OutboxID)
+		attempts = append(attempts, int32(max(move.Attempts, 1)))
+		lastErrors = append(lastErrors, truncateError(move.LastError, maxDeadLetterErrorBytes))
+		deadLetteredAt = append(deadLetteredAt, move.DeadLetteredAt)
+	}
+	insertQuery := fmt.Sprintf(`
+		INSERT INTO %s (
+			outbox_id, event_id, delivery_index, stream_key, relay_shard_id,
+			stream_sequence, topic, event_type, key, payload, trace_context,
+			attempts, last_error, created_at, dead_lettered_at
+		)
+		SELECT
+			e.outbox_id, e.event_id, e.delivery_index, e.stream_key, e.relay_shard_id,
+			e.stream_sequence, e.topic, e.event_type, e.key, e.payload, e.trace_context,
+			m.attempts, m.last_error, e.created_at, m.dead_lettered_at
+		FROM %s AS e
+		JOIN unnest($1::bigint[], $2::int[], $3::text[], $4::bigint[]) AS m(outbox_id, attempts, last_error, dead_lettered_at)
+			ON e.outbox_id = m.outbox_id
+		ON CONFLICT (outbox_id) DO NOTHING
+	`, quoteIdent(deadLettersTable), quoteIdent(eventsTable))
+	if _, err := q.Exec(ctx, insertQuery, ids, attempts, lastErrors, deadLetteredAt); err != nil {
+		return err
+	}
+	return DeleteDelivered(ctx, q, eventsTable, ids)
+}
+
+// ListDeadLetters returns the most recently quarantined dead-letter records.
+func ListDeadLetters(ctx context.Context, q Querier, deadLettersTable string, limit int64) ([]DeadLetterRecord, error) {
+	if limit <= 0 {
+		limit = 100
+	}
+	query := fmt.Sprintf(`
+		SELECT
+			outbox_id, event_id, delivery_index, stream_key, relay_shard_id,
+			stream_sequence, topic, event_type, key, payload, trace_context,
+			attempts, last_error, created_at, dead_lettered_at
+		FROM %s
+		ORDER BY dead_lettered_at DESC, outbox_id DESC
+		LIMIT $1
+	`, quoteIdent(deadLettersTable))
+	rows, err := q.Query(ctx, query, limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (DeadLetterRecord, error) {
+		var record DeadLetterRecord
+		err := row.Scan(
+			&record.OutboxID,
+			&record.EventID,
+			&record.DeliveryIndex,
+			&record.StreamKey,
+			&record.RelayShardID,
+			&record.StreamSequence,
+			&record.Topic,
+			&record.EventType,
+			&record.Key,
+			&record.Payload,
+			&record.TraceContext,
+			&record.Attempts,
+			&record.LastError,
+			&record.CreatedAt,
+			&record.DeadLetteredAt,
+		)
+		return record, err
+	})
+}
+
+// ReplayDeadLetters moves selected quarantined records back into the active
+// outbox table with attempts reset to zero and returns how many rows moved.
+func ReplayDeadLetters(ctx context.Context, q Querier, eventsTable, deadLettersTable string, outboxIDs []int64, now int64) (int64, error) {
+	if len(outboxIDs) == 0 {
+		return 0, nil
+	}
+	insertQuery := fmt.Sprintf(`
+		INSERT INTO %s (
+			outbox_id, event_id, delivery_index, stream_key, relay_shard_id,
+			stream_sequence, topic, event_type, key, payload, trace_context,
+			attempts, next_attempt_at, created_at
+		)
+		SELECT
+			outbox_id, event_id, delivery_index, stream_key, relay_shard_id,
+			stream_sequence, topic, event_type, key, payload, trace_context,
+			0, $2, created_at
+		FROM %s
+		WHERE outbox_id = ANY($1)
+		ON CONFLICT (outbox_id) DO NOTHING
+	`, quoteIdent(eventsTable), quoteIdent(deadLettersTable))
+	tag, err := q.Exec(ctx, insertQuery, outboxIDs, now)
+	if err != nil {
+		return 0, err
+	}
+	if err := DeleteDelivered(ctx, q, deadLettersTable, outboxIDs); err != nil {
+		return 0, err
+	}
+	return tag.RowsAffected(), nil
+}
+
+func truncateError(msg string, maxBytes int) string {
+	if maxBytes <= 0 || len(msg) <= maxBytes {
+		return msg
+	}
+	cut := maxBytes
+	for cut > 0 && !utf8.RuneStart(msg[cut]) {
+		cut--
+	}
+	return msg[:cut]
 }
 
 // ListReadyShards returns the distinct shards that currently have at least

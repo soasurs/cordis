@@ -82,7 +82,12 @@ func testDmChannels(t *testing.T, store Store) {
 	})
 
 	t.Run("list with cursor and limit", func(t *testing.T) {
-		channels, err := store.ListDmChannels(ctx, ListDmChannelsParams{UserID: 9201, BeforeID: 9102, Limit: 2})
+		channels, err := store.ListDmChannels(ctx, ListDmChannelsParams{
+			UserID:           9201,
+			BeforeActivityAt: 1700000000000,
+			BeforeID:         9102,
+			Limit:            2,
+		})
 		require.NoError(t, err)
 		require.Len(t, channels, 1)
 		require.Equal(t, int64(9101), channels[0].ID)
@@ -95,6 +100,72 @@ func testDmChannels(t *testing.T, store Store) {
 		empty, err := store.ListDmChannels(ctx, ListDmChannelsParams{UserID: 9399, Limit: 10})
 		require.NoError(t, err)
 		require.Empty(t, empty)
+	})
+
+	t.Run("activity ordering and refresh", func(t *testing.T) {
+		// Create two messages in channel 9101 and touch activity so it jumps ahead of 9103/9102.
+		var msg1, msg2 *model.Message
+		require.NoError(t, store.Transact(ctx, func(tx Store) error {
+			var err error
+			msg1, err = tx.CreateMessage(ctx, CreateMessageParams{
+				MessageID: 9301, ChannelID: 9101, AuthorID: 9201, Content: "m1", Type: 1,
+			})
+			if err != nil {
+				return err
+			}
+			msg2, err = tx.CreateMessage(ctx, CreateMessageParams{
+				MessageID: 9302, ChannelID: 9101, AuthorID: 9202, Content: "m2", Type: 1,
+			})
+			if err != nil {
+				return err
+			}
+			return tx.TouchDmChannelActivity(ctx, 9101, msg2.ID, msg2.CreatedAt)
+		}))
+
+		channels, err := store.ListDmChannels(ctx, ListDmChannelsParams{UserID: 9201, Limit: 10})
+		require.NoError(t, err)
+		require.Equal(t, []int64{9101, 9103, 9102}, dmChannelIDs(channels))
+		require.Equal(t, msg2.ID, channels[0].LastMessageID)
+		require.Equal(t, msg2.CreatedAt, channels[0].LastActivityAt)
+
+		// Composite cursor after 9101 returns 9103 and 9102.
+		afterTop, err := store.ListDmChannels(ctx, ListDmChannelsParams{
+			UserID:           9201,
+			BeforeActivityAt: channels[0].LastActivityAt,
+			BeforeID:         channels[0].ID,
+			Limit:            10,
+		})
+		require.NoError(t, err)
+		require.Equal(t, []int64{9103, 9102}, dmChannelIDs(afterTop))
+
+		// ListAllDmChannels uses the same activity order.
+		all, err := store.ListAllDmChannels(ctx, 9201)
+		require.NoError(t, err)
+		require.Equal(t, []int64{9101, 9103, 9102}, dmChannelIDs(all))
+
+		// Delete msg2 and refresh: falls back to msg1.
+		require.NoError(t, store.Transact(ctx, func(tx Store) error {
+			if _, err := tx.DeleteMessage(ctx, msg2.ID, 9202, false); err != nil {
+				return err
+			}
+			return tx.RefreshDmChannelActivity(ctx, 9101)
+		}))
+		loaded, err := store.GetDmChannel(ctx, 9101)
+		require.NoError(t, err)
+		require.Equal(t, msg1.ID, loaded.LastMessageID)
+		require.Equal(t, msg1.CreatedAt, loaded.LastActivityAt)
+
+		// Delete msg1 and refresh: resets to 0 / created_at.
+		require.NoError(t, store.Transact(ctx, func(tx Store) error {
+			if _, err := tx.DeleteMessage(ctx, msg1.ID, 9201, false); err != nil {
+				return err
+			}
+			return tx.RefreshDmChannelActivity(ctx, 9101)
+		}))
+		loaded, err = store.GetDmChannel(ctx, 9101)
+		require.NoError(t, err)
+		require.Equal(t, int64(0), loaded.LastMessageID)
+		require.Equal(t, loaded.CreatedAt, loaded.LastActivityAt)
 	})
 
 	t.Run("check constraint user_hi > user_lo", func(t *testing.T) {

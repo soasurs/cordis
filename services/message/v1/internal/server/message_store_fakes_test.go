@@ -6,6 +6,7 @@ import (
 	"errors"
 	"slices"
 	"sort"
+	"time"
 
 	"github.com/soasurs/cordis/services/message/v1/internal/model"
 	"github.com/soasurs/cordis/services/message/v1/internal/store"
@@ -25,7 +26,7 @@ func (s *fakeStore) CreateMessage(_ context.Context, params store.CreateMessageP
 		ReferencedMessageID: params.ReferencedMessageID,
 		ReferencedChannelID: params.ReferencedChannelID,
 		Attachments:         append([]model.Attachment(nil), params.Attachments...),
-		CreatedAt:           1,
+		CreatedAt:           time.Now().UnixMilli(),
 		Revision:            1,
 	}
 	s.messages[message.ID] = message

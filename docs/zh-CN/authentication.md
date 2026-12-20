@@ -60,3 +60,14 @@ header。页面在建立 WebSocket 的同时调用 `CreateGatewayTicket`，等�
 Ticket 使用 256 bit 随机熵，有效期 30 秒；Redis key 只包含其 SHA-256 hash，Session 兑换时原子
 删除。移动端等原生客户端无需 ticket，继续使用 JSON `token` 字段。两个 credential 字段同时
 出现或同时缺失都是协议错误。Gateway 仍必须校验 WebSocket Origin allowlist。
+
+## 邮箱换绑验证流程
+
+公开 API 不再暴露可直接修改邮箱的 `UserService.UpdateEmail`。已登录用户通过
+`RequestEmailChange` 提交当前密码与新邮箱；Authenticator 在 Argon2 并发信号量与
+限流保护下校验密码，在 `email_change_tokens` 中保存绑定旧/新邮箱的单次使用 token
+哈希，并通过 Mailer 的 `email_change` 模板发送确认链接（使用
+`CORDIS_EMAIL_CHANGE_URL`，未配置时回退至 `EmailVerificationURL`）。用户随后调用
+`ConfirmEmailChange` 消费 token，内部携带 `verified_at` 与 `expected_current_email`
+调用 `UserService.UpdateEmail`，确保并发冲突时返回 `email_mismatch` 并保持邮箱
+唯一性约束。

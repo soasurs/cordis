@@ -39,6 +39,9 @@ type fakeMediaClient struct {
 	abortRequest    *mediav1.AbortUploadRequest
 	batchRequests   []*mediav1.BatchGetAssetURLsRequest
 	batchResponse   *mediav1.BatchGetAssetURLsResponse
+	attachRequests  []*mediav1.AttachAssetReferencesRequest
+	syncRequests    []*mediav1.SyncAssetReferencesRequest
+	attachErr       error
 }
 
 func (f *fakeMediaClient) CreateUpload(
@@ -105,6 +108,27 @@ func (f *fakeMediaClient) AbortUpload(
 ) (*mediav1.AbortUploadResponse, error) {
 	f.abortRequest = req
 	return new(mediav1.AbortUploadResponse), nil
+}
+
+func (f *fakeMediaClient) AttachAssetReferences(
+	_ context.Context,
+	req *mediav1.AttachAssetReferencesRequest,
+	_ ...grpc.CallOption,
+) (*mediav1.AttachAssetReferencesResponse, error) {
+	f.attachRequests = append(f.attachRequests, req)
+	if f.attachErr != nil {
+		return nil, f.attachErr
+	}
+	return new(mediav1.AttachAssetReferencesResponse), nil
+}
+
+func (f *fakeMediaClient) SyncAssetReferences(
+	_ context.Context,
+	req *mediav1.SyncAssetReferencesRequest,
+	_ ...grpc.CallOption,
+) (*mediav1.SyncAssetReferencesResponse, error) {
+	f.syncRequests = append(f.syncRequests, req)
+	return new(mediav1.SyncAssetReferencesResponse), nil
 }
 
 func (f *fakeMediaClient) BatchGetAssetURLs(
@@ -270,19 +294,22 @@ func (p *fakePublisher) Publish(_ context.Context, key, payload []byte) error {
 }
 
 type fakeStore struct {
-	messages        map[int64]*model.Message
-	mentions        map[int64]model.MessageMentions
-	dmChannels      map[int64]*model.DmChannel
-	readStates      map[int64]map[int64]int64 // userID -> channelID -> lastReadID
-	idempotency     map[string]fakeIdempotencyRecord
-	listReadyCalls  int
-	readyBatchSizes []int
-	rebuildBatches  [][]int64
-	rebuildStale    bool
-	transactErr     error
-	getMessageErr   error
-	messageOutbox   []outbox.Record
-	readStateOutbox []outbox.Record
+	messages             map[int64]*model.Message
+	mentions             map[int64]model.MessageMentions
+	dmChannels           map[int64]*model.DmChannel
+	readStates           map[int64]map[int64]int64 // userID -> channelID -> lastReadID
+	reactions            map[int64]map[string]map[int64]int64
+	pins                 map[int64]map[int64]fakePin
+	notificationSettings map[fakeNotificationKey]*model.NotificationSetting
+	idempotency          map[string]fakeIdempotencyRecord
+	listReadyCalls       int
+	readyBatchSizes      []int
+	rebuildBatches       [][]int64
+	rebuildStale         bool
+	transactErr          error
+	getMessageErr        error
+	messageOutbox        []outbox.Record
+	readStateOutbox      []outbox.Record
 }
 
 type fakeIdempotencyRecord struct {
@@ -293,11 +320,14 @@ type fakeIdempotencyRecord struct {
 
 func newFakeStore() *fakeStore {
 	return &fakeStore{
-		messages:    make(map[int64]*model.Message),
-		mentions:    make(map[int64]model.MessageMentions),
-		dmChannels:  make(map[int64]*model.DmChannel),
-		readStates:  make(map[int64]map[int64]int64),
-		idempotency: make(map[string]fakeIdempotencyRecord),
+		messages:             make(map[int64]*model.Message),
+		mentions:             make(map[int64]model.MessageMentions),
+		dmChannels:           make(map[int64]*model.DmChannel),
+		readStates:           make(map[int64]map[int64]int64),
+		reactions:            make(map[int64]map[string]map[int64]int64),
+		pins:                 make(map[int64]map[int64]fakePin),
+		notificationSettings: make(map[fakeNotificationKey]*model.NotificationSetting),
+		idempotency:          make(map[string]fakeIdempotencyRecord),
 	}
 }
 

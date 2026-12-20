@@ -41,6 +41,9 @@ type Store interface {
 	UpsertEmailVerificationToken(ctx context.Context, token *model.EmailVerificationToken) error
 	GetEmailVerificationToken(ctx context.Context, tokenHash string, forUpdate bool) (*model.EmailVerificationToken, error)
 	ConsumeEmailVerificationToken(ctx context.Context, tokenHash string, consumedAt int64) error
+	UpsertEmailChangeToken(ctx context.Context, token *model.EmailChangeToken) error
+	GetEmailChangeTokenForUpdate(ctx context.Context, tokenHash string) (*model.EmailChangeToken, error)
+	ConsumeEmailChangeToken(ctx context.Context, userID, consumedAt int64) error
 	CreateRegistrationInvite(ctx context.Context, invite *model.RegistrationInvite) error
 	ReserveRegistrationInvite(ctx context.Context, codeHash, email string, now, reservedUntil int64) (*model.RegistrationInvite, error)
 	RedeemRegistrationInvite(ctx context.Context, inviteID int64, email string, userID, redeemedAt int64) error

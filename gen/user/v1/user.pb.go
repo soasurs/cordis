@@ -1849,13 +1849,15 @@ func (b0 CheckUsernameAvailabilityResponse_builder) Build() *CheckUsernameAvaila
 
 // UpdateEmailRequest replaces one user's email address.
 type UpdateEmailRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_UserId      int64                  `protobuf:"varint,1,opt,name=user_id,json=userId"`
-	xxx_hidden_Email       *string                `protobuf:"bytes,2,opt,name=email"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                           protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_UserId               int64                  `protobuf:"varint,1,opt,name=user_id,json=userId"`
+	xxx_hidden_Email                *string                `protobuf:"bytes,2,opt,name=email"`
+	xxx_hidden_VerifiedAt           int64                  `protobuf:"varint,3,opt,name=verified_at,json=verifiedAt"`
+	xxx_hidden_ExpectedCurrentEmail *string                `protobuf:"bytes,4,opt,name=expected_current_email,json=expectedCurrentEmail"`
+	XXX_raceDetectHookData          protoimpl.RaceDetectHookData
+	XXX_presence                    [1]uint32
+	unknownFields                   protoimpl.UnknownFields
+	sizeCache                       protoimpl.SizeCache
 }
 
 func (x *UpdateEmailRequest) Reset() {
@@ -1900,14 +1902,41 @@ func (x *UpdateEmailRequest) GetEmail() string {
 	return ""
 }
 
+func (x *UpdateEmailRequest) GetVerifiedAt() int64 {
+	if x != nil {
+		return x.xxx_hidden_VerifiedAt
+	}
+	return 0
+}
+
+func (x *UpdateEmailRequest) GetExpectedCurrentEmail() string {
+	if x != nil {
+		if x.xxx_hidden_ExpectedCurrentEmail != nil {
+			return *x.xxx_hidden_ExpectedCurrentEmail
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *UpdateEmailRequest) SetUserId(v int64) {
 	x.xxx_hidden_UserId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *UpdateEmailRequest) SetEmail(v string) {
 	x.xxx_hidden_Email = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *UpdateEmailRequest) SetVerifiedAt(v int64) {
+	x.xxx_hidden_VerifiedAt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *UpdateEmailRequest) SetExpectedCurrentEmail(v string) {
+	x.xxx_hidden_ExpectedCurrentEmail = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *UpdateEmailRequest) HasUserId() bool {
@@ -1924,6 +1953,20 @@ func (x *UpdateEmailRequest) HasEmail() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *UpdateEmailRequest) HasVerifiedAt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *UpdateEmailRequest) HasExpectedCurrentEmail() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *UpdateEmailRequest) ClearUserId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_UserId = 0
@@ -1934,6 +1977,16 @@ func (x *UpdateEmailRequest) ClearEmail() {
 	x.xxx_hidden_Email = nil
 }
 
+func (x *UpdateEmailRequest) ClearVerifiedAt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_VerifiedAt = 0
+}
+
+func (x *UpdateEmailRequest) ClearExpectedCurrentEmail() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_ExpectedCurrentEmail = nil
+}
+
 type UpdateEmailRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1941,6 +1994,12 @@ type UpdateEmailRequest_builder struct {
 	UserId *int64
 	// New email address. Verification is required before it becomes active.
 	Email *string
+	// Optional verification timestamp as Unix milliseconds. When positive,
+	// email_verified_at is set atomically to this value instead of cleared.
+	VerifiedAt *int64
+	// Optional current email guard. When non-empty, the update succeeds only
+	// while the stored email still matches this value.
+	ExpectedCurrentEmail *string
 }
 
 func (b0 UpdateEmailRequest_builder) Build() *UpdateEmailRequest {
@@ -1948,12 +2007,20 @@ func (b0 UpdateEmailRequest_builder) Build() *UpdateEmailRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.UserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_UserId = *b.UserId
 	}
 	if b.Email != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_Email = b.Email
+	}
+	if b.VerifiedAt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_VerifiedAt = *b.VerifiedAt
+	}
+	if b.ExpectedCurrentEmail != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_ExpectedCurrentEmail = b.ExpectedCurrentEmail
 	}
 	return m0
 }
@@ -5461,10 +5528,13 @@ const file_user_v1_user_proto_rawDesc = "" +
 	" CheckUsernameAvailabilityRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\"A\n" +
 	"!CheckUsernameAvailabilityResponse\x12\x1c\n" +
-	"\tavailable\x18\x01 \x01(\bR\tavailable\"C\n" +
+	"\tavailable\x18\x01 \x01(\bR\tavailable\"\x9a\x01\n" +
 	"\x12UpdateEmailRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x14\n" +
-	"\x05email\x18\x02 \x01(\tR\x05email\"8\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1f\n" +
+	"\vverified_at\x18\x03 \x01(\x03R\n" +
+	"verifiedAt\x124\n" +
+	"\x16expected_current_email\x18\x04 \x01(\tR\x14expectedCurrentEmail\"8\n" +
 	"\x13UpdateEmailResponse\x12!\n" +
 	"\x04user\x18\x01 \x01(\v2\r.user.v1.UserR\x04user\"j\n" +
 	"\x18MarkEmailVerifiedRequest\x12\x17\n" +

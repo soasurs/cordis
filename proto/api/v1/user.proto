@@ -19,8 +19,9 @@ service UserService {
   // GetAvatarUploadConstraints returns the current avatar direct-upload limits
   // without requiring authentication.
   rpc GetAvatarUploadConstraints(GetAvatarUploadConstraintsRequest) returns (GetAvatarUploadConstraintsResponse);
-  // UpdateEmail changes the bearer token owner's email address.
-  rpc UpdateEmail(UpdateEmailRequest) returns (UpdateEmailResponse);
+  // RequestEmailChange verifies the bearer token owner's current password and
+  // emails a confirmation link to the replacement email address.
+  rpc RequestEmailChange(RequestEmailChangeRequest) returns (RequestEmailChangeResponse);
   // UpdateUserProfile replaces the bearer token owner's public profile fields.
   rpc UpdateUserProfile(UpdateUserProfileRequest) returns (UpdateUserProfileResponse);
   // CreateAvatarUpload creates a single-PUT avatar upload owned by the bearer
@@ -151,15 +152,19 @@ message GetAvatarUploadConstraintsResponse {
   AvatarUploadConstraints constraints = 1;
 }
 
-// UpdateEmailRequest changes the bearer token owner's email address.
-message UpdateEmailRequest {
-  // New email address. Verification is required before it becomes active.
-  string email = 1;
+// RequestEmailChangeRequest starts a verified email change for the bearer
+// token owner.
+message RequestEmailChangeRequest {
+  // Current account password used to authorize the email change.
+  string current_password = 1;
+  // Replacement email address. The current email remains active until the
+  // confirmation token sent to this address is redeemed.
+  string new_email = 2;
 }
 
-// UpdateEmailResponse returns the updated account.
-message UpdateEmailResponse {
-  User user = 1;
+// RequestEmailChangeResponse confirms the email-change request was accepted.
+message RequestEmailChangeResponse {
+  bool ok = 1;
 }
 
 // UpdateUserProfileRequest replaces present public profile fields of the

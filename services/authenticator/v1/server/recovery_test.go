@@ -460,3 +460,206 @@ func TestRecoveryLimiterFailsOpen(t *testing.T) {
 	require.Len(t, sessionStore.passwordResets, 1)
 	require.Len(t, mailerClient.sent, 1)
 }
+
+func TestRequestEmailChangeSuccess(t *testing.T) {
+	sessionStore := newFakeSessionStore()
+	seedCredential(t, sessionStore, 1001, "current-password")
+	mailerClient := new(fakeMailerClient)
+	userClient := &fakeUserClient{
+		getUserResponse: recoveryTestUser(1001, "old@example.com", 100),
+	}
+	server := newRecoveryTestServer(t, sessionStore, userClient, mailerClient)
+
+	req := new(authenticatorv1.RequestEmailChangeRequest)
+	req.SetUserId(1001)
+	req.SetCurrentSessionId(42)
+	req.SetCurrentPassword("current-password")
+	req.SetNewEmail("  New@Example.COM ")
+
+	resp, err := server.RequestEmailChange(t.Context(), req)
+	require.NoError(t, err)
+	require.True(t, resp.GetOk())
+	require.Equal(t, "new@example.com", userClient.checkEmailAvailabilityRequest.GetEmail())
+
+	delivered := mailerClient.onlyMail(t)
+	require.Equal(t, "new@example.com", delivered.to)
+	require.Equal(t, mail.TemplateEmailChange, delivered.template)
+	stored := sessionStore.emailChanges[token.Hash(delivered.token)]
+	require.NotNil(t, stored)
+	require.Equal(t, int64(1001), stored.UserID)
+	require.Equal(t, "old@example.com", stored.CurrentEmail)
+	require.Equal(t, "new@example.com", stored.NewEmail)
+}
+
+func TestRequestEmailChangeRejections(t *testing.T) {
+	t.Run("wrong password", func(t *testing.T) {
+		sessionStore := newFakeSessionStore()
+		seedCredential(t, sessionStore, 1001, "right-password")
+		mailerClient := new(fakeMailerClient)
+		server := newRecoveryTestServer(t, sessionStore, &fakeUserClient{
+			getUserResponse: recoveryTestUser(1001, "old@example.com", 100),
+		}, mailerClient)
+
+		req := new(authenticatorv1.RequestEmailChangeRequest)
+		req.SetUserId(1001)
+		req.SetCurrentPassword("wrong-password")
+		req.SetNewEmail("new@example.com")
+
+		_, err := server.RequestEmailChange(t.Context(), req)
+		require.Equal(t, codes.Unauthenticated, status.Code(err))
+		require.True(t, rpcerror.Is(err, rpcerror.AuthenticatorDomain, rpcerror.AuthenticatorInvalidCredentials))
+		require.Empty(t, sessionStore.emailChanges)
+		require.Empty(t, mailerClient.sent)
+	})
+
+	t.Run("same email", func(t *testing.T) {
+		sessionStore := newFakeSessionStore()
+		seedCredential(t, sessionStore, 1001, "right-password")
+		server := newRecoveryTestServer(t, sessionStore, &fakeUserClient{
+			getUserResponse: recoveryTestUser(1001, "old@example.com", 100),
+		}, new(fakeMailerClient))
+
+		req := new(authenticatorv1.RequestEmailChangeRequest)
+		req.SetUserId(1001)
+		req.SetCurrentPassword("right-password")
+		req.SetNewEmail("OLD@example.com")
+
+		_, err := server.RequestEmailChange(t.Context(), req)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+	})
+
+	t.Run("email already exists", func(t *testing.T) {
+		sessionStore := newFakeSessionStore()
+		seedCredential(t, sessionStore, 1001, "right-password")
+		avail := new(userv1.CheckEmailAvailabilityResponse)
+		avail.SetAvailable(false)
+		server := newRecoveryTestServer(t, sessionStore, &fakeUserClient{
+			getUserResponse:                recoveryTestUser(1001, "old@example.com", 100),
+			checkEmailAvailabilityResponse: avail,
+		}, new(fakeMailerClient))
+
+		req := new(authenticatorv1.RequestEmailChangeRequest)
+		req.SetUserId(1001)
+		req.SetCurrentPassword("right-password")
+		req.SetNewEmail("taken@example.com")
+
+		_, err := server.RequestEmailChange(t.Context(), req)
+		require.Equal(t, codes.AlreadyExists, status.Code(err))
+		require.True(t, rpcerror.Is(err, rpcerror.UserDomain, rpcerror.UserEmailAlreadyExists))
+	})
+
+	t.Run("rate limited", func(t *testing.T) {
+		sessionStore := newFakeSessionStore()
+		seedCredential(t, sessionStore, 1001, "right-password")
+		limiter := &fakeRecoveryLimiter{allow: false}
+		server := newThrottledRecoveryTestServer(t, sessionStore, &fakeUserClient{
+			getUserResponse: recoveryTestUser(1001, "old@example.com", 100),
+		}, new(fakeMailerClient), limiter)
+
+		req := new(authenticatorv1.RequestEmailChangeRequest)
+		req.SetUserId(1001)
+		req.SetCurrentPassword("right-password")
+		req.SetNewEmail("new@example.com")
+
+		_, err := server.RequestEmailChange(t.Context(), req)
+		require.Equal(t, codes.ResourceExhausted, status.Code(err))
+		require.True(t, rpcerror.Is(err, rpcerror.AuthenticatorDomain, rpcerror.AuthenticatorEmailChangeRateLimited))
+		require.Equal(t, []string{"emailchange:1001"}, limiter.keys)
+	})
+}
+
+func TestConfirmEmailChangeSuccessAndErrors(t *testing.T) {
+	t.Run("success and replay rejected", func(t *testing.T) {
+		sessionStore := newFakeSessionStore()
+		now := time.Now().UnixMilli()
+		sessionStore.emailChanges[token.Hash("raw-change-token")] = &model.EmailChangeToken{
+			UserID:       1001,
+			TokenHash:    token.Hash("raw-change-token"),
+			CurrentEmail: "old@example.com",
+			NewEmail:     "new@example.com",
+			CreatedAt:    now,
+			ExpiresAt:    now + 60_000,
+		}
+		userClient := &fakeUserClient{}
+		server := newRecoveryTestServer(t, sessionStore, userClient, new(fakeMailerClient))
+
+		req := new(authenticatorv1.ConfirmEmailChangeRequest)
+		req.SetToken("raw-change-token")
+		resp, err := server.ConfirmEmailChange(t.Context(), req)
+		require.NoError(t, err)
+		require.True(t, resp.GetOk())
+		require.Equal(t, int64(1001), userClient.updateEmailRequest.GetUserId())
+		require.Equal(t, "new@example.com", userClient.updateEmailRequest.GetEmail())
+		require.Equal(t, "old@example.com", userClient.updateEmailRequest.GetExpectedCurrentEmail())
+		require.Positive(t, userClient.updateEmailRequest.GetVerifiedAt())
+		require.NotZero(t, sessionStore.emailChanges[token.Hash("raw-change-token")].ConsumedAt)
+
+		_, err = server.ConfirmEmailChange(t.Context(), req)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.True(t, rpcerror.Is(err, rpcerror.AuthenticatorDomain, rpcerror.AuthenticatorInvalidEmailChangeToken))
+	})
+
+	t.Run("expired token rejected", func(t *testing.T) {
+		sessionStore := newFakeSessionStore()
+		now := time.Now().UnixMilli()
+		sessionStore.emailChanges[token.Hash("expired-change")] = &model.EmailChangeToken{
+			UserID:       1001,
+			TokenHash:    token.Hash("expired-change"),
+			CurrentEmail: "old@example.com",
+			NewEmail:     "new@example.com",
+			CreatedAt:    now - 120_000,
+			ExpiresAt:    now - 60_000,
+		}
+		server := newRecoveryTestServer(t, sessionStore, &fakeUserClient{}, new(fakeMailerClient))
+
+		req := new(authenticatorv1.ConfirmEmailChangeRequest)
+		req.SetToken("expired-change")
+		_, err := server.ConfirmEmailChange(t.Context(), req)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.True(t, rpcerror.Is(err, rpcerror.AuthenticatorDomain, rpcerror.AuthenticatorInvalidEmailChangeToken))
+	})
+
+	t.Run("stale current email rejected as invalid token", func(t *testing.T) {
+		sessionStore := newFakeSessionStore()
+		now := time.Now().UnixMilli()
+		sessionStore.emailChanges[token.Hash("stale-change")] = &model.EmailChangeToken{
+			UserID:       1001,
+			TokenHash:    token.Hash("stale-change"),
+			CurrentEmail: "old@example.com",
+			NewEmail:     "new@example.com",
+			CreatedAt:    now,
+			ExpiresAt:    now + 60_000,
+		}
+		server := newRecoveryTestServer(t, sessionStore, &fakeUserClient{
+			updateEmailErr: rpcerror.New(codes.FailedPrecondition, rpcerror.UserDomain, rpcerror.UserEmailMismatch, "current email does not match"),
+		}, new(fakeMailerClient))
+
+		req := new(authenticatorv1.ConfirmEmailChangeRequest)
+		req.SetToken("stale-change")
+		_, err := server.ConfirmEmailChange(t.Context(), req)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.True(t, rpcerror.Is(err, rpcerror.AuthenticatorDomain, rpcerror.AuthenticatorInvalidEmailChangeToken))
+	})
+
+	t.Run("duplicate email race propagates already exists", func(t *testing.T) {
+		sessionStore := newFakeSessionStore()
+		now := time.Now().UnixMilli()
+		sessionStore.emailChanges[token.Hash("dup-change")] = &model.EmailChangeToken{
+			UserID:       1001,
+			TokenHash:    token.Hash("dup-change"),
+			CurrentEmail: "old@example.com",
+			NewEmail:     "taken@example.com",
+			CreatedAt:    now,
+			ExpiresAt:    now + 60_000,
+		}
+		server := newRecoveryTestServer(t, sessionStore, &fakeUserClient{
+			updateEmailErr: rpcerror.New(codes.AlreadyExists, rpcerror.UserDomain, rpcerror.UserEmailAlreadyExists, "email already exists"),
+		}, new(fakeMailerClient))
+
+		req := new(authenticatorv1.ConfirmEmailChangeRequest)
+		req.SetToken("dup-change")
+		_, err := server.ConfirmEmailChange(t.Context(), req)
+		require.Equal(t, codes.AlreadyExists, status.Code(err))
+		require.True(t, rpcerror.Is(err, rpcerror.UserDomain, rpcerror.UserEmailAlreadyExists))
+	})
+}

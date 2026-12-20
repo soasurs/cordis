@@ -41,6 +41,7 @@ func TestSQLStoreWithPostgres(t *testing.T) {
 	t.Run("constraint enforcement", func(t *testing.T) { testConstraintEnforcement(t, store) })
 	t.Run("password reset tokens", func(t *testing.T) { testPasswordResetTokens(t, store) })
 	t.Run("email verification tokens", func(t *testing.T) { testEmailVerificationTokens(t, store) })
+	t.Run("email change tokens", func(t *testing.T) { testEmailChangeTokens(t, store) })
 	t.Run("registration invites", func(t *testing.T) { testRegistrationInvites(t, store) })
 	t.Run("user credentials", func(t *testing.T) { testUserCredentials(t, store) })
 }
@@ -387,6 +388,35 @@ func testEmailVerificationTokens(t *testing.T, store Store) {
 	require.NoError(t, err)
 	require.Equal(t, now+2, loaded.ConsumedAt)
 	require.ErrorIs(t, store.ConsumeEmailVerificationToken(ctx, "verify-hash-b", now+3), sql.ErrNoRows)
+}
+
+func testEmailChangeTokens(t *testing.T, store Store) {
+	const userID = int64(9102)
+	ctx := t.Context()
+	now := time.Now().UnixMilli()
+
+	require.NoError(t, store.UpsertEmailChangeToken(ctx, &model.EmailChangeToken{
+		UserID: userID, TokenHash: "change-hash-a", CurrentEmail: "old@example.com", NewEmail: "new1@example.com",
+		CreatedAt: now, ExpiresAt: now + 60_000,
+	}))
+	loaded, err := store.GetEmailChangeTokenForUpdate(ctx, "change-hash-a")
+	require.NoError(t, err)
+	require.Equal(t, "old@example.com", loaded.CurrentEmail)
+	require.Equal(t, "new1@example.com", loaded.NewEmail)
+
+	// Newer request replaces the previous token for the same user.
+	require.NoError(t, store.UpsertEmailChangeToken(ctx, &model.EmailChangeToken{
+		UserID: userID, TokenHash: "change-hash-b", CurrentEmail: "old@example.com", NewEmail: "new2@example.com",
+		CreatedAt: now + 1, ExpiresAt: now + 120_000,
+	}))
+	_, err = store.GetEmailChangeTokenForUpdate(ctx, "change-hash-a")
+	require.ErrorIs(t, err, sql.ErrNoRows)
+
+	require.NoError(t, store.ConsumeEmailChangeToken(ctx, userID, now+2))
+	loaded, err = store.GetEmailChangeTokenForUpdate(ctx, "change-hash-b")
+	require.NoError(t, err)
+	require.Equal(t, now+2, loaded.ConsumedAt)
+	require.ErrorIs(t, store.ConsumeEmailChangeToken(ctx, userID, now+3), sql.ErrNoRows)
 }
 
 func testUserCredentials(t *testing.T, store Store) {

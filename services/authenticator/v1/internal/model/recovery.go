@@ -16,3 +16,13 @@ type EmailVerificationToken struct {
 	ExpiresAt  int64
 	ConsumedAt int64
 }
+
+type EmailChangeToken struct {
+	UserID       int64
+	TokenHash    string
+	CurrentEmail string
+	NewEmail     string
+	CreatedAt    int64
+	ExpiresAt    int64
+	ConsumedAt   int64
+}

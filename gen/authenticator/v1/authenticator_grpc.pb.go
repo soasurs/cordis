@@ -33,6 +33,8 @@ const (
 	AuthenticatorService_ConfirmPasswordReset_FullMethodName             = "/authenticator.v1.AuthenticatorService/ConfirmPasswordReset"
 	AuthenticatorService_RequestEmailVerification_FullMethodName         = "/authenticator.v1.AuthenticatorService/RequestEmailVerification"
 	AuthenticatorService_ConfirmEmailVerification_FullMethodName         = "/authenticator.v1.AuthenticatorService/ConfirmEmailVerification"
+	AuthenticatorService_RequestEmailChange_FullMethodName               = "/authenticator.v1.AuthenticatorService/RequestEmailChange"
+	AuthenticatorService_ConfirmEmailChange_FullMethodName               = "/authenticator.v1.AuthenticatorService/ConfirmEmailChange"
 	AuthenticatorService_ListSessions_FullMethodName                     = "/authenticator.v1.AuthenticatorService/ListSessions"
 	AuthenticatorService_RevokeUserSession_FullMethodName                = "/authenticator.v1.AuthenticatorService/RevokeUserSession"
 	AuthenticatorService_RevokeOtherSessions_FullMethodName              = "/authenticator.v1.AuthenticatorService/RevokeOtherSessions"
@@ -85,6 +87,12 @@ type AuthenticatorServiceClient interface {
 	RequestEmailVerification(ctx context.Context, in *RequestEmailVerificationRequest, opts ...grpc.CallOption) (*RequestEmailVerificationResponse, error)
 	// ConfirmEmailVerification marks the email confirmed with a valid token.
 	ConfirmEmailVerification(ctx context.Context, in *ConfirmEmailVerificationRequest, opts ...grpc.CallOption) (*ConfirmEmailVerificationResponse, error)
+	// RequestEmailChange verifies the current password and emails a confirmation
+	// link to the requested replacement email address.
+	RequestEmailChange(ctx context.Context, in *RequestEmailChangeRequest, opts ...grpc.CallOption) (*RequestEmailChangeResponse, error)
+	// ConfirmEmailChange consumes an email-change token and atomically switches
+	// the user's verified email address.
+	ConfirmEmailChange(ctx context.Context, in *ConfirmEmailChangeRequest, opts ...grpc.CallOption) (*ConfirmEmailChangeResponse, error)
 	// ListSessions returns sessions that are neither revoked nor expired.
 	ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...grpc.CallOption) (*ListSessionsResponse, error)
 	// RevokeUserSession only revokes the session when it belongs to the supplied user.
@@ -252,6 +260,26 @@ func (c *authenticatorServiceClient) ConfirmEmailVerification(ctx context.Contex
 	return out, nil
 }
 
+func (c *authenticatorServiceClient) RequestEmailChange(ctx context.Context, in *RequestEmailChangeRequest, opts ...grpc.CallOption) (*RequestEmailChangeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RequestEmailChangeResponse)
+	err := c.cc.Invoke(ctx, AuthenticatorService_RequestEmailChange_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authenticatorServiceClient) ConfirmEmailChange(ctx context.Context, in *ConfirmEmailChangeRequest, opts ...grpc.CallOption) (*ConfirmEmailChangeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConfirmEmailChangeResponse)
+	err := c.cc.Invoke(ctx, AuthenticatorService_ConfirmEmailChange_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authenticatorServiceClient) ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...grpc.CallOption) (*ListSessionsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListSessionsResponse)
@@ -374,6 +402,12 @@ type AuthenticatorServiceServer interface {
 	RequestEmailVerification(context.Context, *RequestEmailVerificationRequest) (*RequestEmailVerificationResponse, error)
 	// ConfirmEmailVerification marks the email confirmed with a valid token.
 	ConfirmEmailVerification(context.Context, *ConfirmEmailVerificationRequest) (*ConfirmEmailVerificationResponse, error)
+	// RequestEmailChange verifies the current password and emails a confirmation
+	// link to the requested replacement email address.
+	RequestEmailChange(context.Context, *RequestEmailChangeRequest) (*RequestEmailChangeResponse, error)
+	// ConfirmEmailChange consumes an email-change token and atomically switches
+	// the user's verified email address.
+	ConfirmEmailChange(context.Context, *ConfirmEmailChangeRequest) (*ConfirmEmailChangeResponse, error)
 	// ListSessions returns sessions that are neither revoked nor expired.
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsResponse, error)
 	// RevokeUserSession only revokes the session when it belongs to the supplied user.
@@ -441,6 +475,12 @@ func (UnimplementedAuthenticatorServiceServer) RequestEmailVerification(context.
 }
 func (UnimplementedAuthenticatorServiceServer) ConfirmEmailVerification(context.Context, *ConfirmEmailVerificationRequest) (*ConfirmEmailVerificationResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ConfirmEmailVerification not implemented")
+}
+func (UnimplementedAuthenticatorServiceServer) RequestEmailChange(context.Context, *RequestEmailChangeRequest) (*RequestEmailChangeResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RequestEmailChange not implemented")
+}
+func (UnimplementedAuthenticatorServiceServer) ConfirmEmailChange(context.Context, *ConfirmEmailChangeRequest) (*ConfirmEmailChangeResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ConfirmEmailChange not implemented")
 }
 func (UnimplementedAuthenticatorServiceServer) ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListSessions not implemented")
@@ -738,6 +778,42 @@ func _AuthenticatorService_ConfirmEmailVerification_Handler(srv interface{}, ctx
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthenticatorService_RequestEmailChange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RequestEmailChangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthenticatorServiceServer).RequestEmailChange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthenticatorService_RequestEmailChange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthenticatorServiceServer).RequestEmailChange(ctx, req.(*RequestEmailChangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthenticatorService_ConfirmEmailChange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmEmailChangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthenticatorServiceServer).ConfirmEmailChange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthenticatorService_ConfirmEmailChange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthenticatorServiceServer).ConfirmEmailChange(ctx, req.(*ConfirmEmailChangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AuthenticatorService_ListSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListSessionsRequest)
 	if err := dec(in); err != nil {
@@ -944,6 +1020,14 @@ var AuthenticatorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ConfirmEmailVerification",
 			Handler:    _AuthenticatorService_ConfirmEmailVerification_Handler,
+		},
+		{
+			MethodName: "RequestEmailChange",
+			Handler:    _AuthenticatorService_RequestEmailChange_Handler,
+		},
+		{
+			MethodName: "ConfirmEmailChange",
+			Handler:    _AuthenticatorService_ConfirmEmailChange_Handler,
 		},
 		{
 			MethodName: "ListSessions",

@@ -64,11 +64,13 @@ func (s *messageServer) CreateDmChannel(ctx context.Context, req *messagev1.Crea
 
 	var channel *model.DmChannel
 	err = s.svcCtx.Store.Transact(ctx, func(txStore store.Store) error {
+		now := time.Now().UnixMilli()
 		draft := &model.DmChannel{
-			ID:        s.svcCtx.Snowflake.Generate().Int64(),
-			UserLo:    userLo,
-			UserHi:    userHi,
-			CreatedAt: time.Now().UnixMilli(),
+			ID:             s.svcCtx.Snowflake.Generate().Int64(),
+			UserLo:         userLo,
+			UserHi:         userHi,
+			CreatedAt:      now,
+			LastActivityAt: now,
 		}
 		if err := txStore.CreateDmChannel(ctx, draft); err != nil {
 			if !errors.Is(err, sql.ErrNoRows) {
@@ -131,11 +133,13 @@ func (s *messageServer) ListDmChannels(ctx context.Context, req *messagev1.ListD
 		return nil, invalidRequest("cursor is invalid")
 	}
 	var beforeID int64
+	var beforeActivityAt int64
 	if ok {
-		if payload.UserID != req.GetUserId() || payload.ID <= 0 {
+		if payload.UserID != req.GetUserId() || payload.ID <= 0 || payload.LastActivityAt <= 0 {
 			return nil, invalidRequest("cursor is invalid")
 		}
 		beforeID = payload.ID
+		beforeActivityAt = payload.LastActivityAt
 	}
 	limit, err := normalizeLimit(req.GetLimit(), defaultMessageLimit, maxMessageLimit)
 	if err != nil {
@@ -143,9 +147,10 @@ func (s *messageServer) ListDmChannels(ctx context.Context, req *messagev1.ListD
 	}
 
 	channels, err := s.svcCtx.Store.ListDmChannels(ctx, store.ListDmChannelsParams{
-		UserID:   req.GetUserId(),
-		BeforeID: beforeID,
-		Limit:    limit + 1,
+		UserID:           req.GetUserId(),
+		BeforeActivityAt: beforeActivityAt,
+		BeforeID:         beforeID,
+		Limit:            limit + 1,
 	})
 	if err != nil {
 		return nil, mapStoreError(err)
@@ -159,11 +164,15 @@ func (s *messageServer) ListDmChannels(ctx context.Context, req *messagev1.ListD
 	}
 	resp.SetChannels(values)
 	if hasMore && len(page) > 0 {
-		id := page[len(page)-1].ID
-		if id <= 0 {
+		last := page[len(page)-1]
+		if last.ID <= 0 || last.LastActivityAt <= 0 {
 			return nil, status.Error(codes.Internal, "failed to encode cursor")
 		}
-		next, err := s.svcCtx.Cursors.Encode(cursor.KindDmChannels, dmChannelsPayload{UserID: req.GetUserId(), ID: id})
+		next, err := s.svcCtx.Cursors.Encode(cursor.KindDmChannels, dmChannelsPayload{
+			UserID:         req.GetUserId(),
+			LastActivityAt: last.LastActivityAt,
+			ID:             last.ID,
+		})
 		if err != nil {
 			return nil, status.Error(codes.Internal, "failed to encode cursor")
 		}
@@ -236,15 +245,19 @@ func dmChannelToProto(channel *model.DmChannel) *messagev1.DmChannel {
 	value.SetUserLo(channel.UserLo)
 	value.SetUserHi(channel.UserHi)
 	value.SetCreatedAt(channel.CreatedAt)
+	value.SetLastMessageId(channel.LastMessageID)
+	value.SetLastActivityAt(channel.LastActivityAt)
 	return value
 }
 
 type dmChannelCreatedPayload struct {
-	ChannelID   string             `json:"channel_id"`
-	UserID      string             `json:"user_id"`
-	RecipientID string             `json:"recipient_id"`
-	Recipient   userProfilePayload `json:"recipient"`
-	CreatedAt   int64              `json:"created_at"`
+	ChannelID      string             `json:"channel_id"`
+	UserID         string             `json:"user_id"`
+	RecipientID    string             `json:"recipient_id"`
+	Recipient      userProfilePayload `json:"recipient"`
+	CreatedAt      int64              `json:"created_at"`
+	LastMessageID  string             `json:"last_message_id"`
+	LastActivityAt int64              `json:"last_activity_at"`
 }
 
 // newDmChannelCreatedEvent builds one user-routed record. The Kafka key is the
@@ -258,11 +271,13 @@ func newDmChannelCreatedEvent(
 	deliveryIndex int,
 ) (messageEvent, error) {
 	payload := dmChannelCreatedPayload{
-		ChannelID:   strconv.FormatInt(channel.ID, 10),
-		UserID:      strconv.FormatInt(recipientID, 10),
-		RecipientID: strconv.FormatInt(channel.OtherParticipant(recipientID), 10),
-		Recipient:   userProfilePayloadFromProto(recipient),
-		CreatedAt:   channel.CreatedAt,
+		ChannelID:      strconv.FormatInt(channel.ID, 10),
+		UserID:         strconv.FormatInt(recipientID, 10),
+		RecipientID:    strconv.FormatInt(channel.OtherParticipant(recipientID), 10),
+		Recipient:      userProfilePayloadFromProto(recipient),
+		CreatedAt:      channel.CreatedAt,
+		LastMessageID:  strconv.FormatInt(channel.LastMessageID, 10),
+		LastActivityAt: channel.LastActivityAt,
 	}
 	return newUserRoutedEvent(
 		EventTypeDmChannelCreated,

@@ -48,8 +48,9 @@ const (
 	// UserServiceGetAvatarUploadConstraintsProcedure is the fully-qualified name of the UserService's
 	// GetAvatarUploadConstraints RPC.
 	UserServiceGetAvatarUploadConstraintsProcedure = "/api.v1.UserService/GetAvatarUploadConstraints"
-	// UserServiceUpdateEmailProcedure is the fully-qualified name of the UserService's UpdateEmail RPC.
-	UserServiceUpdateEmailProcedure = "/api.v1.UserService/UpdateEmail"
+	// UserServiceRequestEmailChangeProcedure is the fully-qualified name of the UserService's
+	// RequestEmailChange RPC.
+	UserServiceRequestEmailChangeProcedure = "/api.v1.UserService/RequestEmailChange"
 	// UserServiceUpdateUserProfileProcedure is the fully-qualified name of the UserService's
 	// UpdateUserProfile RPC.
 	UserServiceUpdateUserProfileProcedure = "/api.v1.UserService/UpdateUserProfile"
@@ -106,8 +107,9 @@ type UserServiceClient interface {
 	// GetAvatarUploadConstraints returns the current avatar direct-upload limits
 	// without requiring authentication.
 	GetAvatarUploadConstraints(context.Context, *v1.GetAvatarUploadConstraintsRequest) (*v1.GetAvatarUploadConstraintsResponse, error)
-	// UpdateEmail changes the bearer token owner's email address.
-	UpdateEmail(context.Context, *v1.UpdateEmailRequest) (*v1.UpdateEmailResponse, error)
+	// RequestEmailChange verifies the bearer token owner's current password and
+	// emails a confirmation link to the replacement email address.
+	RequestEmailChange(context.Context, *v1.RequestEmailChangeRequest) (*v1.RequestEmailChangeResponse, error)
 	// UpdateUserProfile replaces the bearer token owner's public profile fields.
 	UpdateUserProfile(context.Context, *v1.UpdateUserProfileRequest) (*v1.UpdateUserProfileResponse, error)
 	// CreateAvatarUpload creates a single-PUT avatar upload owned by the bearer
@@ -185,10 +187,10 @@ func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(userServiceMethods.ByName("GetAvatarUploadConstraints")),
 			connect.WithClientOptions(opts...),
 		),
-		updateEmail: connect.NewClient[v1.UpdateEmailRequest, v1.UpdateEmailResponse](
+		requestEmailChange: connect.NewClient[v1.RequestEmailChangeRequest, v1.RequestEmailChangeResponse](
 			httpClient,
-			baseURL+UserServiceUpdateEmailProcedure,
-			connect.WithSchema(userServiceMethods.ByName("UpdateEmail")),
+			baseURL+UserServiceRequestEmailChangeProcedure,
+			connect.WithSchema(userServiceMethods.ByName("RequestEmailChange")),
 			connect.WithClientOptions(opts...),
 		),
 		updateUserProfile: connect.NewClient[v1.UpdateUserProfileRequest, v1.UpdateUserProfileResponse](
@@ -285,7 +287,7 @@ type userServiceClient struct {
 	checkEmailAvailability     *connect.Client[v1.CheckEmailAvailabilityRequest, v1.CheckEmailAvailabilityResponse]
 	checkUsernameAvailability  *connect.Client[v1.CheckUsernameAvailabilityRequest, v1.CheckUsernameAvailabilityResponse]
 	getAvatarUploadConstraints *connect.Client[v1.GetAvatarUploadConstraintsRequest, v1.GetAvatarUploadConstraintsResponse]
-	updateEmail                *connect.Client[v1.UpdateEmailRequest, v1.UpdateEmailResponse]
+	requestEmailChange         *connect.Client[v1.RequestEmailChangeRequest, v1.RequestEmailChangeResponse]
 	updateUserProfile          *connect.Client[v1.UpdateUserProfileRequest, v1.UpdateUserProfileResponse]
 	createAvatarUpload         *connect.Client[v1.CreateAvatarUploadRequest, v1.CreateAvatarUploadResponse]
 	completeAvatarUpload       *connect.Client[v1.CompleteAvatarUploadRequest, v1.CompleteAvatarUploadResponse]
@@ -347,9 +349,9 @@ func (c *userServiceClient) GetAvatarUploadConstraints(ctx context.Context, req 
 	return nil, err
 }
 
-// UpdateEmail calls api.v1.UserService.UpdateEmail.
-func (c *userServiceClient) UpdateEmail(ctx context.Context, req *v1.UpdateEmailRequest) (*v1.UpdateEmailResponse, error) {
-	response, err := c.updateEmail.CallUnary(ctx, connect.NewRequest(req))
+// RequestEmailChange calls api.v1.UserService.RequestEmailChange.
+func (c *userServiceClient) RequestEmailChange(ctx context.Context, req *v1.RequestEmailChangeRequest) (*v1.RequestEmailChangeResponse, error) {
+	response, err := c.requestEmailChange.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -497,8 +499,9 @@ type UserServiceHandler interface {
 	// GetAvatarUploadConstraints returns the current avatar direct-upload limits
 	// without requiring authentication.
 	GetAvatarUploadConstraints(context.Context, *v1.GetAvatarUploadConstraintsRequest) (*v1.GetAvatarUploadConstraintsResponse, error)
-	// UpdateEmail changes the bearer token owner's email address.
-	UpdateEmail(context.Context, *v1.UpdateEmailRequest) (*v1.UpdateEmailResponse, error)
+	// RequestEmailChange verifies the bearer token owner's current password and
+	// emails a confirmation link to the replacement email address.
+	RequestEmailChange(context.Context, *v1.RequestEmailChangeRequest) (*v1.RequestEmailChangeResponse, error)
 	// UpdateUserProfile replaces the bearer token owner's public profile fields.
 	UpdateUserProfile(context.Context, *v1.UpdateUserProfileRequest) (*v1.UpdateUserProfileResponse, error)
 	// CreateAvatarUpload creates a single-PUT avatar upload owned by the bearer
@@ -572,10 +575,10 @@ func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(userServiceMethods.ByName("GetAvatarUploadConstraints")),
 		connect.WithHandlerOptions(opts...),
 	)
-	userServiceUpdateEmailHandler := connect.NewUnaryHandlerSimple(
-		UserServiceUpdateEmailProcedure,
-		svc.UpdateEmail,
-		connect.WithSchema(userServiceMethods.ByName("UpdateEmail")),
+	userServiceRequestEmailChangeHandler := connect.NewUnaryHandlerSimple(
+		UserServiceRequestEmailChangeProcedure,
+		svc.RequestEmailChange,
+		connect.WithSchema(userServiceMethods.ByName("RequestEmailChange")),
 		connect.WithHandlerOptions(opts...),
 	)
 	userServiceUpdateUserProfileHandler := connect.NewUnaryHandlerSimple(
@@ -674,8 +677,8 @@ func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption
 			userServiceCheckUsernameAvailabilityHandler.ServeHTTP(w, r)
 		case UserServiceGetAvatarUploadConstraintsProcedure:
 			userServiceGetAvatarUploadConstraintsHandler.ServeHTTP(w, r)
-		case UserServiceUpdateEmailProcedure:
-			userServiceUpdateEmailHandler.ServeHTTP(w, r)
+		case UserServiceRequestEmailChangeProcedure:
+			userServiceRequestEmailChangeHandler.ServeHTTP(w, r)
 		case UserServiceUpdateUserProfileProcedure:
 			userServiceUpdateUserProfileHandler.ServeHTTP(w, r)
 		case UserServiceCreateAvatarUploadProcedure:
@@ -733,8 +736,8 @@ func (UnimplementedUserServiceHandler) GetAvatarUploadConstraints(context.Contex
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.UserService.GetAvatarUploadConstraints is not implemented"))
 }
 
-func (UnimplementedUserServiceHandler) UpdateEmail(context.Context, *v1.UpdateEmailRequest) (*v1.UpdateEmailResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.UserService.UpdateEmail is not implemented"))
+func (UnimplementedUserServiceHandler) RequestEmailChange(context.Context, *v1.RequestEmailChangeRequest) (*v1.RequestEmailChangeResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.UserService.RequestEmailChange is not implemented"))
 }
 
 func (UnimplementedUserServiceHandler) UpdateUserProfile(context.Context, *v1.UpdateUserProfileRequest) (*v1.UpdateUserProfileResponse, error) {

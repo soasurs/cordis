@@ -30,6 +30,7 @@ func NewDependencies(cfg config.Config) (Dependencies, error) {
 			Timeout:              cfg.Mailer.SMTP.Timeout,
 			PasswordResetURL:     cfg.Mailer.PasswordResetURL,
 			EmailVerificationURL: cfg.Mailer.EmailVerificationURL,
+			EmailChangeURL:       cfg.Mailer.EmailChangeURL,
 		})
 		if err != nil {
 			return Dependencies{}, err

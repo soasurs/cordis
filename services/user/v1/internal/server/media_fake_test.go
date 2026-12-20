@@ -16,6 +16,9 @@ type fakeMediaClient struct {
 	createRequest   *mediav1.CreateUploadRequest
 	completeRequest *mediav1.CompleteUploadRequest
 	abortRequest    *mediav1.AbortUploadRequest
+	attachRequests  []*mediav1.AttachAssetReferencesRequest
+	syncRequests    []*mediav1.SyncAssetReferencesRequest
+	attachErr       error
 }
 
 func (f *fakeMediaClient) CreateUpload(
@@ -81,4 +84,25 @@ func (f *fakeMediaClient) AbortUpload(
 ) (*mediav1.AbortUploadResponse, error) {
 	f.abortRequest = req
 	return new(mediav1.AbortUploadResponse), nil
+}
+
+func (f *fakeMediaClient) AttachAssetReferences(
+	_ context.Context,
+	req *mediav1.AttachAssetReferencesRequest,
+	_ ...grpc.CallOption,
+) (*mediav1.AttachAssetReferencesResponse, error) {
+	f.attachRequests = append(f.attachRequests, req)
+	if f.attachErr != nil {
+		return nil, f.attachErr
+	}
+	return new(mediav1.AttachAssetReferencesResponse), nil
+}
+
+func (f *fakeMediaClient) SyncAssetReferences(
+	_ context.Context,
+	req *mediav1.SyncAssetReferencesRequest,
+	_ ...grpc.CallOption,
+) (*mediav1.SyncAssetReferencesResponse, error) {
+	f.syncRequests = append(f.syncRequests, req)
+	return new(mediav1.SyncAssetReferencesResponse), nil
 }

@@ -25,6 +25,16 @@ type emailVerificationTokenRow struct {
 	ConsumedAt int64  `db:"consumed_at"`
 }
 
+type emailChangeTokenRow struct {
+	UserID       int64  `db:"user_id"`
+	TokenHash    string `db:"token_hash"`
+	CurrentEmail string `db:"current_email"`
+	NewEmail     string `db:"new_email"`
+	CreatedAt    int64  `db:"created_at"`
+	ExpiresAt    int64  `db:"expires_at"`
+	ConsumedAt   int64  `db:"consumed_at"`
+}
+
 func (s *SQLStore) UpsertPasswordResetToken(ctx context.Context, token *model.PasswordResetToken) error {
 	_, err := s.q.Exec(
 		ctx,
@@ -97,6 +107,44 @@ func (s *SQLStore) GetEmailVerificationToken(ctx context.Context, tokenHash stri
 
 func (s *SQLStore) ConsumeEmailVerificationToken(ctx context.Context, tokenHash string, consumedAt int64) error {
 	tag, err := s.q.Exec(ctx, ConsumeEmailVerificationTokenStatement, consumedAt, tokenHash)
+	if err != nil {
+		return err
+	}
+	return checkRowsAffected(tag)
+}
+
+func (s *SQLStore) UpsertEmailChangeToken(ctx context.Context, token *model.EmailChangeToken) error {
+	_, err := s.q.Exec(
+		ctx,
+		UpsertEmailChangeTokenStatement,
+		token.UserID,
+		token.TokenHash,
+		token.CurrentEmail,
+		token.NewEmail,
+		token.CreatedAt,
+		token.ExpiresAt,
+	)
+	return err
+}
+
+func (s *SQLStore) GetEmailChangeTokenForUpdate(ctx context.Context, tokenHash string) (*model.EmailChangeToken, error) {
+	row, err := scanOne(ctx, s.q, GetEmailChangeTokenForUpdateQuery, pgx.RowToStructByName[emailChangeTokenRow], tokenHash)
+	if err != nil {
+		return nil, err
+	}
+	return &model.EmailChangeToken{
+		UserID:       row.UserID,
+		TokenHash:    row.TokenHash,
+		CurrentEmail: row.CurrentEmail,
+		NewEmail:     row.NewEmail,
+		CreatedAt:    row.CreatedAt,
+		ExpiresAt:    row.ExpiresAt,
+		ConsumedAt:   row.ConsumedAt,
+	}, nil
+}
+
+func (s *SQLStore) ConsumeEmailChangeToken(ctx context.Context, userID, consumedAt int64) error {
+	tag, err := s.q.Exec(ctx, ConsumeEmailChangeTokenStatement, consumedAt, userID)
 	if err != nil {
 		return err
 	}

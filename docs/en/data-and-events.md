@@ -1,10 +1,13 @@
 # Data Storage and Events
 
 PostgreSQL ownership is divided by service: User owns users/profiles,
-Authenticator owns authentication sessions, Guild owns guild domain tables,
-and Message owns messages, mentions, and serialized attachment data. The latest
-migrations removed the old reaction, emoji, and legacy outbox tables; Message
-now uses a transactional outbox for event delivery.
+Authenticator owns authentication sessions and `email_change_tokens`, Guild
+owns guild domain tables, Media owns `assets` (including `ready_at` and
+`unreferenced_at`) and `asset_references`, and Message owns messages, mentions,
+serialized attachment data, `message_reactions`, `channel_pinned_messages`,
+`dm_channels` (with `last_message_id` and `last_activity_at`), and
+`user_notification_settings`. Message uses a transactional outbox for durable
+event delivery and publishes `typing.started` directly to Kafka best-effort.
 
 SQL migrations are embedded into service binaries and applied lexicographically
 by `pkg/migration.Apply`; `*.down.sql` is skipped. Cross-table integrity is
@@ -74,11 +77,15 @@ The envelope carries `idempotency_key` (the logical `event_id`),
 Message uses a PostgreSQL transactional outbox. The business transaction
 inserts outbox rows together with message state changes, and a separate relay
 publishes them to `cordis.message.events.v1`. Message events
-(`message.created`, `message.updated`, `message.deleted`, and
-`dm.channel.created`) use `channel_id` as both the stream key and Kafka key.
-Read-state events (`message.read.updated`) use a separate outbox and stream
-keyed by `user_id:channel_id`, with the same composite Kafka key; Dispatcher
-routing still uses the payload `user_id`. The envelope carries
+(`message.created`, `message.updated`, `message.deleted`,
+`message.reaction.added`, `message.reaction.removed`, `message.pinned`,
+`message.unpinned`, and `dm.channel.created`) use `channel_id` as both the
+stream key and Kafka key. Reaction and typing payloads use `actor_user_id` for
+the acting user so `user_id` stays reserved for DM recipient routing.
+Read-state events (`message.read.updated`) and notification setting updates
+(`notification.setting.updated`) use the separate read-state outbox; read-state
+events key by `user_id:channel_id`, while notification updates key by `user_id`;
+Dispatcher routing still uses the payload `user_id`. The envelope carries
 `idempotency_key` (the logical `event_id`), `stream_sequence`, and
 `delivery_index`; fanout records of one logical event share `event_id` and are
 distinguished by `delivery_index`.

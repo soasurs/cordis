@@ -266,6 +266,8 @@ func messageToAPI(message *messagev1.Message, author *userv1.UserProfile) *apiv1
 	resp.SetMentionUserIds(message.GetMentionUserIds())
 	resp.SetMentionRoleIds(message.GetMentionRoleIds())
 	resp.SetMentionEveryone(message.GetMentionEveryone())
+	resp.SetReactions(messageReactionsToAPI(message.GetReactions()))
+	resp.SetPinned(message.GetPinned())
 	return resp
 }
 
@@ -404,6 +406,8 @@ func dmChannelToAPI(channel *messagev1.DmChannel, viewerID int64) *apiv1.DmChann
 	resp.SetId(channel.GetId())
 	resp.SetRecipientId(recipientID)
 	resp.SetCreatedAt(channel.GetCreatedAt())
+	resp.SetLastMessageId(channel.GetLastMessageId())
+	resp.SetLastActivityAt(channel.GetLastActivityAt())
 	return resp
 }
 

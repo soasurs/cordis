@@ -5548,6 +5548,414 @@ func (b0 ConfirmEmailVerificationResponse_builder) Build() *ConfirmEmailVerifica
 	return m0
 }
 
+// RequestEmailChangeRequest starts a verified email address change for one user.
+type RequestEmailChangeRequest struct {
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_UserId           int64                  `protobuf:"varint,1,opt,name=user_id,json=userId"`
+	xxx_hidden_CurrentSessionId int64                  `protobuf:"varint,2,opt,name=current_session_id,json=currentSessionId"`
+	xxx_hidden_CurrentPassword  *string                `protobuf:"bytes,3,opt,name=current_password,json=currentPassword"`
+	xxx_hidden_NewEmail         *string                `protobuf:"bytes,4,opt,name=new_email,json=newEmail"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *RequestEmailChangeRequest) Reset() {
+	*x = RequestEmailChangeRequest{}
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestEmailChangeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestEmailChangeRequest) ProtoMessage() {}
+
+func (x *RequestEmailChangeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RequestEmailChangeRequest) GetUserId() int64 {
+	if x != nil {
+		return x.xxx_hidden_UserId
+	}
+	return 0
+}
+
+func (x *RequestEmailChangeRequest) GetCurrentSessionId() int64 {
+	if x != nil {
+		return x.xxx_hidden_CurrentSessionId
+	}
+	return 0
+}
+
+func (x *RequestEmailChangeRequest) GetCurrentPassword() string {
+	if x != nil {
+		if x.xxx_hidden_CurrentPassword != nil {
+			return *x.xxx_hidden_CurrentPassword
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RequestEmailChangeRequest) GetNewEmail() string {
+	if x != nil {
+		if x.xxx_hidden_NewEmail != nil {
+			return *x.xxx_hidden_NewEmail
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RequestEmailChangeRequest) SetUserId(v int64) {
+	x.xxx_hidden_UserId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *RequestEmailChangeRequest) SetCurrentSessionId(v int64) {
+	x.xxx_hidden_CurrentSessionId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *RequestEmailChangeRequest) SetCurrentPassword(v string) {
+	x.xxx_hidden_CurrentPassword = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *RequestEmailChangeRequest) SetNewEmail(v string) {
+	x.xxx_hidden_NewEmail = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *RequestEmailChangeRequest) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RequestEmailChangeRequest) HasCurrentSessionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RequestEmailChangeRequest) HasCurrentPassword() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *RequestEmailChangeRequest) HasNewEmail() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *RequestEmailChangeRequest) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_UserId = 0
+}
+
+func (x *RequestEmailChangeRequest) ClearCurrentSessionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_CurrentSessionId = 0
+}
+
+func (x *RequestEmailChangeRequest) ClearCurrentPassword() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_CurrentPassword = nil
+}
+
+func (x *RequestEmailChangeRequest) ClearNewEmail() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_NewEmail = nil
+}
+
+type RequestEmailChangeRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// User requesting the email change.
+	UserId *int64
+	// Current authenticated session ID of the caller.
+	CurrentSessionId *int64
+	// Current account password used to authorize the email change.
+	CurrentPassword *string
+	// Replacement email address to confirm.
+	NewEmail *string
+}
+
+func (b0 RequestEmailChangeRequest_builder) Build() *RequestEmailChangeRequest {
+	m0 := &RequestEmailChangeRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_UserId = *b.UserId
+	}
+	if b.CurrentSessionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_CurrentSessionId = *b.CurrentSessionId
+	}
+	if b.CurrentPassword != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_CurrentPassword = b.CurrentPassword
+	}
+	if b.NewEmail != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_NewEmail = b.NewEmail
+	}
+	return m0
+}
+
+// RequestEmailChangeResponse confirms the confirmation email was queued.
+type RequestEmailChangeResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Ok          bool                   `protobuf:"varint,1,opt,name=ok"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RequestEmailChangeResponse) Reset() {
+	*x = RequestEmailChangeResponse{}
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestEmailChangeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestEmailChangeResponse) ProtoMessage() {}
+
+func (x *RequestEmailChangeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RequestEmailChangeResponse) GetOk() bool {
+	if x != nil {
+		return x.xxx_hidden_Ok
+	}
+	return false
+}
+
+func (x *RequestEmailChangeResponse) SetOk(v bool) {
+	x.xxx_hidden_Ok = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *RequestEmailChangeResponse) HasOk() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RequestEmailChangeResponse) ClearOk() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Ok = false
+}
+
+type RequestEmailChangeResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Ok *bool
+}
+
+func (b0 RequestEmailChangeResponse_builder) Build() *RequestEmailChangeResponse {
+	m0 := &RequestEmailChangeResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Ok != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Ok = *b.Ok
+	}
+	return m0
+}
+
+// ConfirmEmailChangeRequest completes a pending email address change.
+type ConfirmEmailChangeRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Token       *string                `protobuf:"bytes,1,opt,name=token"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ConfirmEmailChangeRequest) Reset() {
+	*x = ConfirmEmailChangeRequest{}
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmEmailChangeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmEmailChangeRequest) ProtoMessage() {}
+
+func (x *ConfirmEmailChangeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ConfirmEmailChangeRequest) GetToken() string {
+	if x != nil {
+		if x.xxx_hidden_Token != nil {
+			return *x.xxx_hidden_Token
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ConfirmEmailChangeRequest) SetToken(v string) {
+	x.xxx_hidden_Token = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *ConfirmEmailChangeRequest) HasToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ConfirmEmailChangeRequest) ClearToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Token = nil
+}
+
+type ConfirmEmailChangeRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// One-time token emailed to the requested replacement email address.
+	Token *string
+}
+
+func (b0 ConfirmEmailChangeRequest_builder) Build() *ConfirmEmailChangeRequest {
+	m0 := &ConfirmEmailChangeRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Token != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Token = b.Token
+	}
+	return m0
+}
+
+// ConfirmEmailChangeResponse confirms the email address was changed and verified.
+type ConfirmEmailChangeResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Ok          bool                   `protobuf:"varint,1,opt,name=ok"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ConfirmEmailChangeResponse) Reset() {
+	*x = ConfirmEmailChangeResponse{}
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmEmailChangeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmEmailChangeResponse) ProtoMessage() {}
+
+func (x *ConfirmEmailChangeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ConfirmEmailChangeResponse) GetOk() bool {
+	if x != nil {
+		return x.xxx_hidden_Ok
+	}
+	return false
+}
+
+func (x *ConfirmEmailChangeResponse) SetOk(v bool) {
+	x.xxx_hidden_Ok = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *ConfirmEmailChangeResponse) HasOk() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ConfirmEmailChangeResponse) ClearOk() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Ok = false
+}
+
+type ConfirmEmailChangeResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Ok *bool
+}
+
+func (b0 ConfirmEmailChangeResponse_builder) Build() *ConfirmEmailChangeResponse {
+	m0 := &ConfirmEmailChangeResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Ok != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Ok = *b.Ok
+	}
+	return m0
+}
+
 // ChangePasswordRequest replaces one user's password.
 type ChangePasswordRequest struct {
 	state                       protoimpl.MessageState `protogen:"opaque.v1"`
@@ -5563,7 +5971,7 @@ type ChangePasswordRequest struct {
 
 func (x *ChangePasswordRequest) Reset() {
 	*x = ChangePasswordRequest{}
-	mi := &file_authenticator_v1_authenticator_proto_msgTypes[45]
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5575,7 +5983,7 @@ func (x *ChangePasswordRequest) String() string {
 func (*ChangePasswordRequest) ProtoMessage() {}
 
 func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_authenticator_v1_authenticator_proto_msgTypes[45]
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5737,7 +6145,7 @@ type ChangePasswordResponse struct {
 
 func (x *ChangePasswordResponse) Reset() {
 	*x = ChangePasswordResponse{}
-	mi := &file_authenticator_v1_authenticator_proto_msgTypes[46]
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5749,7 +6157,7 @@ func (x *ChangePasswordResponse) String() string {
 func (*ChangePasswordResponse) ProtoMessage() {}
 
 func (x *ChangePasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_authenticator_v1_authenticator_proto_msgTypes[46]
+	mi := &file_authenticator_v1_authenticator_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5979,6 +6387,17 @@ const file_authenticator_v1_authenticator_proto_rawDesc = "" +
 	"\x1fConfirmEmailVerificationRequest\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\"2\n" +
 	" ConfirmEmailVerificationResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\"\xaa\x01\n" +
+	"\x19RequestEmailChangeRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12,\n" +
+	"\x12current_session_id\x18\x02 \x01(\x03R\x10currentSessionId\x12)\n" +
+	"\x10current_password\x18\x03 \x01(\tR\x0fcurrentPassword\x12\x1b\n" +
+	"\tnew_email\x18\x04 \x01(\tR\bnewEmail\",\n" +
+	"\x1aRequestEmailChangeResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\"1\n" +
+	"\x19ConfirmEmailChangeRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\",\n" +
+	"\x1aConfirmEmailChangeResponse\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\"\xa4\x01\n" +
 	"\x15ChangePasswordRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12,\n" +
@@ -5986,7 +6405,7 @@ const file_authenticator_v1_authenticator_proto_rawDesc = "" +
 	"\fold_password\x18\x03 \x01(\tR\voldPassword\x12!\n" +
 	"\fnew_password\x18\x04 \x01(\tR\vnewPassword\"(\n" +
 	"\x16ChangePasswordResponse\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok2\xb6\x13\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok2\x98\x15\n" +
 	"\x14AuthenticatorService\x12Q\n" +
 	"\bRegister\x12!.authenticator.v1.RegisterRequest\x1a\".authenticator.v1.RegisterResponse\x12H\n" +
 	"\x05Login\x12\x1e.authenticator.v1.LoginRequest\x1a\x1f.authenticator.v1.LoginResponse\x12{\n" +
@@ -6001,7 +6420,9 @@ const file_authenticator_v1_authenticator_proto_rawDesc = "" +
 	"\x14RequestPasswordReset\x12-.authenticator.v1.RequestPasswordResetRequest\x1a..authenticator.v1.RequestPasswordResetResponse\x12u\n" +
 	"\x14ConfirmPasswordReset\x12-.authenticator.v1.ConfirmPasswordResetRequest\x1a..authenticator.v1.ConfirmPasswordResetResponse\x12\x81\x01\n" +
 	"\x18RequestEmailVerification\x121.authenticator.v1.RequestEmailVerificationRequest\x1a2.authenticator.v1.RequestEmailVerificationResponse\x12\x81\x01\n" +
-	"\x18ConfirmEmailVerification\x121.authenticator.v1.ConfirmEmailVerificationRequest\x1a2.authenticator.v1.ConfirmEmailVerificationResponse\x12]\n" +
+	"\x18ConfirmEmailVerification\x121.authenticator.v1.ConfirmEmailVerificationRequest\x1a2.authenticator.v1.ConfirmEmailVerificationResponse\x12o\n" +
+	"\x12RequestEmailChange\x12+.authenticator.v1.RequestEmailChangeRequest\x1a,.authenticator.v1.RequestEmailChangeResponse\x12o\n" +
+	"\x12ConfirmEmailChange\x12+.authenticator.v1.ConfirmEmailChangeRequest\x1a,.authenticator.v1.ConfirmEmailChangeResponse\x12]\n" +
 	"\fListSessions\x12%.authenticator.v1.ListSessionsRequest\x1a&.authenticator.v1.ListSessionsResponse\x12l\n" +
 	"\x11RevokeUserSession\x12*.authenticator.v1.RevokeUserSessionRequest\x1a+.authenticator.v1.RevokeUserSessionResponse\x12r\n" +
 	"\x13RevokeOtherSessions\x12,.authenticator.v1.RevokeOtherSessionsRequest\x1a-.authenticator.v1.RevokeOtherSessionsResponse\x12o\n" +
@@ -6012,7 +6433,7 @@ const file_authenticator_v1_authenticator_proto_rawDesc = "" +
 	" RegenerateTwoFactorRecoveryCodes\x129.authenticator.v1.RegenerateTwoFactorRecoveryCodesRequest\x1a:.authenticator.v1.RegenerateTwoFactorRecoveryCodesResponseB\xcb\x01\n" +
 	"\x14com.authenticator.v1B\x12AuthenticatorProtoP\x01Z>github.com/soasurs/cordis/gen/authenticator/v1;authenticatorv1\xa2\x02\x03AXX\xaa\x02\x10Authenticator.V1\xca\x02\x10Authenticator\\V1\xe2\x02\x1cAuthenticator\\V1\\GPBMetadata\xea\x02\x11Authenticator::V1b\beditionsp\xe8\a"
 
-var file_authenticator_v1_authenticator_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
+var file_authenticator_v1_authenticator_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_authenticator_v1_authenticator_proto_goTypes = []any{
 	(*Session)(nil),                                  // 0: authenticator.v1.Session
 	(*RegisterRequest)(nil),                          // 1: authenticator.v1.RegisterRequest
@@ -6059,8 +6480,12 @@ var file_authenticator_v1_authenticator_proto_goTypes = []any{
 	(*RequestEmailVerificationResponse)(nil),         // 42: authenticator.v1.RequestEmailVerificationResponse
 	(*ConfirmEmailVerificationRequest)(nil),          // 43: authenticator.v1.ConfirmEmailVerificationRequest
 	(*ConfirmEmailVerificationResponse)(nil),         // 44: authenticator.v1.ConfirmEmailVerificationResponse
-	(*ChangePasswordRequest)(nil),                    // 45: authenticator.v1.ChangePasswordRequest
-	(*ChangePasswordResponse)(nil),                   // 46: authenticator.v1.ChangePasswordResponse
+	(*RequestEmailChangeRequest)(nil),                // 45: authenticator.v1.RequestEmailChangeRequest
+	(*RequestEmailChangeResponse)(nil),               // 46: authenticator.v1.RequestEmailChangeResponse
+	(*ConfirmEmailChangeRequest)(nil),                // 47: authenticator.v1.ConfirmEmailChangeRequest
+	(*ConfirmEmailChangeResponse)(nil),               // 48: authenticator.v1.ConfirmEmailChangeResponse
+	(*ChangePasswordRequest)(nil),                    // 49: authenticator.v1.ChangePasswordRequest
+	(*ChangePasswordResponse)(nil),                   // 50: authenticator.v1.ChangePasswordResponse
 }
 var file_authenticator_v1_authenticator_proto_depIdxs = []int32{
 	8,  // 0: authenticator.v1.LoginResponse.result:type_name -> authenticator.v1.AuthenticationResult
@@ -6078,43 +6503,47 @@ var file_authenticator_v1_authenticator_proto_depIdxs = []int32{
 	15, // 12: authenticator.v1.AuthenticatorService.AuthenticateCookie:input_type -> authenticator.v1.AuthenticateCookieRequest
 	17, // 13: authenticator.v1.AuthenticatorService.CreateGatewayTicket:input_type -> authenticator.v1.CreateGatewayTicketRequest
 	19, // 14: authenticator.v1.AuthenticatorService.RedeemGatewayTicket:input_type -> authenticator.v1.RedeemGatewayTicketRequest
-	45, // 15: authenticator.v1.AuthenticatorService.ChangePassword:input_type -> authenticator.v1.ChangePasswordRequest
+	49, // 15: authenticator.v1.AuthenticatorService.ChangePassword:input_type -> authenticator.v1.ChangePasswordRequest
 	37, // 16: authenticator.v1.AuthenticatorService.RequestPasswordReset:input_type -> authenticator.v1.RequestPasswordResetRequest
 	39, // 17: authenticator.v1.AuthenticatorService.ConfirmPasswordReset:input_type -> authenticator.v1.ConfirmPasswordResetRequest
 	41, // 18: authenticator.v1.AuthenticatorService.RequestEmailVerification:input_type -> authenticator.v1.RequestEmailVerificationRequest
 	43, // 19: authenticator.v1.AuthenticatorService.ConfirmEmailVerification:input_type -> authenticator.v1.ConfirmEmailVerificationRequest
-	21, // 20: authenticator.v1.AuthenticatorService.ListSessions:input_type -> authenticator.v1.ListSessionsRequest
-	23, // 21: authenticator.v1.AuthenticatorService.RevokeUserSession:input_type -> authenticator.v1.RevokeUserSessionRequest
-	25, // 22: authenticator.v1.AuthenticatorService.RevokeOtherSessions:input_type -> authenticator.v1.RevokeOtherSessionsRequest
-	27, // 23: authenticator.v1.AuthenticatorService.GetTwoFactorStatus:input_type -> authenticator.v1.GetTwoFactorStatusRequest
-	29, // 24: authenticator.v1.AuthenticatorService.BeginTwoFactorEnrollment:input_type -> authenticator.v1.BeginTwoFactorEnrollmentRequest
-	31, // 25: authenticator.v1.AuthenticatorService.ConfirmTwoFactorEnrollment:input_type -> authenticator.v1.ConfirmTwoFactorEnrollmentRequest
-	33, // 26: authenticator.v1.AuthenticatorService.DisableTwoFactor:input_type -> authenticator.v1.DisableTwoFactorRequest
-	35, // 27: authenticator.v1.AuthenticatorService.RegenerateTwoFactorRecoveryCodes:input_type -> authenticator.v1.RegenerateTwoFactorRecoveryCodesRequest
-	2,  // 28: authenticator.v1.AuthenticatorService.Register:output_type -> authenticator.v1.RegisterResponse
-	4,  // 29: authenticator.v1.AuthenticatorService.Login:output_type -> authenticator.v1.LoginResponse
-	7,  // 30: authenticator.v1.AuthenticatorService.CompleteTwoFactorLogin:output_type -> authenticator.v1.CompleteTwoFactorLoginResponse
-	10, // 31: authenticator.v1.AuthenticatorService.Refresh:output_type -> authenticator.v1.RefreshResponse
-	12, // 32: authenticator.v1.AuthenticatorService.Logout:output_type -> authenticator.v1.LogoutResponse
-	14, // 33: authenticator.v1.AuthenticatorService.VerifyAccessToken:output_type -> authenticator.v1.VerifyAccessTokenResponse
-	16, // 34: authenticator.v1.AuthenticatorService.AuthenticateCookie:output_type -> authenticator.v1.AuthenticateCookieResponse
-	18, // 35: authenticator.v1.AuthenticatorService.CreateGatewayTicket:output_type -> authenticator.v1.CreateGatewayTicketResponse
-	20, // 36: authenticator.v1.AuthenticatorService.RedeemGatewayTicket:output_type -> authenticator.v1.RedeemGatewayTicketResponse
-	46, // 37: authenticator.v1.AuthenticatorService.ChangePassword:output_type -> authenticator.v1.ChangePasswordResponse
-	38, // 38: authenticator.v1.AuthenticatorService.RequestPasswordReset:output_type -> authenticator.v1.RequestPasswordResetResponse
-	40, // 39: authenticator.v1.AuthenticatorService.ConfirmPasswordReset:output_type -> authenticator.v1.ConfirmPasswordResetResponse
-	42, // 40: authenticator.v1.AuthenticatorService.RequestEmailVerification:output_type -> authenticator.v1.RequestEmailVerificationResponse
-	44, // 41: authenticator.v1.AuthenticatorService.ConfirmEmailVerification:output_type -> authenticator.v1.ConfirmEmailVerificationResponse
-	22, // 42: authenticator.v1.AuthenticatorService.ListSessions:output_type -> authenticator.v1.ListSessionsResponse
-	24, // 43: authenticator.v1.AuthenticatorService.RevokeUserSession:output_type -> authenticator.v1.RevokeUserSessionResponse
-	26, // 44: authenticator.v1.AuthenticatorService.RevokeOtherSessions:output_type -> authenticator.v1.RevokeOtherSessionsResponse
-	28, // 45: authenticator.v1.AuthenticatorService.GetTwoFactorStatus:output_type -> authenticator.v1.GetTwoFactorStatusResponse
-	30, // 46: authenticator.v1.AuthenticatorService.BeginTwoFactorEnrollment:output_type -> authenticator.v1.BeginTwoFactorEnrollmentResponse
-	32, // 47: authenticator.v1.AuthenticatorService.ConfirmTwoFactorEnrollment:output_type -> authenticator.v1.ConfirmTwoFactorEnrollmentResponse
-	34, // 48: authenticator.v1.AuthenticatorService.DisableTwoFactor:output_type -> authenticator.v1.DisableTwoFactorResponse
-	36, // 49: authenticator.v1.AuthenticatorService.RegenerateTwoFactorRecoveryCodes:output_type -> authenticator.v1.RegenerateTwoFactorRecoveryCodesResponse
-	28, // [28:50] is the sub-list for method output_type
-	6,  // [6:28] is the sub-list for method input_type
+	45, // 20: authenticator.v1.AuthenticatorService.RequestEmailChange:input_type -> authenticator.v1.RequestEmailChangeRequest
+	47, // 21: authenticator.v1.AuthenticatorService.ConfirmEmailChange:input_type -> authenticator.v1.ConfirmEmailChangeRequest
+	21, // 22: authenticator.v1.AuthenticatorService.ListSessions:input_type -> authenticator.v1.ListSessionsRequest
+	23, // 23: authenticator.v1.AuthenticatorService.RevokeUserSession:input_type -> authenticator.v1.RevokeUserSessionRequest
+	25, // 24: authenticator.v1.AuthenticatorService.RevokeOtherSessions:input_type -> authenticator.v1.RevokeOtherSessionsRequest
+	27, // 25: authenticator.v1.AuthenticatorService.GetTwoFactorStatus:input_type -> authenticator.v1.GetTwoFactorStatusRequest
+	29, // 26: authenticator.v1.AuthenticatorService.BeginTwoFactorEnrollment:input_type -> authenticator.v1.BeginTwoFactorEnrollmentRequest
+	31, // 27: authenticator.v1.AuthenticatorService.ConfirmTwoFactorEnrollment:input_type -> authenticator.v1.ConfirmTwoFactorEnrollmentRequest
+	33, // 28: authenticator.v1.AuthenticatorService.DisableTwoFactor:input_type -> authenticator.v1.DisableTwoFactorRequest
+	35, // 29: authenticator.v1.AuthenticatorService.RegenerateTwoFactorRecoveryCodes:input_type -> authenticator.v1.RegenerateTwoFactorRecoveryCodesRequest
+	2,  // 30: authenticator.v1.AuthenticatorService.Register:output_type -> authenticator.v1.RegisterResponse
+	4,  // 31: authenticator.v1.AuthenticatorService.Login:output_type -> authenticator.v1.LoginResponse
+	7,  // 32: authenticator.v1.AuthenticatorService.CompleteTwoFactorLogin:output_type -> authenticator.v1.CompleteTwoFactorLoginResponse
+	10, // 33: authenticator.v1.AuthenticatorService.Refresh:output_type -> authenticator.v1.RefreshResponse
+	12, // 34: authenticator.v1.AuthenticatorService.Logout:output_type -> authenticator.v1.LogoutResponse
+	14, // 35: authenticator.v1.AuthenticatorService.VerifyAccessToken:output_type -> authenticator.v1.VerifyAccessTokenResponse
+	16, // 36: authenticator.v1.AuthenticatorService.AuthenticateCookie:output_type -> authenticator.v1.AuthenticateCookieResponse
+	18, // 37: authenticator.v1.AuthenticatorService.CreateGatewayTicket:output_type -> authenticator.v1.CreateGatewayTicketResponse
+	20, // 38: authenticator.v1.AuthenticatorService.RedeemGatewayTicket:output_type -> authenticator.v1.RedeemGatewayTicketResponse
+	50, // 39: authenticator.v1.AuthenticatorService.ChangePassword:output_type -> authenticator.v1.ChangePasswordResponse
+	38, // 40: authenticator.v1.AuthenticatorService.RequestPasswordReset:output_type -> authenticator.v1.RequestPasswordResetResponse
+	40, // 41: authenticator.v1.AuthenticatorService.ConfirmPasswordReset:output_type -> authenticator.v1.ConfirmPasswordResetResponse
+	42, // 42: authenticator.v1.AuthenticatorService.RequestEmailVerification:output_type -> authenticator.v1.RequestEmailVerificationResponse
+	44, // 43: authenticator.v1.AuthenticatorService.ConfirmEmailVerification:output_type -> authenticator.v1.ConfirmEmailVerificationResponse
+	46, // 44: authenticator.v1.AuthenticatorService.RequestEmailChange:output_type -> authenticator.v1.RequestEmailChangeResponse
+	48, // 45: authenticator.v1.AuthenticatorService.ConfirmEmailChange:output_type -> authenticator.v1.ConfirmEmailChangeResponse
+	22, // 46: authenticator.v1.AuthenticatorService.ListSessions:output_type -> authenticator.v1.ListSessionsResponse
+	24, // 47: authenticator.v1.AuthenticatorService.RevokeUserSession:output_type -> authenticator.v1.RevokeUserSessionResponse
+	26, // 48: authenticator.v1.AuthenticatorService.RevokeOtherSessions:output_type -> authenticator.v1.RevokeOtherSessionsResponse
+	28, // 49: authenticator.v1.AuthenticatorService.GetTwoFactorStatus:output_type -> authenticator.v1.GetTwoFactorStatusResponse
+	30, // 50: authenticator.v1.AuthenticatorService.BeginTwoFactorEnrollment:output_type -> authenticator.v1.BeginTwoFactorEnrollmentResponse
+	32, // 51: authenticator.v1.AuthenticatorService.ConfirmTwoFactorEnrollment:output_type -> authenticator.v1.ConfirmTwoFactorEnrollmentResponse
+	34, // 52: authenticator.v1.AuthenticatorService.DisableTwoFactor:output_type -> authenticator.v1.DisableTwoFactorResponse
+	36, // 53: authenticator.v1.AuthenticatorService.RegenerateTwoFactorRecoveryCodes:output_type -> authenticator.v1.RegenerateTwoFactorRecoveryCodesResponse
+	30, // [30:54] is the sub-list for method output_type
+	6,  // [6:30] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
 	6,  // [6:6] is the sub-list for extension extendee
 	0,  // [0:6] is the sub-list for field type_name
@@ -6139,7 +6568,7 @@ func file_authenticator_v1_authenticator_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_authenticator_v1_authenticator_proto_rawDesc), len(file_authenticator_v1_authenticator_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   47,
+			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

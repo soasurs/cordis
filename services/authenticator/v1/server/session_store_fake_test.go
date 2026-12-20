@@ -25,6 +25,7 @@ type fakeSessionStore struct {
 	passwordResets      map[string]*model.PasswordResetToken
 	passwordResetReads  []bool
 	emailVerifications  map[string]*model.EmailVerificationToken
+	emailChanges        map[string]*model.EmailChangeToken
 	registrationInvites map[string]*model.RegistrationInvite
 	credentials         map[int64]*model.UserCredential
 }
@@ -38,6 +39,7 @@ func newFakeSessionStore() *fakeSessionStore {
 		recoveryCodes:       make(map[int64]map[string]int64),
 		passwordResets:      make(map[string]*model.PasswordResetToken),
 		emailVerifications:  make(map[string]*model.EmailVerificationToken),
+		emailChanges:        make(map[string]*model.EmailChangeToken),
 		registrationInvites: make(map[string]*model.RegistrationInvite),
 		credentials:         make(map[int64]*model.UserCredential),
 	}
@@ -300,6 +302,36 @@ func (s *fakeSessionStore) ConsumeEmailVerificationToken(_ context.Context, toke
 	}
 	token.ConsumedAt = consumedAt
 	return nil
+}
+
+func (s *fakeSessionStore) UpsertEmailChangeToken(_ context.Context, token *model.EmailChangeToken) error {
+	for hash, existing := range s.emailChanges {
+		if existing.UserID == token.UserID {
+			delete(s.emailChanges, hash)
+		}
+	}
+	value := *token
+	s.emailChanges[token.TokenHash] = &value
+	return nil
+}
+
+func (s *fakeSessionStore) GetEmailChangeTokenForUpdate(_ context.Context, tokenHash string) (*model.EmailChangeToken, error) {
+	token, ok := s.emailChanges[tokenHash]
+	if !ok {
+		return nil, sql.ErrNoRows
+	}
+	value := *token
+	return &value, nil
+}
+
+func (s *fakeSessionStore) ConsumeEmailChangeToken(_ context.Context, userID, consumedAt int64) error {
+	for _, token := range s.emailChanges {
+		if token.UserID == userID && token.ConsumedAt == 0 {
+			token.ConsumedAt = consumedAt
+			return nil
+		}
+	}
+	return sql.ErrNoRows
 }
 
 func (s *fakeSessionStore) CreateRegistrationInvite(_ context.Context, invite *model.RegistrationInvite) error {

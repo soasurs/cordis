@@ -50,7 +50,10 @@ Authenticator encrypts TOTP secrets with AES-256-GCM using the independent
 `CORDIS_TOTP_ENCRYPTION_KEY`. It must be a Base64-encoded 32-byte random key
 and must not be reused for JWT signing. Guild, User, and Message sign opaque
 list cursors with `CORDIS_CURSOR_SECRET` (at least 32 bytes); the three services
-must share the same secret.
+must share the same secret. Mailer builds email-change confirmation links from
+`CORDIS_EMAIL_CHANGE_URL` (falling back to the email verification URL if unset).
+Media schema migrations run via the standalone `migrate-media` binary
+(`services/media/v1/cmd/migrate`).
 
 Common commands:
 

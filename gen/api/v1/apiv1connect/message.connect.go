@@ -69,6 +69,33 @@ const (
 	// MessageServiceGetReadStatesProcedure is the fully-qualified name of the MessageService's
 	// GetReadStates RPC.
 	MessageServiceGetReadStatesProcedure = "/api.v1.MessageService/GetReadStates"
+	// MessageServiceAddReactionProcedure is the fully-qualified name of the MessageService's
+	// AddReaction RPC.
+	MessageServiceAddReactionProcedure = "/api.v1.MessageService/AddReaction"
+	// MessageServiceRemoveReactionProcedure is the fully-qualified name of the MessageService's
+	// RemoveReaction RPC.
+	MessageServiceRemoveReactionProcedure = "/api.v1.MessageService/RemoveReaction"
+	// MessageServiceListReactionUsersProcedure is the fully-qualified name of the MessageService's
+	// ListReactionUsers RPC.
+	MessageServiceListReactionUsersProcedure = "/api.v1.MessageService/ListReactionUsers"
+	// MessageServicePinMessageProcedure is the fully-qualified name of the MessageService's PinMessage
+	// RPC.
+	MessageServicePinMessageProcedure = "/api.v1.MessageService/PinMessage"
+	// MessageServiceUnpinMessageProcedure is the fully-qualified name of the MessageService's
+	// UnpinMessage RPC.
+	MessageServiceUnpinMessageProcedure = "/api.v1.MessageService/UnpinMessage"
+	// MessageServiceListPinnedMessagesProcedure is the fully-qualified name of the MessageService's
+	// ListPinnedMessages RPC.
+	MessageServiceListPinnedMessagesProcedure = "/api.v1.MessageService/ListPinnedMessages"
+	// MessageServiceTriggerTypingProcedure is the fully-qualified name of the MessageService's
+	// TriggerTyping RPC.
+	MessageServiceTriggerTypingProcedure = "/api.v1.MessageService/TriggerTyping"
+	// MessageServiceListNotificationSettingsProcedure is the fully-qualified name of the
+	// MessageService's ListNotificationSettings RPC.
+	MessageServiceListNotificationSettingsProcedure = "/api.v1.MessageService/ListNotificationSettings"
+	// MessageServiceUpdateNotificationSettingProcedure is the fully-qualified name of the
+	// MessageService's UpdateNotificationSetting RPC.
+	MessageServiceUpdateNotificationSettingProcedure = "/api.v1.MessageService/UpdateNotificationSetting"
 )
 
 // MessageServiceClient is a client for the api.v1.MessageService service.
@@ -101,6 +128,24 @@ type MessageServiceClient interface {
 	AckMessage(context.Context, *v1.AckMessageRequest) (*v1.AckMessageResponse, error)
 	// GetReadStates reconciles read state for one Guild or all DMs.
 	GetReadStates(context.Context, *v1.GetReadStatesRequest) (*v1.GetReadStatesResponse, error)
+	// AddReaction adds the bearer token owner's emoji reaction to a message.
+	AddReaction(context.Context, *v1.AddReactionRequest) (*v1.AddReactionResponse, error)
+	// RemoveReaction removes an emoji reaction from a message.
+	RemoveReaction(context.Context, *v1.RemoveReactionRequest) (*v1.RemoveReactionResponse, error)
+	// ListReactionUsers pages users who reacted to a message with one emoji.
+	ListReactionUsers(context.Context, *v1.ListReactionUsersRequest) (*v1.ListReactionUsersResponse, error)
+	// PinMessage pins one message in its channel.
+	PinMessage(context.Context, *v1.PinMessageRequest) (*v1.PinMessageResponse, error)
+	// UnpinMessage unpins one message from its channel.
+	UnpinMessage(context.Context, *v1.UnpinMessageRequest) (*v1.UnpinMessageResponse, error)
+	// ListPinnedMessages lists pinned messages in a channel newest pin first.
+	ListPinnedMessages(context.Context, *v1.ListPinnedMessagesRequest) (*v1.ListPinnedMessagesResponse, error)
+	// TriggerTyping emits a transient typing indicator for one channel.
+	TriggerTyping(context.Context, *v1.TriggerTypingRequest) (*v1.TriggerTypingResponse, error)
+	// ListNotificationSettings returns the caller's Guild and channel notification overrides.
+	ListNotificationSettings(context.Context, *v1.ListNotificationSettingsRequest) (*v1.ListNotificationSettingsResponse, error)
+	// UpdateNotificationSetting creates or partially updates one notification override.
+	UpdateNotificationSetting(context.Context, *v1.UpdateNotificationSettingRequest) (*v1.UpdateNotificationSettingResponse, error)
 }
 
 // NewMessageServiceClient constructs a client for the api.v1.MessageService service. By default, it
@@ -186,23 +231,86 @@ func NewMessageServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(messageServiceMethods.ByName("GetReadStates")),
 			connect.WithClientOptions(opts...),
 		),
+		addReaction: connect.NewClient[v1.AddReactionRequest, v1.AddReactionResponse](
+			httpClient,
+			baseURL+MessageServiceAddReactionProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("AddReaction")),
+			connect.WithClientOptions(opts...),
+		),
+		removeReaction: connect.NewClient[v1.RemoveReactionRequest, v1.RemoveReactionResponse](
+			httpClient,
+			baseURL+MessageServiceRemoveReactionProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("RemoveReaction")),
+			connect.WithClientOptions(opts...),
+		),
+		listReactionUsers: connect.NewClient[v1.ListReactionUsersRequest, v1.ListReactionUsersResponse](
+			httpClient,
+			baseURL+MessageServiceListReactionUsersProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("ListReactionUsers")),
+			connect.WithClientOptions(opts...),
+		),
+		pinMessage: connect.NewClient[v1.PinMessageRequest, v1.PinMessageResponse](
+			httpClient,
+			baseURL+MessageServicePinMessageProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("PinMessage")),
+			connect.WithClientOptions(opts...),
+		),
+		unpinMessage: connect.NewClient[v1.UnpinMessageRequest, v1.UnpinMessageResponse](
+			httpClient,
+			baseURL+MessageServiceUnpinMessageProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("UnpinMessage")),
+			connect.WithClientOptions(opts...),
+		),
+		listPinnedMessages: connect.NewClient[v1.ListPinnedMessagesRequest, v1.ListPinnedMessagesResponse](
+			httpClient,
+			baseURL+MessageServiceListPinnedMessagesProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("ListPinnedMessages")),
+			connect.WithClientOptions(opts...),
+		),
+		triggerTyping: connect.NewClient[v1.TriggerTypingRequest, v1.TriggerTypingResponse](
+			httpClient,
+			baseURL+MessageServiceTriggerTypingProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("TriggerTyping")),
+			connect.WithClientOptions(opts...),
+		),
+		listNotificationSettings: connect.NewClient[v1.ListNotificationSettingsRequest, v1.ListNotificationSettingsResponse](
+			httpClient,
+			baseURL+MessageServiceListNotificationSettingsProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("ListNotificationSettings")),
+			connect.WithClientOptions(opts...),
+		),
+		updateNotificationSetting: connect.NewClient[v1.UpdateNotificationSettingRequest, v1.UpdateNotificationSettingResponse](
+			httpClient,
+			baseURL+MessageServiceUpdateNotificationSettingProcedure,
+			connect.WithSchema(messageServiceMethods.ByName("UpdateNotificationSetting")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // messageServiceClient implements MessageServiceClient.
 type messageServiceClient struct {
-	createMessage            *connect.Client[v1.CreateMessageRequest, v1.CreateMessageResponse]
-	updateMessage            *connect.Client[v1.UpdateMessageRequest, v1.UpdateMessageResponse]
-	deleteMessage            *connect.Client[v1.DeleteMessageRequest, v1.DeleteMessageResponse]
-	getMessage               *connect.Client[v1.GetMessageRequest, v1.GetMessageResponse]
-	listMessages             *connect.Client[v1.ListMessagesRequest, v1.ListMessagesResponse]
-	createAttachmentUpload   *connect.Client[v1.CreateAttachmentUploadRequest, v1.CreateAttachmentUploadResponse]
-	completeAttachmentUpload *connect.Client[v1.CompleteAttachmentUploadRequest, v1.CompleteAttachmentUploadResponse]
-	abortAttachmentUpload    *connect.Client[v1.AbortAttachmentUploadRequest, v1.AbortAttachmentUploadResponse]
-	createDmChannel          *connect.Client[v1.CreateDmChannelRequest, v1.CreateDmChannelResponse]
-	listDmChannels           *connect.Client[v1.ListDmChannelsRequest, v1.ListDmChannelsResponse]
-	ackMessage               *connect.Client[v1.AckMessageRequest, v1.AckMessageResponse]
-	getReadStates            *connect.Client[v1.GetReadStatesRequest, v1.GetReadStatesResponse]
+	createMessage             *connect.Client[v1.CreateMessageRequest, v1.CreateMessageResponse]
+	updateMessage             *connect.Client[v1.UpdateMessageRequest, v1.UpdateMessageResponse]
+	deleteMessage             *connect.Client[v1.DeleteMessageRequest, v1.DeleteMessageResponse]
+	getMessage                *connect.Client[v1.GetMessageRequest, v1.GetMessageResponse]
+	listMessages              *connect.Client[v1.ListMessagesRequest, v1.ListMessagesResponse]
+	createAttachmentUpload    *connect.Client[v1.CreateAttachmentUploadRequest, v1.CreateAttachmentUploadResponse]
+	completeAttachmentUpload  *connect.Client[v1.CompleteAttachmentUploadRequest, v1.CompleteAttachmentUploadResponse]
+	abortAttachmentUpload     *connect.Client[v1.AbortAttachmentUploadRequest, v1.AbortAttachmentUploadResponse]
+	createDmChannel           *connect.Client[v1.CreateDmChannelRequest, v1.CreateDmChannelResponse]
+	listDmChannels            *connect.Client[v1.ListDmChannelsRequest, v1.ListDmChannelsResponse]
+	ackMessage                *connect.Client[v1.AckMessageRequest, v1.AckMessageResponse]
+	getReadStates             *connect.Client[v1.GetReadStatesRequest, v1.GetReadStatesResponse]
+	addReaction               *connect.Client[v1.AddReactionRequest, v1.AddReactionResponse]
+	removeReaction            *connect.Client[v1.RemoveReactionRequest, v1.RemoveReactionResponse]
+	listReactionUsers         *connect.Client[v1.ListReactionUsersRequest, v1.ListReactionUsersResponse]
+	pinMessage                *connect.Client[v1.PinMessageRequest, v1.PinMessageResponse]
+	unpinMessage              *connect.Client[v1.UnpinMessageRequest, v1.UnpinMessageResponse]
+	listPinnedMessages        *connect.Client[v1.ListPinnedMessagesRequest, v1.ListPinnedMessagesResponse]
+	triggerTyping             *connect.Client[v1.TriggerTypingRequest, v1.TriggerTypingResponse]
+	listNotificationSettings  *connect.Client[v1.ListNotificationSettingsRequest, v1.ListNotificationSettingsResponse]
+	updateNotificationSetting *connect.Client[v1.UpdateNotificationSettingRequest, v1.UpdateNotificationSettingResponse]
 }
 
 // CreateMessage calls api.v1.MessageService.CreateMessage.
@@ -313,6 +421,87 @@ func (c *messageServiceClient) GetReadStates(ctx context.Context, req *v1.GetRea
 	return nil, err
 }
 
+// AddReaction calls api.v1.MessageService.AddReaction.
+func (c *messageServiceClient) AddReaction(ctx context.Context, req *v1.AddReactionRequest) (*v1.AddReactionResponse, error) {
+	response, err := c.addReaction.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// RemoveReaction calls api.v1.MessageService.RemoveReaction.
+func (c *messageServiceClient) RemoveReaction(ctx context.Context, req *v1.RemoveReactionRequest) (*v1.RemoveReactionResponse, error) {
+	response, err := c.removeReaction.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListReactionUsers calls api.v1.MessageService.ListReactionUsers.
+func (c *messageServiceClient) ListReactionUsers(ctx context.Context, req *v1.ListReactionUsersRequest) (*v1.ListReactionUsersResponse, error) {
+	response, err := c.listReactionUsers.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// PinMessage calls api.v1.MessageService.PinMessage.
+func (c *messageServiceClient) PinMessage(ctx context.Context, req *v1.PinMessageRequest) (*v1.PinMessageResponse, error) {
+	response, err := c.pinMessage.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UnpinMessage calls api.v1.MessageService.UnpinMessage.
+func (c *messageServiceClient) UnpinMessage(ctx context.Context, req *v1.UnpinMessageRequest) (*v1.UnpinMessageResponse, error) {
+	response, err := c.unpinMessage.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListPinnedMessages calls api.v1.MessageService.ListPinnedMessages.
+func (c *messageServiceClient) ListPinnedMessages(ctx context.Context, req *v1.ListPinnedMessagesRequest) (*v1.ListPinnedMessagesResponse, error) {
+	response, err := c.listPinnedMessages.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// TriggerTyping calls api.v1.MessageService.TriggerTyping.
+func (c *messageServiceClient) TriggerTyping(ctx context.Context, req *v1.TriggerTypingRequest) (*v1.TriggerTypingResponse, error) {
+	response, err := c.triggerTyping.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListNotificationSettings calls api.v1.MessageService.ListNotificationSettings.
+func (c *messageServiceClient) ListNotificationSettings(ctx context.Context, req *v1.ListNotificationSettingsRequest) (*v1.ListNotificationSettingsResponse, error) {
+	response, err := c.listNotificationSettings.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UpdateNotificationSetting calls api.v1.MessageService.UpdateNotificationSetting.
+func (c *messageServiceClient) UpdateNotificationSetting(ctx context.Context, req *v1.UpdateNotificationSettingRequest) (*v1.UpdateNotificationSettingResponse, error) {
+	response, err := c.updateNotificationSetting.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // MessageServiceHandler is an implementation of the api.v1.MessageService service.
 type MessageServiceHandler interface {
 	// CreateMessage creates a message authored by the bearer token owner.
@@ -343,6 +532,24 @@ type MessageServiceHandler interface {
 	AckMessage(context.Context, *v1.AckMessageRequest) (*v1.AckMessageResponse, error)
 	// GetReadStates reconciles read state for one Guild or all DMs.
 	GetReadStates(context.Context, *v1.GetReadStatesRequest) (*v1.GetReadStatesResponse, error)
+	// AddReaction adds the bearer token owner's emoji reaction to a message.
+	AddReaction(context.Context, *v1.AddReactionRequest) (*v1.AddReactionResponse, error)
+	// RemoveReaction removes an emoji reaction from a message.
+	RemoveReaction(context.Context, *v1.RemoveReactionRequest) (*v1.RemoveReactionResponse, error)
+	// ListReactionUsers pages users who reacted to a message with one emoji.
+	ListReactionUsers(context.Context, *v1.ListReactionUsersRequest) (*v1.ListReactionUsersResponse, error)
+	// PinMessage pins one message in its channel.
+	PinMessage(context.Context, *v1.PinMessageRequest) (*v1.PinMessageResponse, error)
+	// UnpinMessage unpins one message from its channel.
+	UnpinMessage(context.Context, *v1.UnpinMessageRequest) (*v1.UnpinMessageResponse, error)
+	// ListPinnedMessages lists pinned messages in a channel newest pin first.
+	ListPinnedMessages(context.Context, *v1.ListPinnedMessagesRequest) (*v1.ListPinnedMessagesResponse, error)
+	// TriggerTyping emits a transient typing indicator for one channel.
+	TriggerTyping(context.Context, *v1.TriggerTypingRequest) (*v1.TriggerTypingResponse, error)
+	// ListNotificationSettings returns the caller's Guild and channel notification overrides.
+	ListNotificationSettings(context.Context, *v1.ListNotificationSettingsRequest) (*v1.ListNotificationSettingsResponse, error)
+	// UpdateNotificationSetting creates or partially updates one notification override.
+	UpdateNotificationSetting(context.Context, *v1.UpdateNotificationSettingRequest) (*v1.UpdateNotificationSettingResponse, error)
 }
 
 // NewMessageServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -424,6 +631,60 @@ func NewMessageServiceHandler(svc MessageServiceHandler, opts ...connect.Handler
 		connect.WithSchema(messageServiceMethods.ByName("GetReadStates")),
 		connect.WithHandlerOptions(opts...),
 	)
+	messageServiceAddReactionHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceAddReactionProcedure,
+		svc.AddReaction,
+		connect.WithSchema(messageServiceMethods.ByName("AddReaction")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceRemoveReactionHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceRemoveReactionProcedure,
+		svc.RemoveReaction,
+		connect.WithSchema(messageServiceMethods.ByName("RemoveReaction")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceListReactionUsersHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceListReactionUsersProcedure,
+		svc.ListReactionUsers,
+		connect.WithSchema(messageServiceMethods.ByName("ListReactionUsers")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServicePinMessageHandler := connect.NewUnaryHandlerSimple(
+		MessageServicePinMessageProcedure,
+		svc.PinMessage,
+		connect.WithSchema(messageServiceMethods.ByName("PinMessage")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceUnpinMessageHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceUnpinMessageProcedure,
+		svc.UnpinMessage,
+		connect.WithSchema(messageServiceMethods.ByName("UnpinMessage")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceListPinnedMessagesHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceListPinnedMessagesProcedure,
+		svc.ListPinnedMessages,
+		connect.WithSchema(messageServiceMethods.ByName("ListPinnedMessages")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceTriggerTypingHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceTriggerTypingProcedure,
+		svc.TriggerTyping,
+		connect.WithSchema(messageServiceMethods.ByName("TriggerTyping")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceListNotificationSettingsHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceListNotificationSettingsProcedure,
+		svc.ListNotificationSettings,
+		connect.WithSchema(messageServiceMethods.ByName("ListNotificationSettings")),
+		connect.WithHandlerOptions(opts...),
+	)
+	messageServiceUpdateNotificationSettingHandler := connect.NewUnaryHandlerSimple(
+		MessageServiceUpdateNotificationSettingProcedure,
+		svc.UpdateNotificationSetting,
+		connect.WithSchema(messageServiceMethods.ByName("UpdateNotificationSetting")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/api.v1.MessageService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case MessageServiceCreateMessageProcedure:
@@ -450,6 +711,24 @@ func NewMessageServiceHandler(svc MessageServiceHandler, opts ...connect.Handler
 			messageServiceAckMessageHandler.ServeHTTP(w, r)
 		case MessageServiceGetReadStatesProcedure:
 			messageServiceGetReadStatesHandler.ServeHTTP(w, r)
+		case MessageServiceAddReactionProcedure:
+			messageServiceAddReactionHandler.ServeHTTP(w, r)
+		case MessageServiceRemoveReactionProcedure:
+			messageServiceRemoveReactionHandler.ServeHTTP(w, r)
+		case MessageServiceListReactionUsersProcedure:
+			messageServiceListReactionUsersHandler.ServeHTTP(w, r)
+		case MessageServicePinMessageProcedure:
+			messageServicePinMessageHandler.ServeHTTP(w, r)
+		case MessageServiceUnpinMessageProcedure:
+			messageServiceUnpinMessageHandler.ServeHTTP(w, r)
+		case MessageServiceListPinnedMessagesProcedure:
+			messageServiceListPinnedMessagesHandler.ServeHTTP(w, r)
+		case MessageServiceTriggerTypingProcedure:
+			messageServiceTriggerTypingHandler.ServeHTTP(w, r)
+		case MessageServiceListNotificationSettingsProcedure:
+			messageServiceListNotificationSettingsHandler.ServeHTTP(w, r)
+		case MessageServiceUpdateNotificationSettingProcedure:
+			messageServiceUpdateNotificationSettingHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -505,4 +784,40 @@ func (UnimplementedMessageServiceHandler) AckMessage(context.Context, *v1.AckMes
 
 func (UnimplementedMessageServiceHandler) GetReadStates(context.Context, *v1.GetReadStatesRequest) (*v1.GetReadStatesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.GetReadStates is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) AddReaction(context.Context, *v1.AddReactionRequest) (*v1.AddReactionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.AddReaction is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) RemoveReaction(context.Context, *v1.RemoveReactionRequest) (*v1.RemoveReactionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.RemoveReaction is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) ListReactionUsers(context.Context, *v1.ListReactionUsersRequest) (*v1.ListReactionUsersResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.ListReactionUsers is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) PinMessage(context.Context, *v1.PinMessageRequest) (*v1.PinMessageResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.PinMessage is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) UnpinMessage(context.Context, *v1.UnpinMessageRequest) (*v1.UnpinMessageResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.UnpinMessage is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) ListPinnedMessages(context.Context, *v1.ListPinnedMessagesRequest) (*v1.ListPinnedMessagesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.ListPinnedMessages is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) TriggerTyping(context.Context, *v1.TriggerTypingRequest) (*v1.TriggerTypingResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.TriggerTyping is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) ListNotificationSettings(context.Context, *v1.ListNotificationSettingsRequest) (*v1.ListNotificationSettingsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.ListNotificationSettings is not implemented"))
+}
+
+func (UnimplementedMessageServiceHandler) UpdateNotificationSetting(context.Context, *v1.UpdateNotificationSettingRequest) (*v1.UpdateNotificationSettingResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.MessageService.UpdateNotificationSetting is not implemented"))
 }

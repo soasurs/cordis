@@ -63,6 +63,9 @@ const (
 	// AuthenticatorServiceConfirmEmailVerificationProcedure is the fully-qualified name of the
 	// AuthenticatorService's ConfirmEmailVerification RPC.
 	AuthenticatorServiceConfirmEmailVerificationProcedure = "/api.v1.AuthenticatorService/ConfirmEmailVerification"
+	// AuthenticatorServiceConfirmEmailChangeProcedure is the fully-qualified name of the
+	// AuthenticatorService's ConfirmEmailChange RPC.
+	AuthenticatorServiceConfirmEmailChangeProcedure = "/api.v1.AuthenticatorService/ConfirmEmailChange"
 	// AuthenticatorServiceListSessionsProcedure is the fully-qualified name of the
 	// AuthenticatorService's ListSessions RPC.
 	AuthenticatorServiceListSessionsProcedure = "/api.v1.AuthenticatorService/ListSessions"
@@ -112,6 +115,8 @@ type AuthenticatorServiceClient interface {
 	RequestEmailVerification(context.Context, *v1.RequestEmailVerificationRequest) (*v1.RequestEmailVerificationResponse, error)
 	// ConfirmEmailVerification marks the email confirmed with a valid token.
 	ConfirmEmailVerification(context.Context, *v1.ConfirmEmailVerificationRequest) (*v1.ConfirmEmailVerificationResponse, error)
+	// ConfirmEmailChange completes a pending email change with a valid token.
+	ConfirmEmailChange(context.Context, *v1.ConfirmEmailChangeRequest) (*v1.ConfirmEmailChangeResponse, error)
 	// ListSessions returns the bearer token owner's active sessions.
 	ListSessions(context.Context, *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error)
 	// RevokeSession revokes one session owned by the bearer token owner.
@@ -204,6 +209,12 @@ func NewAuthenticatorServiceClient(httpClient connect.HTTPClient, baseURL string
 			connect.WithSchema(authenticatorServiceMethods.ByName("ConfirmEmailVerification")),
 			connect.WithClientOptions(opts...),
 		),
+		confirmEmailChange: connect.NewClient[v1.ConfirmEmailChangeRequest, v1.ConfirmEmailChangeResponse](
+			httpClient,
+			baseURL+AuthenticatorServiceConfirmEmailChangeProcedure,
+			connect.WithSchema(authenticatorServiceMethods.ByName("ConfirmEmailChange")),
+			connect.WithClientOptions(opts...),
+		),
 		listSessions: connect.NewClient[v1.ListSessionsRequest, v1.ListSessionsResponse](
 			httpClient,
 			baseURL+AuthenticatorServiceListSessionsProcedure,
@@ -261,6 +272,7 @@ type authenticatorServiceClient struct {
 	confirmPasswordReset             *connect.Client[v1.ConfirmPasswordResetRequest, v1.ConfirmPasswordResetResponse]
 	requestEmailVerification         *connect.Client[v1.RequestEmailVerificationRequest, v1.RequestEmailVerificationResponse]
 	confirmEmailVerification         *connect.Client[v1.ConfirmEmailVerificationRequest, v1.ConfirmEmailVerificationResponse]
+	confirmEmailChange               *connect.Client[v1.ConfirmEmailChangeRequest, v1.ConfirmEmailChangeResponse]
 	listSessions                     *connect.Client[v1.ListSessionsRequest, v1.ListSessionsResponse]
 	revokeSession                    *connect.Client[v1.RevokeSessionRequest, v1.RevokeSessionResponse]
 	getTwoFactorStatus               *connect.Client[v1.GetTwoFactorStatusRequest, v1.GetTwoFactorStatusResponse]
@@ -360,6 +372,15 @@ func (c *authenticatorServiceClient) ConfirmEmailVerification(ctx context.Contex
 	return nil, err
 }
 
+// ConfirmEmailChange calls api.v1.AuthenticatorService.ConfirmEmailChange.
+func (c *authenticatorServiceClient) ConfirmEmailChange(ctx context.Context, req *v1.ConfirmEmailChangeRequest) (*v1.ConfirmEmailChangeResponse, error) {
+	response, err := c.confirmEmailChange.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // ListSessions calls api.v1.AuthenticatorService.ListSessions.
 func (c *authenticatorServiceClient) ListSessions(ctx context.Context, req *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error) {
 	response, err := c.listSessions.CallUnary(ctx, connect.NewRequest(req))
@@ -450,6 +471,8 @@ type AuthenticatorServiceHandler interface {
 	RequestEmailVerification(context.Context, *v1.RequestEmailVerificationRequest) (*v1.RequestEmailVerificationResponse, error)
 	// ConfirmEmailVerification marks the email confirmed with a valid token.
 	ConfirmEmailVerification(context.Context, *v1.ConfirmEmailVerificationRequest) (*v1.ConfirmEmailVerificationResponse, error)
+	// ConfirmEmailChange completes a pending email change with a valid token.
+	ConfirmEmailChange(context.Context, *v1.ConfirmEmailChangeRequest) (*v1.ConfirmEmailChangeResponse, error)
 	// ListSessions returns the bearer token owner's active sessions.
 	ListSessions(context.Context, *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error)
 	// RevokeSession revokes one session owned by the bearer token owner.
@@ -538,6 +561,12 @@ func NewAuthenticatorServiceHandler(svc AuthenticatorServiceHandler, opts ...con
 		connect.WithSchema(authenticatorServiceMethods.ByName("ConfirmEmailVerification")),
 		connect.WithHandlerOptions(opts...),
 	)
+	authenticatorServiceConfirmEmailChangeHandler := connect.NewUnaryHandlerSimple(
+		AuthenticatorServiceConfirmEmailChangeProcedure,
+		svc.ConfirmEmailChange,
+		connect.WithSchema(authenticatorServiceMethods.ByName("ConfirmEmailChange")),
+		connect.WithHandlerOptions(opts...),
+	)
 	authenticatorServiceListSessionsHandler := connect.NewUnaryHandlerSimple(
 		AuthenticatorServiceListSessionsProcedure,
 		svc.ListSessions,
@@ -602,6 +631,8 @@ func NewAuthenticatorServiceHandler(svc AuthenticatorServiceHandler, opts ...con
 			authenticatorServiceRequestEmailVerificationHandler.ServeHTTP(w, r)
 		case AuthenticatorServiceConfirmEmailVerificationProcedure:
 			authenticatorServiceConfirmEmailVerificationHandler.ServeHTTP(w, r)
+		case AuthenticatorServiceConfirmEmailChangeProcedure:
+			authenticatorServiceConfirmEmailChangeHandler.ServeHTTP(w, r)
 		case AuthenticatorServiceListSessionsProcedure:
 			authenticatorServiceListSessionsHandler.ServeHTTP(w, r)
 		case AuthenticatorServiceRevokeSessionProcedure:
@@ -663,6 +694,10 @@ func (UnimplementedAuthenticatorServiceHandler) RequestEmailVerification(context
 
 func (UnimplementedAuthenticatorServiceHandler) ConfirmEmailVerification(context.Context, *v1.ConfirmEmailVerificationRequest) (*v1.ConfirmEmailVerificationResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.AuthenticatorService.ConfirmEmailVerification is not implemented"))
+}
+
+func (UnimplementedAuthenticatorServiceHandler) ConfirmEmailChange(context.Context, *v1.ConfirmEmailChangeRequest) (*v1.ConfirmEmailChangeResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("api.v1.AuthenticatorService.ConfirmEmailChange is not implemented"))
 }
 
 func (UnimplementedAuthenticatorServiceHandler) ListSessions(context.Context, *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error) {

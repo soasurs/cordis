@@ -18,4 +18,6 @@ const (
 
 	AuthenticatorInvalidPasswordResetToken     = "invalid_password_reset_token"
 	AuthenticatorInvalidEmailVerificationToken = "invalid_email_verification_token"
+	AuthenticatorInvalidEmailChangeToken       = "invalid_email_change_token"
+	AuthenticatorEmailChangeRateLimited        = "email_change_rate_limited"
 )

@@ -34,7 +34,10 @@ Relationship HTTP 响应嵌入目标用户 profile。`relationship.updated` 事�
 但不会创建 Session；只有密码正确且当前邮箱已经验证时，登录才会创建 Session。未知账号、
 密码错误和邮箱未验证对外统一返回凭据无效。重新发送验证邮件无需登录，语法有效的邮箱请求
 始终返回成功。密码重置只适用于已经拥有 credential 的账号；未完成的注册必须通过
-`Register` 继续。
+`Register` 继续。邮箱换绑通过 `RequestEmailChange`（校验当前密码并经 Mailer
+发送 `email_change` 确认邮件）与 `ConfirmEmailChange`（消费 `email_change_tokens`
+中的单次哈希 token，并携带 `verified_at` 与 `expected_current_email` 调用
+User 更新邮箱）完成。
 
 所有 Argon2 哈希和校验都受进程内 weighted semaphore 保护。容量由 `password.maxConcurrency` 配置（默认 4），当前每项 Argon2 工作使用一个权重，因此等同于每个 Authenticator 实例固定数量的并发 slot，而不是全集群共享上限。slot 满时请求等待，context 超时或取消时退出等待；semaphore 本身不提供独立的有界请求队列，外层 API rate limiter 负责限制进入量。
 
@@ -97,7 +100,9 @@ object key 重新签发 presigned PUT URL；重试不会再次创建 asset 或�
 
 ## Message
 
-监听 `:3002`，拥有消息、附件、提及和回复关系。创建、读取、更新和删除操作先调用 Guild 授权。列表使用 `before`、`after` 或 `around` 消息 ID 游标分页。DM 频道列表使用 opaque `cursor` / `next_cursor`（按 channel id 降序）。当前没有反应或自定义 emoji RPC。
+监听 `:3002`，拥有消息、附件、提及、回复关系、Unicode emoji 反应、消息置顶以及按用户保存的 Guild/频道通知偏好。创建、读取、更新和删除操作先调用 Guild 授权。列表使用 `before`、`after` 或 `around` 消息 ID 游标分页。DM 频道列表按 `(last_activity_at DESC, id DESC)` 排序，使用 opaque 复合 `cursor` / `next_cursor`，并返回 `last_message_id` 与 `last_activity_at`。`AddReaction`、`RemoveReaction`、`ListReactionUsers` 管理 Unicode emoji 反应（受 `limits.reactionsPerMessage` 限制，默认 20），并在读取消息时聚合填充 `reactions`（`count`、`me`）；暂未实现自定义 emoji。`PinMessage`、`UnpinMessage`、`ListPinnedMessages` 在 Guild 频道要求 `MANAGE_MESSAGES` 权限（DM 要求参与者身份并检查拉黑状态），受 `limits.pinnedMessagesPerChannel` 限制（默认 50）。`DeleteMessage` 会自动取消置顶并同时发出 `message.unpinned` 与 `message.deleted`。`TriggerTyping` 通过 Kafka 尽力而为发布临时事件 `typing.started`（DM 跳过发送者自身）。`ListNotificationSettings` 与 `UpdateNotificationSetting` 管理保存在 `user_notification_settings` 中的 presence-aware 部分更新通知/静音设置，随 `GetUserReadyState` 返回，并通过 `notification.setting.updated` 跨设备同步。
+
+Media 通过 `AttachAssetReferences` 与 `SyncAssetReferences` 在 `asset_references` 中维护 User、Guild、Message 的活跃资源引用。`CleanupExpired` 负责过期 `CREATED` 上传、将卡住的 `COMPLETING` 标记失败、对超出 `ready_at` / `unreferenced_at` 宽限期的孤儿 `READY` 资产执行软删除与对象删除（跳过迁移前时间戳为 0 的存量资产），并清理过期的 `media_idempotency_keys`。Media 的数据库迁移已拆分为独立二进制 `services/media/v1/cmd/migrate`（`migrate-media`）。
 
 内部消息对象只携带 `author_id`，不嵌入 User profile。API 在组装公开
 `ListMessages` 响应时批量加载去重后的作者资料。单条消息 RPC 将 profile 作为响应附加数据返回，

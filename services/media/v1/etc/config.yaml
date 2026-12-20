@@ -42,6 +42,8 @@ media:
   maxUploadSizeBytes: 524288000
   maxActiveUploadsPerUser: 5
   stagingCleanupIntervalSeconds: 300
+  unattachedReadyAssetTTLSeconds: 86400
+  unreferencedReadyAssetGraceSeconds: 3600
   imageProcessingTimeoutMs: 30000
   maxConcurrentImageProcessing: 4
   imageConstraints:

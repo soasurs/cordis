@@ -18,6 +18,7 @@ type MailerConfig struct {
 	From                 string     `json:",optional"`
 	PasswordResetURL     string     `json:",optional"`
 	EmailVerificationURL string     `json:",optional"`
+	EmailChangeURL       string     `json:",optional"`
 	SMTP                 SMTPConfig `json:",optional"`
 }
 

@@ -4,11 +4,13 @@ import (
 	"context"
 	"testing"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	userv1 "github.com/soasurs/cordis/gen/user/v1"
+	"github.com/soasurs/cordis/pkg/rpcerror"
 	"github.com/soasurs/cordis/services/user/v1/internal/model"
 )
 
@@ -147,4 +149,88 @@ func TestUpdateEmailSameAddressKeepsVerification(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "same@example.com", resp.GetUser().GetEmail())
 	require.Equal(t, int64(4001), resp.GetUser().GetEmailVerifiedAt())
+}
+
+func TestUpdateEmailVerifiedGuardAndErrors(t *testing.T) {
+	t.Run("atomic verified email switch", func(t *testing.T) {
+		store := newFakeStore()
+		store.user = &model.User{UserID: 1001, Email: "old@example.com", EmailVerifiedAt: 100}
+		server := newTestUserServer(t, store)
+
+		req := new(userv1.UpdateEmailRequest)
+		req.SetUserId(1001)
+		req.SetEmail("New@Example.com")
+		req.SetVerifiedAt(5001)
+		req.SetExpectedCurrentEmail("Old@Example.com")
+
+		resp, err := server.UpdateEmail(context.Background(), req)
+		require.NoError(t, err)
+		require.Equal(t, "new@example.com", resp.GetUser().GetEmail())
+		require.Equal(t, int64(5001), resp.GetUser().GetEmailVerifiedAt())
+	})
+
+	t.Run("expected current email mismatch", func(t *testing.T) {
+		store := newFakeStore()
+		store.user = &model.User{UserID: 1001, Email: "changed@example.com", EmailVerifiedAt: 100}
+		server := newTestUserServer(t, store)
+
+		req := new(userv1.UpdateEmailRequest)
+		req.SetUserId(1001)
+		req.SetEmail("new@example.com")
+		req.SetVerifiedAt(5001)
+		req.SetExpectedCurrentEmail("old@example.com")
+
+		_, err := server.UpdateEmail(context.Background(), req)
+		require.Equal(t, codes.FailedPrecondition, status.Code(err))
+		info, ok := rpcerror.Parse(err)
+		require.True(t, ok)
+		require.Equal(t, rpcerror.UserEmailMismatch, info.Reason)
+	})
+
+	t.Run("duplicate email returns already exists", func(t *testing.T) {
+		store := newFakeStore()
+		store.user = &model.User{UserID: 1001, Email: "old@example.com"}
+		store.updateEmailErr = &pgconn.PgError{Code: "23505", ConstraintName: "users_email_active_idx"}
+		server := newTestUserServer(t, store)
+
+		req := new(userv1.UpdateEmailRequest)
+		req.SetUserId(1001)
+		req.SetEmail("taken@example.com")
+
+		_, err := server.UpdateEmail(context.Background(), req)
+		require.Equal(t, codes.AlreadyExists, status.Code(err))
+		info, ok := rpcerror.Parse(err)
+		require.True(t, ok)
+		require.Equal(t, rpcerror.UserEmailAlreadyExists, info.Reason)
+	})
+
+	t.Run("negative verified_at rejected", func(t *testing.T) {
+		store := newFakeStore()
+		store.user = &model.User{UserID: 1001, Email: "old@example.com"}
+		server := newTestUserServer(t, store)
+
+		req := new(userv1.UpdateEmailRequest)
+		req.SetUserId(1001)
+		req.SetEmail("new@example.com")
+		req.SetVerifiedAt(-1)
+
+		_, err := server.UpdateEmail(context.Background(), req)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+	})
+}
+
+func TestMarkEmailVerifiedNormalizesEmail(t *testing.T) {
+	store := newFakeStore()
+	store.user = &model.User{UserID: 1001, Email: "user@example.com"}
+	server := newTestUserServer(t, store)
+
+	req := new(userv1.MarkEmailVerifiedRequest)
+	req.SetUserId(1001)
+	req.SetEmail("  User@Example.COM ")
+	req.SetVerifiedAt(4001)
+
+	resp, err := server.MarkEmailVerified(context.Background(), req)
+	require.NoError(t, err)
+	require.True(t, resp.GetOk())
+	require.Equal(t, int64(4001), store.user.EmailVerifiedAt)
 }

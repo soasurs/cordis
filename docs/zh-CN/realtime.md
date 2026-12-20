@@ -43,7 +43,7 @@ Gateway 实例身份包含 ID 与 generation，可区分同名进程重启。逻
 
 Gateway 对非法输入返回带稳定 code 的 `error` 事件：空更新为 `presence_update_empty`，非法 status 为 `presence_status_invalid`，非法 client state 为 `presence_client_state_invalid`。Session 和 Presence 内部服务也会以 `InvalidArgument` 拒绝绕过 Gateway 的非法值。
 
-`ready` payload 的 `presence_preference` 提供当前用户私有的 `status` 和偏好 `version`；`presences` 数组包含用户本人和所有去重后的 DM 对端，但不包含全部 Guild 成员。每项提供 `user_id`、公开 `status`、`last_seen_at` 和公开状态 `version`；WebSocket JSON 中的 ID 与 version 都是十进制字符串。客户端应分别维护偏好 version，并为每个用户保留已见过的最大公开状态 version，仅当后续事件 version 更大时应用。这样即使 READY 组装期间缓冲的事件与快照代表同一次变化，也不会回退状态。
+`ready` payload 除 `presence_preference` 与 `presences` 外，还包含 `notification_settings`（用户的 Guild/频道静音与通知偏好）以及 DM 频道活跃字段（`last_message_id`、`last_activity_at`）。`presence_preference` 提供当前用户私有的 `status` 和偏好 `version`；`presences` 数组包含用户本人和所有去重后的 DM 对端，但不包含全部 Guild 成员。每项提供 `user_id`、公开 `status`、`last_seen_at` 和公开状态 `version`；WebSocket JSON 中的 ID 与 version 都是十进制字符串。客户端应分别维护偏好 version，并为每个用户保留已见过的最大公开状态 version，仅当后续事件 version 更大时应用。这样即使 READY 组装期间缓冲的事件与快照代表同一次变化，也不会回退状态。
 
 用户偏好变化后，私有的 `presence.preference.updated` 只沿 user route 同步到该用户的全部 Session，携带真实 `status` 和独立单调递增的 `version`，不会暴露给 Guild 成员或好友。公开的 `presence.updated` 仍将 `invisible` 投影为 offline。Session 节点会在 WebSocket 投递前按用户和事件幂等键消除 Guild 与 user 重叠路由造成的重复；客户端仍需按 version 处理回放和至少一次投递。
 
@@ -93,3 +93,5 @@ sequenceDiagram
 ```
 
 Dispatcher 为每个领域 topic 使用独立 consumer group 与消费循环，并为每个当前分配的 partition 维护一个长期存在的串行 worker；共享路由和 Session 连接池，对同一事件的多个目标 Session 节点执行有界并发分发。因此一个 topic 的积压、重试或 rebalance 不会阻塞其他 topic，单个 partition 的 retry 也不会阻塞同 topic 的其他 partition。事件在 Dispatcher 重试下是至少一次语义；Session 节点维护进程内分片多代 `idempotency_key` 去重与 `stream_sequence` 水位过滤，但节点重启后仍可能短暂重放，客户端应继续容忍重复。
+
+对于 `typing.started` 等临时事件，`EventEnvelope.ephemeral = true`。Dispatcher 在投递失败时直接丢弃而不触发 Kafka 重试；Session 跳过幂等去重、水位过滤、sequence 分配与回放缓冲，当 binding 发送队列已满时静默丢弃而不关闭连接。Gateway 在 `sequence == 0` 时省略 JSON 中的 `s` 字段，且不推进 `highestSequence`。

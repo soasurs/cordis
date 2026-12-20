@@ -119,6 +119,154 @@ func TestDispatchRecordRejectsUnderscoreEventName(t *testing.T) {
 	require.True(t, permanent)
 }
 
+type captureSessionClient struct {
+	sessionv1.SessionServiceClient
+	guildMessageReqs []*sessionv1.DispatchGuildMessageEventRequest
+	userReqs         []*sessionv1.DispatchUserEventRequest
+	err              error
+}
+
+func (c *captureSessionClient) DispatchGuildMessageEvent(_ context.Context, req *sessionv1.DispatchGuildMessageEventRequest, _ ...grpc.CallOption) (*sessionv1.DispatchGuildMessageEventResponse, error) {
+	c.guildMessageReqs = append(c.guildMessageReqs, req)
+	return new(sessionv1.DispatchGuildMessageEventResponse), c.err
+}
+
+func (c *captureSessionClient) DispatchUserEvent(_ context.Context, req *sessionv1.DispatchUserEventRequest, _ ...grpc.CallOption) (*sessionv1.DispatchUserEventResponse, error) {
+	c.userReqs = append(c.userReqs, req)
+	return new(sessionv1.DispatchUserEventResponse), c.err
+}
+
+type staticNodeResolver struct {
+	kind  discovery.RouteKind
+	id    int64
+	nodes []discovery.Node
+}
+
+func (r *staticNodeResolver) Resolve(_ context.Context, kind discovery.RouteKind, id int64) ([]discovery.Node, error) {
+	r.kind = kind
+	r.id = id
+	return r.nodes, nil
+}
+
+func TestDispatchRecordRoutesReactionsPinsAndNotificationSettings(t *testing.T) {
+	tests := []struct {
+		name      string
+		eventType string
+		data      string
+		wantKind  discovery.RouteKind
+		wantID    int64
+		isGuild   bool
+	}{
+		{
+			name:      "guild reaction added",
+			eventType: realtime.EventMessageReactionAdded,
+			data:      `{"guild_id":"8001","channel_id":"7001","message_id":"100","actor_user_id":"10","emoji":"👍","count":1}`,
+			wantKind:  discovery.RouteGuild,
+			wantID:    8001,
+			isGuild:   true,
+		},
+		{
+			name:      "dm reaction removed",
+			eventType: realtime.EventMessageReactionRemoved,
+			data:      `{"user_id":"1001","channel_id":"7001","message_id":"100","actor_user_id":"2002","emoji":"👍","count":0}`,
+			wantKind:  discovery.RouteUser,
+			wantID:    1001,
+		},
+		{
+			name:      "guild message pinned",
+			eventType: realtime.EventMessagePinned,
+			data:      `{"guild_id":"8001","channel_id":"7001","message_id":"100","pinned_by_user_id":"10","pinned_at":1}`,
+			wantKind:  discovery.RouteGuild,
+			wantID:    8001,
+			isGuild:   true,
+		},
+		{
+			name:      "dm message unpinned",
+			eventType: realtime.EventMessageUnpinned,
+			data:      `{"user_id":"1001","channel_id":"7001","message_id":"100"}`,
+			wantKind:  discovery.RouteUser,
+			wantID:    1001,
+		},
+		{
+			name:      "notification setting updated",
+			eventType: realtime.EventNotificationSettingUpdated,
+			data:      `{"user_id":"1001","scope_type":1,"target_id":"8001","muted":true}`,
+			wantKind:  discovery.RouteUser,
+			wantID:    1001,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := &captureSessionClient{}
+			resolver := &staticNodeResolver{nodes: []discovery.Node{{ID: "s1", RPCAddress: "addr-1"}}}
+			srv := &Server{
+				resolver: resolver,
+				clients:  map[string]sessionv1.SessionServiceClient{"addr-1": client},
+			}
+			value := fmt.Appendf(nil, `{"t":"%s","d":%s,"idempotency_key":"10"}`, tt.eventType, tt.data)
+			permanent, err := srv.dispatchRecord(t.Context(), &kgo.Record{Value: value})
+			require.NoError(t, err)
+			require.False(t, permanent)
+			require.Equal(t, tt.wantKind, resolver.kind)
+			require.Equal(t, tt.wantID, resolver.id)
+			if tt.isGuild {
+				require.Len(t, client.guildMessageReqs, 1)
+				require.False(t, client.guildMessageReqs[0].GetEvent().GetEphemeral())
+			} else {
+				require.Len(t, client.userReqs, 1)
+				require.False(t, client.userReqs[0].GetEvent().GetEphemeral())
+			}
+		})
+	}
+
+	// Missing user_id on notification.setting.updated is permanent error
+	srv := &Server{resolver: &fakeResolver{}}
+	permanent, err := srv.dispatchRecord(t.Context(), &kgo.Record{
+		Value: []byte(`{"t":"` + realtime.EventNotificationSettingUpdated + `","d":{"scope_type":1,"target_id":"8001"},"idempotency_key":"10"}`),
+	})
+	require.Error(t, err)
+	require.True(t, permanent)
+}
+
+func TestDispatchRecordTypingStartedIsEphemeralAndDropsOnError(t *testing.T) {
+	t.Run("guild typing sets ephemeral", func(t *testing.T) {
+		client := &captureSessionClient{}
+		resolver := &staticNodeResolver{nodes: []discovery.Node{{ID: "s1", RPCAddress: "addr-1"}}}
+		srv := &Server{resolver: resolver, clients: map[string]sessionv1.SessionServiceClient{"addr-1": client}}
+		value := []byte(`{"t":"` + realtime.EventTypingStarted + `","d":{"guild_id":"8001","channel_id":"7001","actor_user_id":"10"},"idempotency_key":"11"}`)
+		permanent, err := srv.dispatchRecord(t.Context(), &kgo.Record{Value: value})
+		require.NoError(t, err)
+		require.False(t, permanent)
+		require.Equal(t, discovery.RouteGuild, resolver.kind)
+		require.Len(t, client.guildMessageReqs, 1)
+		require.True(t, client.guildMessageReqs[0].GetEvent().GetEphemeral())
+	})
+
+	t.Run("dm typing sets ephemeral", func(t *testing.T) {
+		client := &captureSessionClient{}
+		resolver := &staticNodeResolver{nodes: []discovery.Node{{ID: "s1", RPCAddress: "addr-1"}}}
+		srv := &Server{resolver: resolver, clients: map[string]sessionv1.SessionServiceClient{"addr-1": client}}
+		value := []byte(`{"t":"` + realtime.EventTypingStarted + `","d":{"user_id":"1001","channel_id":"7001","actor_user_id":"2002"},"idempotency_key":"12"}`)
+		permanent, err := srv.dispatchRecord(t.Context(), &kgo.Record{Value: value})
+		require.NoError(t, err)
+		require.False(t, permanent)
+		require.Equal(t, discovery.RouteUser, resolver.kind)
+		require.Len(t, client.userReqs, 1)
+		require.True(t, client.userReqs[0].GetEvent().GetEphemeral())
+	})
+
+	t.Run("dispatch error is dropped without retry", func(t *testing.T) {
+		client := &captureSessionClient{err: errors.New("session unavailable")}
+		resolver := &staticNodeResolver{nodes: []discovery.Node{{ID: "s1", RPCAddress: "addr-1"}}}
+		srv := &Server{resolver: resolver, clients: map[string]sessionv1.SessionServiceClient{"addr-1": client}}
+		value := []byte(`{"t":"` + realtime.EventTypingStarted + `","d":{"guild_id":"8001","channel_id":"7001","actor_user_id":"10"},"idempotency_key":"13"}`)
+		permanent, err := srv.dispatchRecord(t.Context(), &kgo.Record{Value: value})
+		require.NoError(t, err)
+		require.False(t, permanent)
+	})
+}
+
 func TestDispatchRecordRejectsInvalidIdempotencyKey(t *testing.T) {
 	server := &Server{resolver: &fakeResolver{}}
 	values := []string{"", "abc", "0", "-1", "+1", "01", "999999999999999999999999"}

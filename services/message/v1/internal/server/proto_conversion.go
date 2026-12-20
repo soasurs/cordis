@@ -23,6 +23,35 @@ func messageToProto(message *model.Message) *messagev1.Message {
 	result.SetMentionUserIds(message.Mentions.UserIDs)
 	result.SetMentionRoleIds(message.Mentions.RoleIDs)
 	result.SetMentionEveryone(message.Mentions.Everyone)
+	if len(message.Reactions) > 0 {
+		reactions := make([]*messagev1.MessageReaction, 0, len(message.Reactions))
+		for _, r := range message.Reactions {
+			reactions = append(reactions, messageReactionToProto(r))
+		}
+		result.SetReactions(reactions)
+	}
+	result.SetPinned(message.Pinned)
+	return result
+}
+
+func messageReactionToProto(reaction model.MessageReaction) *messagev1.MessageReaction {
+	result := new(messagev1.MessageReaction)
+	result.SetEmoji(reaction.Emoji)
+	result.SetCount(reaction.Count)
+	result.SetMe(reaction.Me)
+	return result
+}
+
+func notificationSettingToProto(setting *model.NotificationSetting) *messagev1.NotificationSetting {
+	result := new(messagev1.NotificationSetting)
+	result.SetScopeType(messagev1.NotificationScopeType(setting.ScopeType))
+	result.SetTargetId(setting.TargetID)
+	result.SetNotificationLevel(messagev1.NotificationLevel(setting.NotificationLevel))
+	result.SetMuted(setting.Muted)
+	result.SetMutedUntil(setting.MutedUntil)
+	result.SetSuppressEveryone(setting.SuppressEveryone)
+	result.SetSuppressRoles(setting.SuppressRoles)
+	result.SetUpdatedAt(setting.UpdatedAt)
 	return result
 }
 

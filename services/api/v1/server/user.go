@@ -131,21 +131,26 @@ func (s *userServer) GetAvatarUploadConstraints(
 	return resp, nil
 }
 
-func (s *userServer) UpdateEmail(ctx context.Context, req *apiv1.UpdateEmailRequest) (*apiv1.UpdateEmailResponse, error) {
+func (s *userServer) RequestEmailChange(ctx context.Context, req *apiv1.RequestEmailChangeRequest) (*apiv1.RequestEmailChangeResponse, error) {
 	auth, err := authenticate(ctx, s.svcCtx.AuthenticatorClient)
 	if err != nil {
 		return nil, err
 	}
+	if err := checkUserPolicy(ctx, apiratelimit.PolicyEmailChangeUser, auth.GetUserId()); err != nil {
+		return nil, err
+	}
 
-	svcReq := new(userv1.UpdateEmailRequest)
+	svcReq := new(authenticatorv1.RequestEmailChangeRequest)
 	svcReq.SetUserId(auth.GetUserId())
-	svcReq.SetEmail(req.GetEmail())
-	svcResp, err := s.svcCtx.UserClient.UpdateEmail(ctx, svcReq)
+	svcReq.SetCurrentSessionId(auth.GetSessionId())
+	svcReq.SetCurrentPassword(req.GetCurrentPassword())
+	svcReq.SetNewEmail(req.GetNewEmail())
+	svcResp, err := s.svcCtx.AuthenticatorClient.RequestEmailChange(ctx, svcReq)
 	if err != nil {
 		return nil, apierror.FromRPC(err)
 	}
-	resp := new(apiv1.UpdateEmailResponse)
-	resp.SetUser(userToAPI(svcResp.GetUser()))
+	resp := new(apiv1.RequestEmailChangeResponse)
+	resp.SetOk(svcResp.GetOk())
 	return resp, nil
 }
 

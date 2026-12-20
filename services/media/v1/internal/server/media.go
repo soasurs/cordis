@@ -305,7 +305,10 @@ func (s *MediaServer) completeLocked(
 				return nil, err
 			}
 		}
+		now := time.Now().UnixMilli()
 		asset.Status = store.StatusReady
+		asset.ReadyAt = now
+		asset.UnreferencedAt = 0
 		if err := assetStore.UpdateAsset(ctx, asset); err != nil {
 			return nil, fmt.Errorf("update asset to ready: %w", err)
 		}
@@ -372,11 +375,14 @@ func (s *MediaServer) publishImage(
 		return nil, errProcessingFailed
 	}
 
+	now := time.Now().UnixMilli()
 	asset.PublishedKey = result.PublishedKey
 	asset.Width = result.Width
 	asset.Height = result.Height
 	asset.Blurhash = result.Blurhash
 	asset.Status = store.StatusReady
+	asset.ReadyAt = now
+	asset.UnreferencedAt = 0
 	asset.ErrorMessage = ""
 	if err := assetStore.UpdateAsset(ctx, asset); err != nil {
 		return nil, fmt.Errorf("update asset to ready: %w", err)

@@ -165,6 +165,7 @@ services:
       - ./config/user.yaml:/etc/cordis/user.yaml:ro
       - ./config/authenticator.yaml:/etc/cordis/authenticator.yaml:ro
       - ./config/guild.yaml:/etc/cordis/guild.yaml:ro
+      - ./config/media.yaml:/etc/cordis/media.yaml:ro
       - ./config/message.yaml:/etc/cordis/message.yaml:ro
     depends_on:
       postgres:
@@ -176,6 +177,7 @@ services:
         /app/bin/migrate-user -c /etc/cordis/user.yaml
         /app/bin/migrate-authenticator -c /etc/cordis/authenticator.yaml
         /app/bin/migrate-guild -c /etc/cordis/guild.yaml
+        /app/bin/migrate-media -c /etc/cordis/media.yaml
         /app/bin/migrate-message -c /etc/cordis/message.yaml
 
   mailpit:
@@ -197,6 +199,7 @@ services:
     command: ["/app/bin/mailer", "-c", "/etc/cordis/config.yaml"]
     environment:
       CORDIS_EMAIL_VERIFICATION_URL: ${CORDIS_EMAIL_VERIFICATION_URL:-http://localhost:5173/verify-email}
+      CORDIS_EMAIL_CHANGE_URL: ${CORDIS_EMAIL_CHANGE_URL:-http://localhost:5173/confirm-email-change}
       CORDIS_PASSWORD_RESET_URL: ${CORDIS_PASSWORD_RESET_URL:-http://localhost:5173/reset-password}
     volumes:
       - ./config/mailer.yaml:/etc/cordis/config.yaml:ro

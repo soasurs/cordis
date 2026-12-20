@@ -319,6 +319,9 @@ func (s *guildServer) DeleteGuild(ctx context.Context, req *guildv1.DeleteGuildR
 	if err != nil {
 		return nil, mapStoreError(err)
 	}
+	if deleted != nil && deleted.IconAssetID > 0 {
+		s.syncGuildIconReferenceBestEffort(ctx, deleted.ID, 0)
+	}
 
 	resp := new(guildv1.DeleteGuildResponse)
 	resp.SetOk(true)

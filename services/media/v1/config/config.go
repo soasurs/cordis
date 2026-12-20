@@ -73,17 +73,19 @@ func (c ObjectStoreConfig) ToObjectStoreConfig(bucket string) objectstore.Config
 }
 
 type MediaConfig struct {
-	UploadSessionTTLSeconds       int                              `json:",default=900"`
-	PresignedURLTTLSeconds        int                              `json:",default=900"`
-	MaxUploadSizeBytes            int64                            `json:",default=524288000"`
-	MaxActiveUploadsPerUser       int64                            `json:",default=5"`
-	StagingCleanupIntervalSeconds int                              `json:",default=300"`
-	ImageProcessingTimeoutMs      int                              `json:",default=30000"`
-	MaxConcurrentImageProcessing  int64                            `json:",default=4"`
-	ImageConstraints              ImageConstraintsConfig           `json:",optional"`
-	AttachmentImageInspection     AttachmentImageInspectionProfile `json:",optional"`
-	AttachmentAccessMode          string                           `json:",default=public"`
-	AttachmentDownloadTTLSeconds  int                              `json:",default=86400"`
+	UploadSessionTTLSeconds            int                              `json:",default=900"`
+	PresignedURLTTLSeconds             int                              `json:",default=900"`
+	MaxUploadSizeBytes                 int64                            `json:",default=524288000"`
+	MaxActiveUploadsPerUser            int64                            `json:",default=5"`
+	StagingCleanupIntervalSeconds      int                              `json:",default=300"`
+	UnattachedReadyAssetTTLSeconds     int64                            `json:",default=86400"`
+	UnreferencedReadyAssetGraceSeconds int64                            `json:",default=3600"`
+	ImageProcessingTimeoutMs           int                              `json:",default=30000"`
+	MaxConcurrentImageProcessing       int64                            `json:",default=4"`
+	ImageConstraints                   ImageConstraintsConfig           `json:",optional"`
+	AttachmentImageInspection          AttachmentImageInspectionProfile `json:",optional"`
+	AttachmentAccessMode               string                           `json:",default=public"`
+	AttachmentDownloadTTLSeconds       int                              `json:",default=86400"`
 }
 
 // ImageConstraintsConfig holds per-purpose image upload limits enforced by Media.
@@ -197,6 +199,20 @@ func (c MediaConfig) StagingCleanupInterval() int64 {
 		return 300
 	}
 	return int64(c.StagingCleanupIntervalSeconds)
+}
+
+func (c MediaConfig) UnattachedReadyAssetTTL() time.Duration {
+	if c.UnattachedReadyAssetTTLSeconds <= 0 {
+		return 24 * time.Hour
+	}
+	return time.Duration(c.UnattachedReadyAssetTTLSeconds) * time.Second
+}
+
+func (c MediaConfig) UnreferencedReadyAssetGrace() time.Duration {
+	if c.UnreferencedReadyAssetGraceSeconds <= 0 {
+		return time.Hour
+	}
+	return time.Duration(c.UnreferencedReadyAssetGraceSeconds) * time.Second
 }
 
 func (c MediaConfig) ImageProcessingTimeout() time.Duration {

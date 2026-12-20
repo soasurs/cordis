@@ -118,6 +118,8 @@ WebSocket JSON 中的 Snowflake ID 使用十进制字符串。`ready` 和领域�
 
 公开 API 通过 `apierror.FromRPC` 映射已知错误，并附加 `api.v1.PublicErrorInfo`。未知错误不会泄露内部实现细节。Gateway 和 Presence 的部分校验目前仍直接使用普通 gRPC status。
 
+邮箱换绑与限流流程新增内部 reason `invalid_email_change_token`、`email_change_rate_limited` 和 `email_mismatch`，并新增 `request.failed_precondition`、`rate_limit.exceeded` 等公开错误码。分页游标新增 `reaction_users` 类型，并将 `dm_channels` 游标扩展为 `(last_activity_at, id)` 复合键。
+
 ## 鉴权边界
 
 公开业务请求携带 actor user ID 到内部服务。Authenticator 校验凭证并签发 token；Gateway 的 IDENTIFY/RESUME 由 Session 调用 Authenticator 验证 access token 或原子兑换 Gateway ticket。浏览器 API 使用 HttpOnly Cookie 和透明刷新，原生客户端使用 Bearer access token 和显式 Refresh；完整轮换与客户端约定见[认证与令牌轮换](authentication.md)。Guild 是成员、角色和频道权限的权威来源，Message 和 Session 不复制权限算法，而是调用 Guild 授权接口。

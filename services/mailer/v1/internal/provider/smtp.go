@@ -26,6 +26,7 @@ type SMTPConfig struct {
 	Timeout              time.Duration
 	PasswordResetURL     string
 	EmailVerificationURL string
+	EmailChangeURL       string
 }
 
 // SMTP delivers rendered transactional emails over SMTP.
@@ -39,6 +40,7 @@ type SMTP struct {
 	timeout              time.Duration
 	passwordResetURL     *url.URL
 	emailVerificationURL *url.URL
+	emailChangeURL       *url.URL
 }
 
 // NewSMTP validates config without making a network connection.
@@ -66,6 +68,13 @@ func NewSMTP(cfg SMTPConfig) (*SMTP, error) {
 	if err != nil {
 		return nil, err
 	}
+	emailChangeURL := emailVerificationURL
+	if strings.TrimSpace(cfg.EmailChangeURL) != "" {
+		emailChangeURL, err = parseTemplateURL("email change", cfg.EmailChangeURL)
+		if err != nil {
+			return nil, err
+		}
+	}
 
 	return &SMTP{
 		address:              address,
@@ -77,6 +86,7 @@ func NewSMTP(cfg SMTPConfig) (*SMTP, error) {
 		timeout:              cfg.Timeout,
 		passwordResetURL:     passwordResetURL,
 		emailVerificationURL: emailVerificationURL,
+		emailChangeURL:       emailChangeURL,
 	}, nil
 }
 
@@ -160,6 +170,10 @@ func (p *SMTP) render(recipient *stdmail.Address, template string, variables map
 		subject = "Verify your Cordis email"
 		introduction = "Verify your email address to finish setting up your Cordis account:"
 		templateURL = p.emailVerificationURL
+	case cordismail.TemplateEmailChange:
+		subject = "Confirm your new Cordis email"
+		introduction = "Confirm your new email address for your Cordis account:"
+		templateURL = p.emailChangeURL
 	case cordismail.TemplatePasswordReset:
 		subject = "Reset your Cordis password"
 		introduction = "Use this link to reset your Cordis password:"

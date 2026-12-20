@@ -69,12 +69,30 @@ func testUsers(t *testing.T, store Store) {
 	require.NoError(t, err)
 	require.True(t, available)
 
-	updated, err := store.UpdateUserEmail(ctx, userID, "alice2@example.com")
+	updated, err := store.UpdateUserEmail(ctx, UpdateUserEmailParams{UserID: userID, Email: "alice2@example.com"})
 	require.NoError(t, err)
 	require.Equal(t, "alice2@example.com", updated.Email)
 	require.True(t, updated.UpdatedAt > 0)
-	_, err = store.UpdateUserEmail(ctx, 9999, "nobody@example.com")
+	_, err = store.UpdateUserEmail(ctx, UpdateUserEmailParams{UserID: 9999, Email: "nobody@example.com"})
 	require.ErrorIs(t, err, sql.ErrNoRows)
+
+	_, err = store.UpdateUserEmail(ctx, UpdateUserEmailParams{
+		UserID:               userID,
+		Email:                "alice3@example.com",
+		ExpectedCurrentEmail: "wrong@example.com",
+	})
+	require.ErrorIs(t, err, ErrEmailMismatch)
+
+	verifiedAt := int64(99999)
+	updated, err = store.UpdateUserEmail(ctx, UpdateUserEmailParams{
+		UserID:               userID,
+		Email:                "alice3@example.com",
+		VerifiedAt:           verifiedAt,
+		ExpectedCurrentEmail: "alice2@example.com",
+	})
+	require.NoError(t, err)
+	require.Equal(t, "alice3@example.com", updated.Email)
+	require.Equal(t, verifiedAt, updated.EmailVerifiedAt)
 }
 
 func testUserProfiles(t *testing.T, store Store) {
@@ -159,7 +177,7 @@ func testTransact(t *testing.T, store Store) {
 	require.Equal(t, "Tx", profile.Name)
 
 	err = store.Transact(ctx, func(tx Store) error {
-		if _, err := tx.UpdateUserEmail(ctx, userID, "rollback@example.com"); err != nil {
+		if _, err := tx.UpdateUserEmail(ctx, UpdateUserEmailParams{UserID: userID, Email: "rollback@example.com"}); err != nil {
 			return err
 		}
 		return errors.New("force rollback")
@@ -211,7 +229,7 @@ func testEmailVerification(t *testing.T, store Store) {
 	require.Equal(t, int64(4001), loaded.EmailVerifiedAt)
 
 	// Changing the email clears the verification state.
-	updated, err := store.UpdateUserEmail(ctx, userID, "changed@example.com")
+	updated, err := store.UpdateUserEmail(ctx, UpdateUserEmailParams{UserID: userID, Email: "changed@example.com"})
 	require.NoError(t, err)
 	require.Zero(t, updated.EmailVerifiedAt)
 	loaded, err = store.GetUser(ctx, userID)

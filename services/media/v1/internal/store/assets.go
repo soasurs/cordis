@@ -102,6 +102,8 @@ func updateAsset(ctx context.Context, q queryer, asset *Asset) error {
 		asset.Height,
 		asset.Blurhash,
 		asset.ErrorMessage,
+		asset.ReadyAt,
+		asset.UnreferencedAt,
 		asset.UpdatedAt,
 		asset.ID,
 	)

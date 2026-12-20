@@ -26,6 +26,8 @@ API 的 `inbound` 配置同时控制 HTTP 超时和 header 限制、HTTP 总 bod
 - OpenTelemetry：RPC 服务可通过 `CORDIS_OTEL_ENDPOINT` 输出 trace。`pkg/database.NewPostgres` 使用 `github.com/XSAM/otelsql` 包装 Postgres 连接；Message、User、Authenticator、Media 与 Guild 的原生 pgx pool（`pkg/database.NewPostgresPool`）使用 `github.com/exaring/otelpgx`。两条路径都会让带 request context 的 Store SQL 成为当前 RPC span 的子 span。原生 pool 保持 pgxpool 默认的空闲连接行为，不把 `MaxIdleConns` 映射为 `MinIdleConns`。
 - Authenticator 的 TOTP secret 使用独立的 `CORDIS_TOTP_ENCRYPTION_KEY` 以 AES-256-GCM 加密；该值是 Base64 编码的 32 字节随机密钥，不能与 JWT 密钥复用。
 - Guild、User、Message 使用同一 `CORDIS_CURSOR_SECRET`（至少 32 字节）对 opaque list cursor 做 HMAC 签名。
+- Mailer 通过 `CORDIS_EMAIL_CHANGE_URL` 构造邮箱换绑确认链接（未配置时回退至邮箱验证链接）。
+- Media 数据库迁移通过独立的 `migrate-media` 二进制（`services/media/v1/cmd/migrate`）执行。
 - Prometheus：go-zero dev server 或 API 自有 observability 配置提供指标。
 
 ## 常用命令

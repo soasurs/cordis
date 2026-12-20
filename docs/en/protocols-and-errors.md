@@ -149,6 +149,12 @@ use `apierror.FromRPC` to produce public codes and `api.v1.PublicErrorInfo`
 without exposing unknown internal errors. Some Gateway and Presence validation
 still uses plain gRPC status errors.
 
+Email-change and rate-limit flows add internal reasons
+`invalid_email_change_token`, `email_change_rate_limited`, and
+`email_mismatch`, mapped to public codes including `request.failed_precondition`
+and `rate_limit.exceeded`. List pagination also defines the `reaction_users` cursor
+kind and extends `dm_channels` cursors with `(last_activity_at, id)`.
+
 Authenticator owns credential verification and token issuance. Session calls
 Authenticator to verify access tokens or atomically redeem Gateway tickets for
 IDENTIFY/RESUME. Browser API calls use HttpOnly cookies and transparent refresh;

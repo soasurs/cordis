@@ -12,11 +12,8 @@ import (
 	"google.golang.org/grpc"
 
 	mediav1 "github.com/soasurs/cordis/gen/media/v1"
-	"github.com/soasurs/cordis/pkg/database"
-	"github.com/soasurs/cordis/pkg/migration"
 	"github.com/soasurs/cordis/pkg/probe"
 	"github.com/soasurs/cordis/services/media/v1/config"
-	migrations "github.com/soasurs/cordis/services/media/v1/db/migrations"
 	"github.com/soasurs/cordis/services/media/v1/internal/server"
 	"github.com/soasurs/cordis/services/media/v1/internal/svc"
 )
@@ -36,18 +33,8 @@ func main() {
 	if deps.DB != nil {
 		defer deps.DB.Close()
 	}
-	migrationDB, err := database.NewPostgres(cfg.Database)
-	if err != nil {
-		panic(err)
-	}
-	defer migrationDB.Close()
 
 	svcCtx := svc.NewServiceContextWithDependencies(*cfg, deps)
-
-	ctx := context.Background()
-	if err := migration.ApplyNamed(ctx, migrationDB, "media", migrations.FS); err != nil {
-		panic(err)
-	}
 
 	probeState := probe.New()
 	probeState.SetLiveness(true)

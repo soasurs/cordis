@@ -47,6 +47,22 @@ func (f *fakeAuthenticatorClient) ConfirmEmailVerification(_ context.Context, re
 	return f.confirmEmailVerificationResponse, nil
 }
 
+func (f *fakeAuthenticatorClient) RequestEmailChange(_ context.Context, req *authenticatorv1.RequestEmailChangeRequest, _ ...grpc.CallOption) (*authenticatorv1.RequestEmailChangeResponse, error) {
+	f.requestEmailChangeRequest = req
+	if f.requestEmailChangeError != nil {
+		return nil, f.requestEmailChangeError
+	}
+	return f.requestEmailChangeResponse, nil
+}
+
+func (f *fakeAuthenticatorClient) ConfirmEmailChange(_ context.Context, req *authenticatorv1.ConfirmEmailChangeRequest, _ ...grpc.CallOption) (*authenticatorv1.ConfirmEmailChangeResponse, error) {
+	f.confirmEmailChangeRequest = req
+	if f.confirmEmailChangeError != nil {
+		return nil, f.confirmEmailChangeError
+	}
+	return f.confirmEmailChangeResponse, nil
+}
+
 func okBoolResponse[T interface{ SetOk(bool) }](resp T) T {
 	resp.SetOk(true)
 	return resp
@@ -121,4 +137,27 @@ func TestConfirmEmailVerificationForwardsToken(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, resp.GetOk())
 	require.Equal(t, "raw-verify-token", internalClient.confirmEmailVerificationRequest.GetToken())
+}
+
+func TestConfirmEmailChangeForwardsTokenAndMapsError(t *testing.T) {
+	internalClient := &fakeAuthenticatorClient{
+		confirmEmailChangeResponse: okBoolResponse(new(authenticatorv1.ConfirmEmailChangeResponse)),
+	}
+	server := NewAuthenticator(&svc.ServiceContext{AuthenticatorClient: internalClient})
+
+	req := new(apiv1.ConfirmEmailChangeRequest)
+	req.SetToken("raw-change-token")
+	resp, err := server.ConfirmEmailChange(context.Background(), req)
+	require.NoError(t, err)
+	require.True(t, resp.GetOk())
+	require.Equal(t, "raw-change-token", internalClient.confirmEmailChangeRequest.GetToken())
+
+	internalClient.confirmEmailChangeError = rpcerror.New(
+		codes.InvalidArgument,
+		rpcerror.AuthenticatorDomain,
+		rpcerror.AuthenticatorInvalidEmailChangeToken,
+		"invalid or expired email change token",
+	)
+	_, err = server.ConfirmEmailChange(context.Background(), req)
+	require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err))
 }

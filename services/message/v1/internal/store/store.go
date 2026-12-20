@@ -59,11 +59,20 @@ type ListMessagesParams struct {
 	Limit     int
 }
 
+type ListReactionUsersParams struct {
+	MessageID      int64
+	Emoji          string
+	AfterCreatedAt int64
+	AfterUserID    int64
+	Limit          int
+}
+
 type Store interface {
 	Transact(ctx context.Context, fn func(txStore Store) error) error
 	ClaimMessageIdempotency(ctx context.Context, params ClaimMessageIdempotencyParams) (*MessageIdempotencyClaim, error)
 	CreateMessage(ctx context.Context, params CreateMessageParams) (*model.Message, error)
 	GetMessage(ctx context.Context, messageID int64) (*model.Message, error)
+	GetMessageForUpdate(ctx context.Context, messageID int64) (*model.Message, error)
 	ListMessages(ctx context.Context, params ListMessagesParams) ([]*model.Message, error)
 	UpdateMessage(ctx context.Context, params UpdateMessageParams) (*model.Message, error)
 	DeleteMessage(ctx context.Context, messageID, actorUserID int64, hasModPermission bool) (*model.Message, error)
@@ -71,11 +80,31 @@ type Store interface {
 	ListMessageMentions(ctx context.Context, messageID int64) (*model.MessageMentions, error)
 	ListMessagesMentions(ctx context.Context, messageIDs []int64) (map[int64]*model.MessageMentions, error)
 	RebuildExpandedMessageMentions(ctx context.Context, messageID, expectedRevision int64, userIDs []int64) (bool, error)
+	AddMessageReaction(ctx context.Context, messageID, channelID int64, emoji string, userID, createdAt int64) (bool, error)
+	RemoveMessageReaction(ctx context.Context, messageID int64, emoji string, userID int64) (bool, error)
+	CountMessageReactionEmojis(ctx context.Context, messageID int64) (int, error)
+	HasMessageReactionEmoji(ctx context.Context, messageID int64, emoji string) (bool, error)
+	CountMessageReactionUsers(ctx context.Context, messageID int64, emoji string) (int32, error)
+	HasUserMessageReaction(ctx context.Context, messageID int64, emoji string, userID int64) (bool, error)
+	ListMessagesReactions(ctx context.Context, messageIDs []int64, viewerUserID int64) (map[int64][]model.MessageReaction, error)
+	ListReactionUsers(ctx context.Context, params ListReactionUsersParams) ([]model.ReactionUser, error)
+	LockChannelPins(ctx context.Context, channelID int64) error
+	GetPinnedMessage(ctx context.Context, channelID, messageID int64) (pinnedAt int64, ok bool, err error)
+	CountPinnedMessages(ctx context.Context, channelID int64) (int, error)
+	PinMessage(ctx context.Context, channelID, messageID, pinnedByUserID, pinnedAt int64) (bool, error)
+	UnpinMessage(ctx context.Context, channelID, messageID int64) (bool, error)
+	ListPinnedMessageIDs(ctx context.Context, messageIDs []int64) (map[int64]bool, error)
+	ListPinnedMessages(ctx context.Context, channelID int64) ([]*model.PinnedMessage, error)
 	CreateDmChannel(ctx context.Context, channel *model.DmChannel) error
 	GetDmChannel(ctx context.Context, channelID int64) (*model.DmChannel, error)
 	GetDmChannelByPair(ctx context.Context, userLo, userHi int64) (*model.DmChannel, error)
 	ListDmChannels(ctx context.Context, params ListDmChannelsParams) ([]*model.DmChannel, error)
 	ListAllDmChannels(ctx context.Context, userID int64) ([]*model.DmChannel, error)
+	TouchDmChannelActivity(ctx context.Context, channelID, messageID, activityAt int64) error
+	RefreshDmChannelActivity(ctx context.Context, channelID int64) error
+	GetNotificationSetting(ctx context.Context, userID int64, scopeType int16, targetID int64) (*model.NotificationSetting, error)
+	ListUserNotificationSettings(ctx context.Context, userID int64) ([]*model.NotificationSetting, error)
+	UpsertNotificationSetting(ctx context.Context, setting *model.NotificationSetting) (*model.NotificationSetting, error)
 	AckMessage(ctx context.Context, userID, channelID, messageID int64) (bool, error)
 	ListReadyChannelReadStates(ctx context.Context, userID int64, channelIDs []int64) ([]*model.ChannelReadState, error)
 	GetLastMessageID(ctx context.Context, channelID int64) (int64, error)
@@ -89,9 +118,10 @@ type Store interface {
 }
 
 type ListDmChannelsParams struct {
-	UserID   int64
-	BeforeID int64
-	Limit    int
+	UserID           int64
+	BeforeActivityAt int64
+	BeforeID         int64
+	Limit            int
 }
 
 type SQLStore struct {

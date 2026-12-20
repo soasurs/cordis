@@ -20,6 +20,58 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// AssetOwnerType identifies the domain resource owning durable asset references.
+type AssetOwnerType int32
+
+const (
+	// ASSET_OWNER_TYPE_UNSPECIFIED represents an unknown or unset owner type.
+	AssetOwnerType_ASSET_OWNER_TYPE_UNSPECIFIED AssetOwnerType = 0
+	// ASSET_OWNER_TYPE_USER_AVATAR identifies a user profile avatar reference.
+	AssetOwnerType_ASSET_OWNER_TYPE_USER_AVATAR AssetOwnerType = 1
+	// ASSET_OWNER_TYPE_GUILD_ICON identifies a guild icon reference.
+	AssetOwnerType_ASSET_OWNER_TYPE_GUILD_ICON AssetOwnerType = 2
+	// ASSET_OWNER_TYPE_MESSAGE_ATTACHMENT identifies a message attachment reference.
+	AssetOwnerType_ASSET_OWNER_TYPE_MESSAGE_ATTACHMENT AssetOwnerType = 3
+)
+
+// Enum value maps for AssetOwnerType.
+var (
+	AssetOwnerType_name = map[int32]string{
+		0: "ASSET_OWNER_TYPE_UNSPECIFIED",
+		1: "ASSET_OWNER_TYPE_USER_AVATAR",
+		2: "ASSET_OWNER_TYPE_GUILD_ICON",
+		3: "ASSET_OWNER_TYPE_MESSAGE_ATTACHMENT",
+	}
+	AssetOwnerType_value = map[string]int32{
+		"ASSET_OWNER_TYPE_UNSPECIFIED":        0,
+		"ASSET_OWNER_TYPE_USER_AVATAR":        1,
+		"ASSET_OWNER_TYPE_GUILD_ICON":         2,
+		"ASSET_OWNER_TYPE_MESSAGE_ATTACHMENT": 3,
+	}
+)
+
+func (x AssetOwnerType) Enum() *AssetOwnerType {
+	p := new(AssetOwnerType)
+	*p = x
+	return p
+}
+
+func (x AssetOwnerType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AssetOwnerType) Descriptor() protoreflect.EnumDescriptor {
+	return file_media_v1_media_proto_enumTypes[0].Descriptor()
+}
+
+func (AssetOwnerType) Type() protoreflect.EnumType {
+	return &file_media_v1_media_proto_enumTypes[0]
+}
+
+func (x AssetOwnerType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // AssetKind selects the asset-specific upload and publication policy.
 type AssetKind int32
 
@@ -63,11 +115,11 @@ func (x AssetKind) String() string {
 }
 
 func (AssetKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_media_v1_media_proto_enumTypes[0].Descriptor()
+	return file_media_v1_media_proto_enumTypes[1].Descriptor()
 }
 
 func (AssetKind) Type() protoreflect.EnumType {
-	return &file_media_v1_media_proto_enumTypes[0]
+	return &file_media_v1_media_proto_enumTypes[1]
 }
 
 func (x AssetKind) Number() protoreflect.EnumNumber {
@@ -130,11 +182,11 @@ func (x AssetStatus) String() string {
 }
 
 func (AssetStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_media_v1_media_proto_enumTypes[1].Descriptor()
+	return file_media_v1_media_proto_enumTypes[2].Descriptor()
 }
 
 func (AssetStatus) Type() protoreflect.EnumType {
-	return &file_media_v1_media_proto_enumTypes[1]
+	return &file_media_v1_media_proto_enumTypes[2]
 }
 
 func (x AssetStatus) Number() protoreflect.EnumNumber {
@@ -3051,6 +3103,345 @@ func (b0 BatchGetAssetURLsResponse_builder) Build() *BatchGetAssetURLsResponse {
 	return m0
 }
 
+// AttachAssetReferencesRequest adds durable owner references for ready assets.
+type AttachAssetReferencesRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_OwnerType   AssetOwnerType         `protobuf:"varint,1,opt,name=owner_type,json=ownerType,enum=media.v1.AssetOwnerType"`
+	xxx_hidden_OwnerId     int64                  `protobuf:"varint,2,opt,name=owner_id,json=ownerId"`
+	xxx_hidden_AssetIds    []int64                `protobuf:"varint,3,rep,packed,name=asset_ids,json=assetIds"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *AttachAssetReferencesRequest) Reset() {
+	*x = AttachAssetReferencesRequest{}
+	mi := &file_media_v1_media_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AttachAssetReferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AttachAssetReferencesRequest) ProtoMessage() {}
+
+func (x *AttachAssetReferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_media_v1_media_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *AttachAssetReferencesRequest) GetOwnerType() AssetOwnerType {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_OwnerType
+		}
+	}
+	return AssetOwnerType_ASSET_OWNER_TYPE_UNSPECIFIED
+}
+
+func (x *AttachAssetReferencesRequest) GetOwnerId() int64 {
+	if x != nil {
+		return x.xxx_hidden_OwnerId
+	}
+	return 0
+}
+
+func (x *AttachAssetReferencesRequest) GetAssetIds() []int64 {
+	if x != nil {
+		return x.xxx_hidden_AssetIds
+	}
+	return nil
+}
+
+func (x *AttachAssetReferencesRequest) SetOwnerType(v AssetOwnerType) {
+	x.xxx_hidden_OwnerType = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *AttachAssetReferencesRequest) SetOwnerId(v int64) {
+	x.xxx_hidden_OwnerId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *AttachAssetReferencesRequest) SetAssetIds(v []int64) {
+	x.xxx_hidden_AssetIds = v
+}
+
+func (x *AttachAssetReferencesRequest) HasOwnerType() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *AttachAssetReferencesRequest) HasOwnerId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *AttachAssetReferencesRequest) ClearOwnerType() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_OwnerType = AssetOwnerType_ASSET_OWNER_TYPE_UNSPECIFIED
+}
+
+func (x *AttachAssetReferencesRequest) ClearOwnerId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_OwnerId = 0
+}
+
+type AttachAssetReferencesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// owner_type selects the domain entity type referencing the assets.
+	OwnerType *AssetOwnerType
+	// owner_id identifies the owning user, guild, or message.
+	OwnerId *int64
+	// asset_ids lists the ready assets to reference. Duplicates are ignored.
+	AssetIds []int64
+}
+
+func (b0 AttachAssetReferencesRequest_builder) Build() *AttachAssetReferencesRequest {
+	m0 := &AttachAssetReferencesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.OwnerType != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_OwnerType = *b.OwnerType
+	}
+	if b.OwnerId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_OwnerId = *b.OwnerId
+	}
+	x.xxx_hidden_AssetIds = b.AssetIds
+	return m0
+}
+
+// AttachAssetReferencesResponse confirms the references were recorded.
+type AttachAssetReferencesResponse struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AttachAssetReferencesResponse) Reset() {
+	*x = AttachAssetReferencesResponse{}
+	mi := &file_media_v1_media_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AttachAssetReferencesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AttachAssetReferencesResponse) ProtoMessage() {}
+
+func (x *AttachAssetReferencesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_media_v1_media_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type AttachAssetReferencesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 AttachAssetReferencesResponse_builder) Build() *AttachAssetReferencesResponse {
+	m0 := &AttachAssetReferencesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+// SyncAssetReferencesRequest replaces an owner's durable asset reference set.
+type SyncAssetReferencesRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_OwnerType   AssetOwnerType         `protobuf:"varint,1,opt,name=owner_type,json=ownerType,enum=media.v1.AssetOwnerType"`
+	xxx_hidden_OwnerId     int64                  `protobuf:"varint,2,opt,name=owner_id,json=ownerId"`
+	xxx_hidden_AssetIds    []int64                `protobuf:"varint,3,rep,packed,name=asset_ids,json=assetIds"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SyncAssetReferencesRequest) Reset() {
+	*x = SyncAssetReferencesRequest{}
+	mi := &file_media_v1_media_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SyncAssetReferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SyncAssetReferencesRequest) ProtoMessage() {}
+
+func (x *SyncAssetReferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_media_v1_media_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SyncAssetReferencesRequest) GetOwnerType() AssetOwnerType {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_OwnerType
+		}
+	}
+	return AssetOwnerType_ASSET_OWNER_TYPE_UNSPECIFIED
+}
+
+func (x *SyncAssetReferencesRequest) GetOwnerId() int64 {
+	if x != nil {
+		return x.xxx_hidden_OwnerId
+	}
+	return 0
+}
+
+func (x *SyncAssetReferencesRequest) GetAssetIds() []int64 {
+	if x != nil {
+		return x.xxx_hidden_AssetIds
+	}
+	return nil
+}
+
+func (x *SyncAssetReferencesRequest) SetOwnerType(v AssetOwnerType) {
+	x.xxx_hidden_OwnerType = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *SyncAssetReferencesRequest) SetOwnerId(v int64) {
+	x.xxx_hidden_OwnerId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *SyncAssetReferencesRequest) SetAssetIds(v []int64) {
+	x.xxx_hidden_AssetIds = v
+}
+
+func (x *SyncAssetReferencesRequest) HasOwnerType() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SyncAssetReferencesRequest) HasOwnerId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *SyncAssetReferencesRequest) ClearOwnerType() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_OwnerType = AssetOwnerType_ASSET_OWNER_TYPE_UNSPECIFIED
+}
+
+func (x *SyncAssetReferencesRequest) ClearOwnerId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_OwnerId = 0
+}
+
+type SyncAssetReferencesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// owner_type selects the domain entity type referencing the assets.
+	OwnerType *AssetOwnerType
+	// owner_id identifies the owning user, guild, or message.
+	OwnerId *int64
+	// asset_ids lists the complete desired set of ready assets for this owner.
+	// An empty list releases all existing references for this owner.
+	AssetIds []int64
+}
+
+func (b0 SyncAssetReferencesRequest_builder) Build() *SyncAssetReferencesRequest {
+	m0 := &SyncAssetReferencesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.OwnerType != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_OwnerType = *b.OwnerType
+	}
+	if b.OwnerId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_OwnerId = *b.OwnerId
+	}
+	x.xxx_hidden_AssetIds = b.AssetIds
+	return m0
+}
+
+// SyncAssetReferencesResponse confirms the references were synchronized.
+type SyncAssetReferencesResponse struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SyncAssetReferencesResponse) Reset() {
+	*x = SyncAssetReferencesResponse{}
+	mi := &file_media_v1_media_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SyncAssetReferencesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SyncAssetReferencesResponse) ProtoMessage() {}
+
+func (x *SyncAssetReferencesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_media_v1_media_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type SyncAssetReferencesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 SyncAssetReferencesResponse_builder) Build() *SyncAssetReferencesResponse {
+	m0 := &SyncAssetReferencesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
 var File_media_v1_media_proto protoreflect.FileDescriptor
 
 const file_media_v1_media_proto_rawDesc = "" +
@@ -3155,7 +3546,24 @@ const file_media_v1_media_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\x03 \x01(\x03R\texpiresAt\"G\n" +
 	"\x19BatchGetAssetURLsResponse\x12*\n" +
-	"\x06assets\x18\x01 \x03(\v2\x12.media.v1.AssetURLR\x06assets*\x81\x01\n" +
+	"\x06assets\x18\x01 \x03(\v2\x12.media.v1.AssetURLR\x06assets\"\x8f\x01\n" +
+	"\x1cAttachAssetReferencesRequest\x127\n" +
+	"\n" +
+	"owner_type\x18\x01 \x01(\x0e2\x18.media.v1.AssetOwnerTypeR\townerType\x12\x19\n" +
+	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x1b\n" +
+	"\tasset_ids\x18\x03 \x03(\x03R\bassetIds\"\x1f\n" +
+	"\x1dAttachAssetReferencesResponse\"\x8d\x01\n" +
+	"\x1aSyncAssetReferencesRequest\x127\n" +
+	"\n" +
+	"owner_type\x18\x01 \x01(\x0e2\x18.media.v1.AssetOwnerTypeR\townerType\x12\x19\n" +
+	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x1b\n" +
+	"\tasset_ids\x18\x03 \x03(\x03R\bassetIds\"\x1d\n" +
+	"\x1bSyncAssetReferencesResponse*\x9e\x01\n" +
+	"\x0eAssetOwnerType\x12 \n" +
+	"\x1cASSET_OWNER_TYPE_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cASSET_OWNER_TYPE_USER_AVATAR\x10\x01\x12\x1f\n" +
+	"\x1bASSET_OWNER_TYPE_GUILD_ICON\x10\x02\x12'\n" +
+	"#ASSET_OWNER_TYPE_MESSAGE_ATTACHMENT\x10\x03*\x81\x01\n" +
 	"\tAssetKind\x12\x1a\n" +
 	"\x16ASSET_KIND_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16ASSET_KIND_USER_AVATAR\x10\x01\x12\x19\n" +
@@ -3168,74 +3576,87 @@ const file_media_v1_media_proto_rawDesc = "" +
 	"\x12ASSET_STATUS_READY\x10\x05\x12\x17\n" +
 	"\x13ASSET_STATUS_FAILED\x10\x06\x12\x18\n" +
 	"\x14ASSET_STATUS_ABORTED\x10\a\x12\x18\n" +
-	"\x14ASSET_STATUS_EXPIRED\x10\b2\x95\x04\n" +
+	"\x14ASSET_STATUS_EXPIRED\x10\b2\xe3\x05\n" +
 	"\fMediaService\x12M\n" +
 	"\fCreateUpload\x12\x1d.media.v1.CreateUploadRequest\x1a\x1e.media.v1.CreateUploadResponse\x12S\n" +
 	"\x0eCompleteUpload\x12\x1f.media.v1.CompleteUploadRequest\x1a .media.v1.CompleteUploadResponse\x12J\n" +
 	"\vAbortUpload\x12\x1c.media.v1.AbortUploadRequest\x1a\x1d.media.v1.AbortUploadResponse\x12A\n" +
 	"\bGetAsset\x12\x19.media.v1.GetAssetRequest\x1a\x1a.media.v1.GetAssetResponse\x12t\n" +
 	"\x19GetImageUploadConstraints\x12*.media.v1.GetImageUploadConstraintsRequest\x1a+.media.v1.GetImageUploadConstraintsResponse\x12\\\n" +
-	"\x11BatchGetAssetURLs\x12\".media.v1.BatchGetAssetURLsRequest\x1a#.media.v1.BatchGetAssetURLsResponseB\x8b\x01\n" +
+	"\x11BatchGetAssetURLs\x12\".media.v1.BatchGetAssetURLsRequest\x1a#.media.v1.BatchGetAssetURLsResponse\x12h\n" +
+	"\x15AttachAssetReferences\x12&.media.v1.AttachAssetReferencesRequest\x1a'.media.v1.AttachAssetReferencesResponse\x12b\n" +
+	"\x13SyncAssetReferences\x12$.media.v1.SyncAssetReferencesRequest\x1a%.media.v1.SyncAssetReferencesResponseB\x8b\x01\n" +
 	"\fcom.media.v1B\n" +
 	"MediaProtoP\x01Z.github.com/soasurs/cordis/gen/media/v1;mediav1\xa2\x02\x03MXX\xaa\x02\bMedia.V1\xca\x02\bMedia\\V1\xe2\x02\x14Media\\V1\\GPBMetadata\xea\x02\tMedia::V1b\beditionsp\xe8\a"
 
-var file_media_v1_media_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_media_v1_media_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_media_v1_media_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_media_v1_media_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_media_v1_media_proto_goTypes = []any{
-	(AssetKind)(0),                            // 0: media.v1.AssetKind
-	(AssetStatus)(0),                          // 1: media.v1.AssetStatus
-	(*CreateUploadRequest)(nil),               // 2: media.v1.CreateUploadRequest
-	(*UserAvatarUploadPurpose)(nil),           // 3: media.v1.UserAvatarUploadPurpose
-	(*GuildIconUploadPurpose)(nil),            // 4: media.v1.GuildIconUploadPurpose
-	(*MessageAttachmentUploadPurpose)(nil),    // 5: media.v1.MessageAttachmentUploadPurpose
-	(*CreateUploadResponse)(nil),              // 6: media.v1.CreateUploadResponse
-	(*CompleteUploadRequest)(nil),             // 7: media.v1.CompleteUploadRequest
-	(*CompleteUploadResponse)(nil),            // 8: media.v1.CompleteUploadResponse
-	(*AssetMetadata)(nil),                     // 9: media.v1.AssetMetadata
-	(*AbortUploadRequest)(nil),                // 10: media.v1.AbortUploadRequest
-	(*AbortUploadResponse)(nil),               // 11: media.v1.AbortUploadResponse
-	(*GetAssetRequest)(nil),                   // 12: media.v1.GetAssetRequest
-	(*GetAssetResponse)(nil),                  // 13: media.v1.GetAssetResponse
-	(*GetImageUploadConstraintsRequest)(nil),  // 14: media.v1.GetImageUploadConstraintsRequest
-	(*ImageUploadConstraints)(nil),            // 15: media.v1.ImageUploadConstraints
-	(*GetImageUploadConstraintsResponse)(nil), // 16: media.v1.GetImageUploadConstraintsResponse
-	(*Asset)(nil),                             // 17: media.v1.Asset
-	(*BatchGetAssetURLsRequest)(nil),          // 18: media.v1.BatchGetAssetURLsRequest
-	(*AssetURL)(nil),                          // 19: media.v1.AssetURL
-	(*BatchGetAssetURLsResponse)(nil),         // 20: media.v1.BatchGetAssetURLsResponse
-	nil,                                       // 21: media.v1.CreateUploadResponse.RequestHeadersEntry
+	(AssetOwnerType)(0),                       // 0: media.v1.AssetOwnerType
+	(AssetKind)(0),                            // 1: media.v1.AssetKind
+	(AssetStatus)(0),                          // 2: media.v1.AssetStatus
+	(*CreateUploadRequest)(nil),               // 3: media.v1.CreateUploadRequest
+	(*UserAvatarUploadPurpose)(nil),           // 4: media.v1.UserAvatarUploadPurpose
+	(*GuildIconUploadPurpose)(nil),            // 5: media.v1.GuildIconUploadPurpose
+	(*MessageAttachmentUploadPurpose)(nil),    // 6: media.v1.MessageAttachmentUploadPurpose
+	(*CreateUploadResponse)(nil),              // 7: media.v1.CreateUploadResponse
+	(*CompleteUploadRequest)(nil),             // 8: media.v1.CompleteUploadRequest
+	(*CompleteUploadResponse)(nil),            // 9: media.v1.CompleteUploadResponse
+	(*AssetMetadata)(nil),                     // 10: media.v1.AssetMetadata
+	(*AbortUploadRequest)(nil),                // 11: media.v1.AbortUploadRequest
+	(*AbortUploadResponse)(nil),               // 12: media.v1.AbortUploadResponse
+	(*GetAssetRequest)(nil),                   // 13: media.v1.GetAssetRequest
+	(*GetAssetResponse)(nil),                  // 14: media.v1.GetAssetResponse
+	(*GetImageUploadConstraintsRequest)(nil),  // 15: media.v1.GetImageUploadConstraintsRequest
+	(*ImageUploadConstraints)(nil),            // 16: media.v1.ImageUploadConstraints
+	(*GetImageUploadConstraintsResponse)(nil), // 17: media.v1.GetImageUploadConstraintsResponse
+	(*Asset)(nil),                             // 18: media.v1.Asset
+	(*BatchGetAssetURLsRequest)(nil),          // 19: media.v1.BatchGetAssetURLsRequest
+	(*AssetURL)(nil),                          // 20: media.v1.AssetURL
+	(*BatchGetAssetURLsResponse)(nil),         // 21: media.v1.BatchGetAssetURLsResponse
+	(*AttachAssetReferencesRequest)(nil),      // 22: media.v1.AttachAssetReferencesRequest
+	(*AttachAssetReferencesResponse)(nil),     // 23: media.v1.AttachAssetReferencesResponse
+	(*SyncAssetReferencesRequest)(nil),        // 24: media.v1.SyncAssetReferencesRequest
+	(*SyncAssetReferencesResponse)(nil),       // 25: media.v1.SyncAssetReferencesResponse
+	nil,                                       // 26: media.v1.CreateUploadResponse.RequestHeadersEntry
 }
 var file_media_v1_media_proto_depIdxs = []int32{
-	3,  // 0: media.v1.CreateUploadRequest.user_avatar:type_name -> media.v1.UserAvatarUploadPurpose
-	4,  // 1: media.v1.CreateUploadRequest.guild_icon:type_name -> media.v1.GuildIconUploadPurpose
-	5,  // 2: media.v1.CreateUploadRequest.message_attachment:type_name -> media.v1.MessageAttachmentUploadPurpose
-	21, // 3: media.v1.CreateUploadResponse.request_headers:type_name -> media.v1.CreateUploadResponse.RequestHeadersEntry
-	1,  // 4: media.v1.CreateUploadResponse.status:type_name -> media.v1.AssetStatus
-	9,  // 5: media.v1.CompleteUploadResponse.metadata:type_name -> media.v1.AssetMetadata
-	17, // 6: media.v1.GetAssetResponse.asset:type_name -> media.v1.Asset
-	3,  // 7: media.v1.GetImageUploadConstraintsRequest.user_avatar:type_name -> media.v1.UserAvatarUploadPurpose
-	4,  // 8: media.v1.GetImageUploadConstraintsRequest.guild_icon:type_name -> media.v1.GuildIconUploadPurpose
-	15, // 9: media.v1.GetImageUploadConstraintsResponse.constraints:type_name -> media.v1.ImageUploadConstraints
-	0,  // 10: media.v1.Asset.kind:type_name -> media.v1.AssetKind
-	1,  // 11: media.v1.Asset.status:type_name -> media.v1.AssetStatus
-	19, // 12: media.v1.BatchGetAssetURLsResponse.assets:type_name -> media.v1.AssetURL
-	2,  // 13: media.v1.MediaService.CreateUpload:input_type -> media.v1.CreateUploadRequest
-	7,  // 14: media.v1.MediaService.CompleteUpload:input_type -> media.v1.CompleteUploadRequest
-	10, // 15: media.v1.MediaService.AbortUpload:input_type -> media.v1.AbortUploadRequest
-	12, // 16: media.v1.MediaService.GetAsset:input_type -> media.v1.GetAssetRequest
-	14, // 17: media.v1.MediaService.GetImageUploadConstraints:input_type -> media.v1.GetImageUploadConstraintsRequest
-	18, // 18: media.v1.MediaService.BatchGetAssetURLs:input_type -> media.v1.BatchGetAssetURLsRequest
-	6,  // 19: media.v1.MediaService.CreateUpload:output_type -> media.v1.CreateUploadResponse
-	8,  // 20: media.v1.MediaService.CompleteUpload:output_type -> media.v1.CompleteUploadResponse
-	11, // 21: media.v1.MediaService.AbortUpload:output_type -> media.v1.AbortUploadResponse
-	13, // 22: media.v1.MediaService.GetAsset:output_type -> media.v1.GetAssetResponse
-	16, // 23: media.v1.MediaService.GetImageUploadConstraints:output_type -> media.v1.GetImageUploadConstraintsResponse
-	20, // 24: media.v1.MediaService.BatchGetAssetURLs:output_type -> media.v1.BatchGetAssetURLsResponse
-	19, // [19:25] is the sub-list for method output_type
-	13, // [13:19] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	4,  // 0: media.v1.CreateUploadRequest.user_avatar:type_name -> media.v1.UserAvatarUploadPurpose
+	5,  // 1: media.v1.CreateUploadRequest.guild_icon:type_name -> media.v1.GuildIconUploadPurpose
+	6,  // 2: media.v1.CreateUploadRequest.message_attachment:type_name -> media.v1.MessageAttachmentUploadPurpose
+	26, // 3: media.v1.CreateUploadResponse.request_headers:type_name -> media.v1.CreateUploadResponse.RequestHeadersEntry
+	2,  // 4: media.v1.CreateUploadResponse.status:type_name -> media.v1.AssetStatus
+	10, // 5: media.v1.CompleteUploadResponse.metadata:type_name -> media.v1.AssetMetadata
+	18, // 6: media.v1.GetAssetResponse.asset:type_name -> media.v1.Asset
+	4,  // 7: media.v1.GetImageUploadConstraintsRequest.user_avatar:type_name -> media.v1.UserAvatarUploadPurpose
+	5,  // 8: media.v1.GetImageUploadConstraintsRequest.guild_icon:type_name -> media.v1.GuildIconUploadPurpose
+	16, // 9: media.v1.GetImageUploadConstraintsResponse.constraints:type_name -> media.v1.ImageUploadConstraints
+	1,  // 10: media.v1.Asset.kind:type_name -> media.v1.AssetKind
+	2,  // 11: media.v1.Asset.status:type_name -> media.v1.AssetStatus
+	20, // 12: media.v1.BatchGetAssetURLsResponse.assets:type_name -> media.v1.AssetURL
+	0,  // 13: media.v1.AttachAssetReferencesRequest.owner_type:type_name -> media.v1.AssetOwnerType
+	0,  // 14: media.v1.SyncAssetReferencesRequest.owner_type:type_name -> media.v1.AssetOwnerType
+	3,  // 15: media.v1.MediaService.CreateUpload:input_type -> media.v1.CreateUploadRequest
+	8,  // 16: media.v1.MediaService.CompleteUpload:input_type -> media.v1.CompleteUploadRequest
+	11, // 17: media.v1.MediaService.AbortUpload:input_type -> media.v1.AbortUploadRequest
+	13, // 18: media.v1.MediaService.GetAsset:input_type -> media.v1.GetAssetRequest
+	15, // 19: media.v1.MediaService.GetImageUploadConstraints:input_type -> media.v1.GetImageUploadConstraintsRequest
+	19, // 20: media.v1.MediaService.BatchGetAssetURLs:input_type -> media.v1.BatchGetAssetURLsRequest
+	22, // 21: media.v1.MediaService.AttachAssetReferences:input_type -> media.v1.AttachAssetReferencesRequest
+	24, // 22: media.v1.MediaService.SyncAssetReferences:input_type -> media.v1.SyncAssetReferencesRequest
+	7,  // 23: media.v1.MediaService.CreateUpload:output_type -> media.v1.CreateUploadResponse
+	9,  // 24: media.v1.MediaService.CompleteUpload:output_type -> media.v1.CompleteUploadResponse
+	12, // 25: media.v1.MediaService.AbortUpload:output_type -> media.v1.AbortUploadResponse
+	14, // 26: media.v1.MediaService.GetAsset:output_type -> media.v1.GetAssetResponse
+	17, // 27: media.v1.MediaService.GetImageUploadConstraints:output_type -> media.v1.GetImageUploadConstraintsResponse
+	21, // 28: media.v1.MediaService.BatchGetAssetURLs:output_type -> media.v1.BatchGetAssetURLsResponse
+	23, // 29: media.v1.MediaService.AttachAssetReferences:output_type -> media.v1.AttachAssetReferencesResponse
+	25, // 30: media.v1.MediaService.SyncAssetReferences:output_type -> media.v1.SyncAssetReferencesResponse
+	23, // [23:31] is the sub-list for method output_type
+	15, // [15:23] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_media_v1_media_proto_init() }
@@ -3257,8 +3678,8 @@ func file_media_v1_media_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_media_v1_media_proto_rawDesc), len(file_media_v1_media_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   20,
+			NumEnums:      3,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

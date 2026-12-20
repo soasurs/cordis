@@ -311,25 +311,26 @@ func TestGetAvatarUploadConstraints(t *testing.T) {
 	require.Equal(t, []string{"image/jpeg", "image/png", "image/webp"}, resp.GetConstraints().GetAllowedContentTypes())
 }
 
-func TestUpdateEmailUsesAuthenticatedUser(t *testing.T) {
+func TestRequestEmailChangeUsesAuthenticatedUser(t *testing.T) {
+	authResp := new(authenticatorv1.RequestEmailChangeResponse)
+	authResp.SetOk(true)
 	authenticatorClient := &fakeAuthenticatorClient{
-		verifyResponse: verifyAccessTokenResponse(1001),
+		verifyResponse:             verifyAccessTokenResponse(1001),
+		requestEmailChangeResponse: authResp,
 	}
-	svcResp := new(userv1.UpdateEmailResponse)
-	svcResp.SetUser(internalUser())
-	userClient := &fakeUserClient{
-		updateEmailResponse: svcResp,
-	}
+	userClient := &fakeUserClient{}
 	client, closeServer := newUserHTTPClient(t, authenticatorClient, userClient, "access-token")
 	defer closeServer()
 
-	req := new(apiv1.UpdateEmailRequest)
-	req.SetEmail("new@example.com")
-	resp, err := client.UpdateEmail(context.Background(), req)
+	req := new(apiv1.RequestEmailChangeRequest)
+	req.SetCurrentPassword("current-password")
+	req.SetNewEmail("new@example.com")
+	resp, err := client.RequestEmailChange(context.Background(), req)
 	require.NoError(t, err)
-	require.Equal(t, int64(1001), userClient.updateEmailRequest.GetUserId())
-	require.Equal(t, "new@example.com", userClient.updateEmailRequest.GetEmail())
-	require.Equal(t, int64(1001), resp.GetUser().GetUserId())
+	require.True(t, resp.GetOk())
+	require.Equal(t, int64(1001), authenticatorClient.requestEmailChangeRequest.GetUserId())
+	require.Equal(t, "current-password", authenticatorClient.requestEmailChangeRequest.GetCurrentPassword())
+	require.Equal(t, "new@example.com", authenticatorClient.requestEmailChangeRequest.GetNewEmail())
 }
 
 func TestUpdateUserProfileUsesAuthenticatedUser(t *testing.T) {

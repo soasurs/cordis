@@ -75,3 +75,20 @@ func (s *authenticatorServer) ConfirmEmailVerification(ctx context.Context, req 
 	resp.SetOk(svcResp.GetOk())
 	return resp, nil
 }
+
+func (s *authenticatorServer) ConfirmEmailChange(ctx context.Context, req *apiv1.ConfirmEmailChangeRequest) (*apiv1.ConfirmEmailChangeResponse, error) {
+	if err := apiratelimit.CheckIP(ctx, apiratelimit.PolicyConfirmEmailChangeIP); err != nil {
+		return nil, err
+	}
+	svcReq := new(authenticatorv1.ConfirmEmailChangeRequest)
+	svcReq.SetToken(req.GetToken())
+
+	svcResp, err := s.svcCtx.AuthenticatorClient.ConfirmEmailChange(ctx, svcReq)
+	if err != nil {
+		return nil, apierror.FromRPC(err)
+	}
+
+	resp := new(apiv1.ConfirmEmailChangeResponse)
+	resp.SetOk(svcResp.GetOk())
+	return resp, nil
+}

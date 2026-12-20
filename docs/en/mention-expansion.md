@@ -332,12 +332,12 @@ consistent. Real-time highlighting is a client concern: guild-level message
 events are broadcast and the client already knows its own roles; the server
 does not fan out expansion results per user.
 
-Event publication is best-effort (existing semantics): a lost event also
-loses its expansion, and the missing `mention_count` has the same origin as
-the client-side event loss. Idempotent retries publish events only when the
-message is actually created/updated, so expansion is not duplicated; consumer
-group replays skip historical events and safely re-run new ones thanks to
-`ON CONFLICT DO NOTHING` and revision checks.
+Message events are committed atomically with message writes via Message's
+transactional outbox and delivered reliably by `message-relay`. Idempotent
+retries insert outbox rows only when the message is actually created/updated,
+so expansion is not duplicated; consumer group replays skip historical events
+and safely re-run new ones thanks to `ON CONFLICT DO NOTHING` and revision
+checks.
 
 ## 8. mention_count Semantics
 

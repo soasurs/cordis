@@ -18,8 +18,10 @@ flowchart LR
     Session --> Authenticator
     Session --> Guild
     Session --> Presence
-    Guild --> Kafka
-    Message -->|direct after commit| Kafka
+    User -->|Outbox + Relay| Kafka
+    Guild -->|Outbox + Relay| Kafka
+    Message -->|Outbox + Relay| Kafka
+    Presence -->|best-effort after persist| Kafka
     Kafka --> Dispatcher
     Dispatcher -->|Dispatch*Event| Session
     Gateway --> etcd
@@ -42,9 +44,10 @@ Dispatcher converts Kafka domain events into calls to the relevant Session
 nodes. etcd stores the leased Session-node directory. Redis stores resume
 ownership, aggregate realtime routes, and Presence state.
 
-Database transactions are the business consistency boundary. Message and Guild
-both publish directly to Kafka on a best-effort basis after commit. A publish
-failure is logged and does not roll back committed business data, so realtime
+Database transactions are the business consistency boundary. User, Guild, and
+Message commit outbox rows atomically with business changes and deliver them to
+Kafka through separate relay processes. Presence is the only domain service
+that still publishes to Kafka best-effort after persisting state. Realtime
 delivery is not required for a successful business RPC.
 
 Repository layout:

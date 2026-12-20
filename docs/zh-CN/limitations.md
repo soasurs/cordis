@@ -12,18 +12,23 @@ Session 状态与 2048 条回放记录只在内存中。节点故障后无法恢
 
 ## 事件可靠性
 
-Presence 事件在状态持久化后仍 best-effort 直写 Kafka，没有事务 Outbox，因此状态持久化与事件发布之间存在丢失窗口。User、Message 和 Guild 事件使用事务 Outbox 和独立 relay，Kafka 不可用时已提交的事件不会丢失。Dispatcher 提供重试和手工 offset 提交，但没有死信队列、全局 event ID 或通用幂等去重。Session RPC 分发按节点串行执行，一个节点失败会使整条 Kafka 记录重试；该 retry 只阻塞所在 partition，其他 partition 和 topic 仍可继续消费。
+Presence 事件在状态持久化后仍 best-effort 直写 Kafka，没有事务 Outbox，因此状态持久化与事件发布之间存在丢失窗口。User、Message 和 Guild 事件使用事务 Outbox 和独立 relay（含探针与 Prometheus 指标），Kafka 不可用时已提交的事件不会丢失；但尚无独立的死信队列（毒丸消息仅记录告警并持续退避重试）。Dispatcher 对同一事件的多个 Session 节点执行有界并发分发，单节点失败时不会取消健康节点的投递，但仍会触发该条 Kafka 记录在所属 partition 内重试；Session 进程内维护 `idempotency_key` 去重与 `stream_sequence` 水位过滤，但重启后仍可能短暂重复投递。
 
 ## 功能缺口
 
-- 邀请链接和邀请使用；
-- 更完整的数量限制与限流；
-- 更自动化的角色和频道移动重排；
+- 表情回应（Reactions）、自定义 Emoji 与 Stickers；
+- 消息置顶（Pins）与消息全文搜索；
 - Thread 消息与 Thread 生命周期；
-- 消息置顶；
+- Typing Indicator 与链接预览 Embeds；
+- 群组私信（Group DM）与 DM 按最后活跃时间排序；
+- 频道/Guild 静音与通知偏好、审计日志（Audit Log）、成员禁言（Timeout）及角色/频道扩展元属性（如颜色、hoist、mentionable、slowmode）；
+- Mention 进阶能力（`allowed_mentions`、`@here`、`<#channel>`、模糊搜索）；
 - 语音频道仅有类型和元数据，没有语音媒体能力；
+- 离线推送通知（APNs / FCM / Web Push）；
+- 安全邮箱换绑确认流程、账号注销流程；
+- Media 孤儿 `READY` 资产及过期幂等键/会话的后台定期回收；
 - Gateway/Session 协议尚无压缩、分片和明确的版本协商。
 
 ## 运维缺口
 
-目前没有统一部署清单、容器编排、跨服务 readiness 策略和端到端运行手册。Dispatcher、Gateway 和 Session 的 Redis、etcd、Kafka 故障场景仍需集成测试与压力测试。配置中的明文开发地址只适用于本地环境，生产环境应使用独立 secret 和配置管理。
+仓库已提供本地开发和全量联调用的 Docker Compose 编排，但尚未提供生产级 Kubernetes/Helm 部署清单、内部 gRPC mTLS、API 内置 CORS 中间件、跨服务仪表盘/告警规则和端到端运行手册。Dispatcher、Gateway 和 Session 的 Redis、etcd、Kafka 故障场景仍需更多混沌注入测试与压力测试。配置中的明文开发地址只适用于本地环境，生产环境应使用独立 secret 和配置管理。

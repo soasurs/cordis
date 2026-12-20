@@ -291,8 +291,7 @@ created events and updated events whose mentions were rebuilt, when they
 contain role or everyone mentions; it checks the stored revision, pages
 channel-visible members through Guild, and atomically replaces expanded rows
 under a revision guard. Expansion is eventually consistent: a message may be
-visible before its `mention_count` contribution lands, and a best-effort
-event loss also loses the expansion.
+visible before its `mention_count` contribution lands.
 
 The expansion consumer uses the shared partition-consumer runtime, so each
 assigned partition has one serial worker and its own bounded queue, retry
@@ -331,7 +330,11 @@ native clients send an access token in JSON `token`, while browsers send a
 single-use `gateway_ticket`. It discovers
 Session nodes through etcd,
 reads resume ownership from Redis, and proxies the WebSocket over a
-`SessionService.Connect` bidirectional stream. It owns no logical routing state
+`SessionService.Connect` bidirectional stream. It maintains a bounded gRPC
+connection pool per Session node (`sessionPoolSizePerNode`, default 4) shared
+between streams and checkpoint syncs; a single client timeout or disconnect
+cancels only its own stream context without affecting other clients on the
+shared connection. It owns no logical routing state
 and consumes no Kafka events. WebSocket handshakes validate cross-origin
 requests against the configured `originPatterns`; production deployments should
 list the frontend application's origin.
@@ -391,7 +394,11 @@ pipelines and Presence leases with a batch RPC, independently of WebSocket
 heartbeat traffic. Owner TTL equals the resume timeout; maintenance runs at one
 quarter of that timeout with ±20% cycle jitter to desynchronize Session nodes.
 Within a cycle, 500-session batches are assigned jittered slots in a bounded
-five-second spread window. Aggregate route renewal runs in a separate loop.
+five-second spread window. Single-session connects, disconnects, and Guild
+membership changes update only the affected aggregate routes incrementally
+(using batched Redis pipelines), while the background loop periodically renews
+all active routes and reconciles drift. Session nodes maintain process-local
+sharded `idempotency_key` deduplication and `stream_sequence` watermarks.
 
 After token validation, `IDENTIFY` is limited by user ID and authenticator
 session ID. One authenticator session may create multiple concurrent logical
@@ -443,9 +450,11 @@ until a commit succeeds; this pause does not override an independent queue or
 retry pause. Worker shutdown during revoke is bounded by
 `revokeTimeoutSeconds`; a worker that does not stop in time is marked inactive
 and its in-flight record is left for Kafka to replay rather than committed.
-Routes are deduplicated within one attempt, but a record retry can call an already
-successful node again. Delivery is at least once and there is no general event-ID
-deduplication.
+Routes are deduplicated within one attempt, and multiple target Session nodes
+for one event are invoked concurrently (bounded to 16). One failed node does
+not cancel healthy sibling calls, but returns an aggregated error so Kafka
+retries the record on its partition; Session performs process-local
+`idempotency_key` deduplication and `stream_sequence` watermark filtering.
 The graceful shutdown budget is configured by `shutdownTimeout`; go-zero's
 force-quit deadline is set to that budget plus its one-second wrap-up phase.
 
@@ -468,5 +477,7 @@ Snowflake-based `version` (clamped above the previous value across service
 nodes); unchanged refreshes retain the version, while
 `last_seen_at` may advance without creating a transition. Internal resolve
 responses and the corresponding `presence.updated` event carry the same
-version. Mutations and on-demand resolution reconcile under a per-user Redis
-lock so callers cannot observe a new status paired with the previous version.
+version. Mutations reconcile under a per-user Redis lock.
+`ResolveUsersPresence` reads live state and snapshots in batched Redis
+pipelines, returning matching users lock-free and acquiring the per-user lock
+(with bounded concurrency) only for missing or mismatched snapshots.

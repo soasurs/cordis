@@ -11,14 +11,12 @@ by `pkg/migration.Apply`; `*.down.sql` is skipped. Cross-table integrity is
 mostly enforced by application logic rather than foreign keys. Active soft
 deleted entities generally use `deleted_at = 0`.
 
-Stores are interfaces. Most SQL implementations keep both a database handle
-and an `sqlx.ExtContext`; transactions replace the executor with `*sqlx.Tx`.
-The Message, User, Authenticator, Media, and Guild stores use the native pgx
-API (`*pgxpool.Pool` and `pgx.Tx`); the Message store shares the pgx stack with
-its outbox relay, and all native stores get query tracing from `otelpgx`.
-Postgres handles for the sqlx stores come from `pkg/database.NewPostgres`,
-which wraps `database/sql` with otelsql tracing. User, Guild, and Message roll
-back on errors and panics. Tests inject fake stores and other dependencies.
+Stores are interfaces. All five PostgreSQL domain stores (Message, User,
+Authenticator, Media, and Guild) use the native pgx API (`*pgxpool.Pool` and
+`pgx.Tx`) and receive query tracing from `otelpgx`.
+`pkg/database.NewPostgres` (wrapped with otelsql) is currently used only by
+the `pkg/migration` runners. User, Guild, and Message roll back on errors and
+panics. Tests inject fake stores and other dependencies.
 
 Entity IDs use Snowflake with a 2025-01-01 epoch, a node derived from a
 non-loopback IP hash, 16 node bits, and 8 step bits. Event JSON encodes 64-bit
@@ -42,9 +40,10 @@ Stable names live in `pkg/realtime` and use dot-separated hierarchy.
 Message created/updated events carry the parsed mention set
 (`mention_user_ids`, `mention_role_ids`, `mention_everyone`) and, for updates,
 a best-effort previous set. The Message service's mention expansion consumer
-(`cordis.message.mentions.v1`) reads the same event topic, so role and
-`@everyone` targets are materialized from the same best-effort stream that
-delivers events to clients; see [mention-expansion.md](mention-expansion.md).
+(`cordis.message.mentions.v1`) reads the same transactional outbox event topic,
+so role and `@everyone` targets are materialized from the same reliable event
+stream that delivers events to clients; see
+[mention-expansion.md](mention-expansion.md).
 Guild channel list responses expose a Guild-level `channel_layout_revision`.
 Create, delete, parent-move, and reorder events carry the committed layout
 revision in addition to each channel's own `revision`; stale structural
@@ -83,6 +82,13 @@ routing still uses the payload `user_id`. The envelope carries
 `idempotency_key` (the logical `event_id`), `stream_sequence`, and
 `delivery_index`; fanout records of one logical event share `event_id` and are
 distinguished by `delivery_index`.
+
+The User, Guild, and Message outbox relays expose `/livez`, `/readyz`, and
+`/metrics` on internal probe ports (defaults `6071`, `6072`, and `6070`),
+exporting Prometheus metrics for publish/fail/delete counts, scan errors, batch
+duration, and repeated failure alerts. If `pg_advisory_unlock` fails or reports
+the lock was not held, the relay destroys the physical connection so a session
+advisory lock cannot leak back into the pool.
 
 Guild's `guild_member_profiles` table is a local search projection, not the
 source of truth for User profiles. It stores username, Guild nickname, profile

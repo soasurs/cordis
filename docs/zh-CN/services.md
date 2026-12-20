@@ -112,22 +112,20 @@ object key 重新签发 presigned PUT URL；重试不会再次创建 asset 或�
 
 保留认证后的 HTTP `GetReadStates` 作为 reconcile 路径，但不再接收 `channel_id` 列表。客户端只能按一个 `guild_id` 或全部 DM 两种 scope 同步；Guild scope 由服务端授权结果产生可见文本频道，DM scope 同时返回完整 DM 列表，以修复漏掉的创建事件。API 按用户限制并发，Message 端再用进程内容量限制聚合查询负载。服务端产生的超大 scope 会按 capacity 拆成多个数据库批次，每批获取与频道数完全一致的 weight，不会把一条超大查询 clamp 成 capacity 后直接执行。
 
-允许客户端创建的消息类型仅为 `DEFAULT` 和 `REPLY`；`THREAD_STARTER` 保留给未来 Thread 功能。客户端可设置的 flag 目前只有 `SUPPRESS_NOTIFICATIONS`。写事务提交后，服务 best-effort 直接向 `cordis.message.events.v1` 发布事件；发布失败只记录日志。
-写事务会在同一事务内插入 outbox 行，由独立 relay 发布到 `cordis.message.events.v1`。`message.created`、`message.updated`、`message.deleted` 和 `dm.channel.created` 使用 `channel_id` 作为 Kafka key；`message.read.updated` 使用独立的 outbox，stream 和 Kafka key 均为 `user_id:channel_id`。
+允许客户端创建的消息类型仅为 `DEFAULT` 和 `REPLY`；`THREAD_STARTER` 保留给未来 Thread 功能。客户端可设置的 flag 目前只有 `SUPPRESS_NOTIFICATIONS`。写事务会在同一事务内插入 outbox 行，由独立 relay（`message-relay`）发布到 `cordis.message.events.v1`。`message.created`、`message.updated`、`message.deleted` 和 `dm.channel.created` 使用 `channel_id` 作为 Kafka key；`message.read.updated` 使用独立的 outbox，stream 和 Kafka key 均为 `user_id:channel_id`。
 
-消息事件携带 `mention_user_ids`、`mention_role_ids` 和 `mention_everyone`；更新事件还会携带 best-effort 的 previous mention 集合，供客户端清理本地高亮。Message 服务内运行一个后台展开消费组（`cordis.message.mentions.v1`）消费同一事件 topic：只处理包含角色或 everyone mention 的 created 事件和 mentions 已重建的 updated 事件，校验存储中的 revision，通过 Guild 分页拉取频道可见成员，并在 revision 守卫下原子重建展开行。展开是最终一致的：消息可能先于其 `mention_count` 贡献可见；best-effort 事件丢失时展开同样丢失。
+消息事件携带 `mention_user_ids`、`mention_role_ids` 和 `mention_everyone`；更新事件还会携带 best-effort 的 previous mention 集合，供客户端清理本地高亮。Message 服务内运行一个后台展开消费组（`cordis.message.mentions.v1`）消费同一事件 topic：只处理包含角色或 everyone mention 的 created 事件和 mentions 已重建的 updated 事件，校验存储中的 revision，通过 Guild 分页拉取频道可见成员，并在 revision 守卫下原子重建展开行。展开是最终一致的：消息可能先于其 `mention_count` 贡献可见。
 该 worker 复用共享 partition consumer runtime，每个 partition 保持一个串行
 worker、独立有界队列、retry 和 offset 状态；某个 partition 的 retry 不会阻塞
 其他 partition。保留现有 retry 次数，耗尽后记录日志、提交并丢弃事件。
 优雅关闭预算由 `shutdownTimeout` 配置；go-zero 的强制退出时间会在该预算上
 加上默认的一秒 wrap-up 阶段，为 worker 停止和最终 offset 提交预留有界时间。
 
-`CreateMessage` 支持可选的 opaque `idempotency_key`，用于标识一次客户端创建意图。key 的作用域是认证用户和 `message.create` 操作，默认保留 30 分钟；不得为空、首尾不得有空白，长度最多为 255 个 UTF-8 字节。请求指纹（版本 2）包含 channel、正文、规范化后的 type、flags、引用消息、附件 asset ID 及其顺序，以及解析后的 mention 集合（用户 ID、角色 ID 和 everyone 标记）。相同指纹重用 key 时返回第一次创建的消息，不再次写入 mentions、推进 read state 或发布创建事件；不同参数重用 key 时返回 `request.idempotency_key_reused`。未携带 key 的请求保持原有行为。重试仍会执行正常的认证、授权和请求校验；这些检查或其依赖失败时，重试可以返回对应错误，但不会创建新消息。幂等记录与消息侧写入在同一事务内完成，但现有提交后 best-effort 发布 Kafka 的窗口仍然存在。TTL 按 operation 独立配置，其他创建类 RPC 可以使用不同的保留时间。
-`CreateMessage` 不再推进作者 read state；客户端发送成功后本地标记已读，再延迟调用 `AckMessage`。相同指纹重用 key 时返回第一次创建的消息，不再次写入 mentions，也不插入新的 outbox 行；不同参数重用 key 时返回 `request.idempotency_key_reused`。未携带 key 的请求保持原有行为。重试仍会执行正常的认证、授权和请求校验；这些检查或其依赖失败时，重试可以返回对应错误，但不会创建新消息。幂等记录与消息侧写入在同一事务内完成。TTL 按 operation 独立配置，其他创建类 RPC 可以使用不同的保留时间。
+`CreateMessage` 支持可选的 opaque `idempotency_key`，用于标识一次客户端创建意图。key 的作用域是认证用户和 `message.create` 操作，默认保留 30 分钟；不得为空、首尾不得有空白，长度最多为 255 个 UTF-8 字节。请求指纹（版本 2）包含 channel、正文、规范化后的 type、flags、引用消息、附件 asset ID 及其顺序，以及解析后的 mention 集合（用户 ID、角色 ID 和 everyone 标记）。`CreateMessage` 不再推进作者 read state；客户端发送成功后本地标记已读，再延迟调用 `AckMessage`。相同指纹重用 key 时返回第一次创建的消息，不再次写入 mentions，也不插入新的 outbox 行；不同参数重用 key 时返回 `request.idempotency_key_reused`。未携带 key 的请求保持原有行为。重试仍会执行正常的认证、授权和请求校验；这些检查或其依赖失败时，重试可以返回对应错误，但不会创建新消息。幂等记录与消息侧写入在同一事务内完成。TTL 按 operation 独立配置，其他创建类 RPC 可以使用不同的保留时间。
 
 ## Gateway
 
-监听 `:8081`，在根路径 `/` 提供 WebSocket；运维探针由单独的 probe server 提供。连接后发送 `hello`，首个客户端消息必须是 `identify` 或 `resume`。原生客户端在 JSON `token` 中发送 access token；浏览器发送 API 签发的单次 `gateway_ticket`，两个字段必须且只能出现一个。Gateway 从 etcd 发现 Session 节点；Resume owner 仍从 Redis 读取。建立 `SessionService.Connect` 双向 gRPC 流后，它只负责 WebSocket 与 gRPC 消息互转，不保存逻辑路由状态，也不消费 Kafka。WebSocket 握手会按照配置的 `originPatterns` 校验跨来源请求，生产环境应配置前端页面的 Origin。
+监听 `:8081`，在根路径 `/` 提供 WebSocket；运维探针由单独的 probe server 提供。连接后发送 `hello`，首个客户端消息必须是 `identify` 或 `resume`。原生客户端在 JSON `token` 中发送 access token；浏览器发送 API 签发的单次 `gateway_ticket`，两个字段必须且只能出现一个。Gateway 从 etcd 发现 Session 节点；Resume owner 仍从 Redis 读取。建立 `SessionService.Connect` 双向 gRPC 流后，它只负责 WebSocket 与 gRPC 消息互转，不保存逻辑路由状态，也不消费 Kafka。对每个 Session 节点维护有界 gRPC 连接池（`sessionPoolSizePerNode`，默认 4），流与 checkpoint 同步共享连接池；单客户端超时或断开仅取消自身流上下文，不影响共享连接上的其他客户端。WebSocket 握手会按照配置的 `originPatterns` 校验跨来源请求，生产环境应配置前端页面的 Origin。
 
 接受 WebSocket 前，Gateway 会按可信代理解析出的 IPv4 `/32` 或 IPv6 `/64` 来源作用域限速。连接容量完全由进程本地维护：每实例默认最多 50000 条连接和 5000 条 pending handshake，IPv4 与 IPv6 每来源 pending 上限分别为 100 和 20；Session 接受 IDENTIFY 或 RESUME 后立即释放 pending 槽。每条连接默认每分钟最多发送 120 个 Gateway event。`IDENTIFY` 还会按来源作用域限速；`RESUME` 同时按来源作用域和逻辑 Session ID 限速，只有这些离散限流事件使用 Redis。
 
@@ -148,7 +146,7 @@ IDENTIFY 分别向 Guild 和 Message 拉取完整 READY，再从 User 批量加�
 
 Access token 校验通过后，`IDENTIFY` 会分别按用户 ID 和认证 Session ID 限速。同一个认证 Session 可以为多个浏览器页面或设备创建并存的逻辑 Session；每个逻辑 Session 拥有独立的 Session ID、回放窗口、Presence 租约和 transport binding。
 
-客户端 heartbeat 不再直接触发 Session 的 Redis owner 或 Presence 续租；逻辑 Session owner 以 resume timeout 为 TTL，通过有界 Redis pipeline 批量续租，Presence 通过批量 RPC 续租。维护周期为 resume timeout 的四分之一，并加入 ±20% cycle jitter 以打散不同 Session 节点；每批 500 个 Session，并分配到最长 5 秒刷新窗口内带 jitter 的 slot。聚合 route 使用单独循环续租，不受 lease sweep 耗时影响。
+客户端 heartbeat 不再直接触发 Session 的 Redis owner 或 Presence 续租；逻辑 Session owner 以 resume timeout 为 TTL，通过有界 Redis pipeline 批量续租，Presence 通过批量 RPC 续租。维护周期为 resume timeout 的四分之一，并加入 ±20% cycle jitter 以打散不同 Session 节点；每批 500 个 Session，并分配到最长 5 秒刷新窗口内带 jitter 的 slot。单会话连接、退出及 Guild 成员变更仅增量更新受影响的聚合路由（并按批 pipeline 写入 Redis），后台定期循环全量续租和收敛漂移。Session 节点维护进程内分片多代 `idempotency_key` 去重与 `stream_sequence` 水位过滤。
 
 Dispatcher 通过聚合 Guild route 定位 Guild 消息的候选 Session 节点，并通过专用 Guild-message RPC 携带 Guild 与频道 ID。Session 按本地用户检查服务端可见性快照，将消息投递给该用户的所有本地逻辑 Session。DM 消息为每个参与者各发布一条记录，并通过聚合 user route 投递。没有且仅有一个 Guild/user 聚合 route 的消息记录会被拒绝。
 
@@ -160,7 +158,7 @@ IDENTIFY 中缺失的 Presence status 会保留已有用户偏好，仅在偏好
 
 独立后台服务，为 Guild、Message、User 与 Presence event topic 分别创建 consumer client、消费循环和 `cordis.dispatcher.{guild,message,user,presence}.v1` group，使积压、重试和 rebalance 相互隔离，同时共享路由器与 Session gRPC 连接池。每个当前分配的 Kafka partition 都有一个长期存在的串行 worker；poll 得到的记录进入对应 partition 的有界队列，队列满时只暂停该 partition 的拉取。Guild 消息携带 `guild_id`；Message 的 `created`、`updated` 和 `deleted` 记录都按 `channel_id` 作为 Kafka key，包括 payload 携带接收者 `user_id` 的 DM 记录，以保证同一频道的事件顺序。`message.read.updated`、`dm.channel.created` 等 user-keyed Message 记录才按目标 `user_id` 作为 key。Dispatcher 从 Redis 解析聚合 Guild route，再调用频道分发 RPC；DM 消息通过聚合 user route 调用用户分发 RPC。Profile 更新会先从 Guild、User 和 Message 分页加载共同 Guild、关系及 DM 受众，再执行 fanout。
 
-消费完成的 offset 由后台 coordinator 按 partition 合并后提交，正常提交不阻塞消费 worker；rebalance 或停止时会停止对应 worker，并同步 flush 已完成的记录。格式错误或不支持的事件视为永久错误并提交丢弃；发现或 RPC 等暂时错误只阻塞所在 partition 的 worker，按指数退避重试，成功后进入 offset 提交队列；其他 partition 和 topic 可以继续消费。单次尝试会合并重复目标节点，但整条记录重试时可能再次调用已经成功的节点，因此投递是至少一次语义，且当前没有通用 event ID 去重。
+消费完成的 offset 由后台 coordinator 按 partition 合并后提交，正常提交不阻塞消费 worker；rebalance 或停止时会停止对应 worker，并同步 flush 已完成的记录。格式错误或不支持的事件视为永久错误并提交丢弃；发现或 RPC 等暂时错误只阻塞所在 partition 的 worker，按指数退避重试，成功后进入 offset 提交队列；其他 partition 和 topic 可以继续消费。对同一事件的多个目标 Session 节点采用有界并发分发（默认并发 16），单个节点失败不会取消健康节点调用，但会返回聚合错误触发该条记录重试；Session 侧维护进程内 `idempotency_key` 去重与 `stream_sequence` 水位过滤。
 
 Dispatcher、Guild profile projector 和 Message mention expander 共用同一套
 partition consumer runtime，统一处理 worker 生命周期、按 partition 隔离的 retry
@@ -173,4 +171,4 @@ partition consumer runtime，统一处理 worker 生命周期、按 partition �
 
 监听 `:3003`，是 Redis 支撑的用户状态偏好与设备活跃度服务。它按用户保存唯一的 status 偏好；Session 只保存 client state、租约和设备元数据，并按 TTL 与 generation 过滤失效记录。没有活动 Session 或偏好为 `INVISIBLE` 时公开状态为离线，其他情况下公开状态等于用户偏好。Session 注册只能初始化缺失偏好，不能覆盖已有偏好；续租不再携带 status。
 
-Presence 在 Redis 中无 TTL 保存用户偏好，并另行持久化公开状态聚合快照，包括 offline tombstone。偏好变化通过 user route 发布私有 `presence.preference.updated`，公开状态变化发布 `presence.updated`，两者分别使用独立的单调递增 version。每次公开状态变化都会获得基于 Snowflake 且跨服务节点钳制为大于旧值的 version；无变化的续租保留版本，`last_seen_at` 可以在不产生公开状态 transition 时推进。内部 Resolve 与对应的 `presence.updated` 携带同一个 version。写入和按需 Resolve 都在按用户的 Redis 锁内完成对账。
+Presence 在 Redis 中无 TTL 保存用户偏好，并另行持久化公开状态聚合快照，包括 offline tombstone。偏好变化通过 user route 发布私有 `presence.preference.updated`，公开状态变化发布 `presence.updated`，两者分别使用独立的单调递增 version。每次公开状态变化都会获得基于 Snowflake 且跨服务节点钳制为大于旧值的 version；无变化的续租保留版本，`last_seen_at` 可以在不产生公开状态 transition 时推进。内部 Resolve 与对应的 `presence.updated` 携带同一个 version。写入在按用户的 Redis 锁内完成对账；`ResolveUsersPresence` 先分批 pipeline 读取在线态与快照，快照已一致的用户直接无锁返回，仅对存在偏差或缺失快照的用户以有界并发加锁对账。

@@ -1,5 +1,8 @@
 name: user-outbox-relay
 
+probeServer:
+  listenOn: 0.0.0.0:6071
+
 database:
   dataSource: "${CORDIS_DATABASE_DSN}"
   maxOpenConns: 20

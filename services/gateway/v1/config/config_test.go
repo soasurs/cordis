@@ -32,6 +32,8 @@ func TestLoadConfig(t *testing.T) {
 	require.Equal(t, 40500*time.Millisecond, cfg.Gateway.HeartbeatMinimumInterval())
 	require.Equal(t, 5*time.Second, cfg.Gateway.CheckpointInterval())
 	require.Equal(t, 500, cfg.Gateway.CheckpointLimit())
+	require.Equal(t, 4, cfg.Gateway.SessionPoolSize())
+	require.Equal(t, 8, (GatewayConfig{SessionPoolSizePerNode: 8}).SessionPoolSize())
 	require.Equal(t, "127.0.0.1:6379", cfg.Redis.Host)
 	require.Equal(t, []string{"127.0.0.1:2379"}, cfg.SessionRegistry.Hosts)
 }

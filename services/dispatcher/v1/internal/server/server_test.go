@@ -14,6 +14,7 @@ import (
 
 	guildv1 "github.com/soasurs/cordis/gen/guild/v1"
 	messagev1 "github.com/soasurs/cordis/gen/message/v1"
+	sessionv1 "github.com/soasurs/cordis/gen/session/v1"
 	userv1 "github.com/soasurs/cordis/gen/user/v1"
 	"github.com/soasurs/cordis/pkg/realtime"
 	"github.com/soasurs/cordis/services/dispatcher/v1/config"
@@ -184,6 +185,57 @@ func TestDispatchPresenceSchedulesUserAlongsideGuilds(t *testing.T) {
 		t.Fatal("user dispatch was delayed behind the Guild concurrency limit")
 	}
 	require.Error(t, <-done)
+}
+
+func TestForEachNodeDispatchesConcurrentlyAndAggregatesErrors(t *testing.T) {
+	stub := struct{ sessionv1.SessionServiceClient }{}
+	srv := &Server{
+		clients: map[string]sessionv1.SessionServiceClient{
+			"node-a:3006": stub,
+			"node-b:3006": stub,
+		},
+	}
+
+	nodes := []discovery.Node{
+		{ID: "node-a", Generation: "g1", RPCAddress: "node-a:3006"},
+		{ID: "node-b", Generation: "g1", RPCAddress: "node-b:3006"},
+	}
+
+	// Barrier proves both calls run concurrently rather than serially.
+	bothEntered := make(chan struct{})
+	var enteredMu sync.Mutex
+	entered := 0
+	var callsMu sync.Mutex
+	var called []sessionv1.SessionServiceClient
+	sentinelErr := errors.New("node-a unavailable")
+	var callIdx int
+
+	err := srv.forEachNode(t.Context(), nodes, func(ctx context.Context, client sessionv1.SessionServiceClient) error {
+		callsMu.Lock()
+		myIdx := callIdx
+		callIdx++
+		called = append(called, client)
+		callsMu.Unlock()
+
+		enteredMu.Lock()
+		entered++
+		if entered == 2 {
+			close(bothEntered)
+		}
+		enteredMu.Unlock()
+
+		select {
+		case <-bothEntered:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		if myIdx == 0 {
+			return sentinelErr
+		}
+		return nil
+	})
+	require.ErrorIs(t, err, sentinelErr)
+	require.Len(t, called, 2)
 }
 
 type fakeResolver struct {

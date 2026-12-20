@@ -18,8 +18,10 @@ flowchart LR
     Session --> Auth
     Session --> Guild
     Session --> Presence["Presence :3003"]
-    Guild -->|事件| Kafka["Kafka"]
-    Message -->|事务后直接发布| Kafka
+    User -->|事务性 Outbox + Relay| Kafka["Kafka"]
+    Guild -->|事务性 Outbox + Relay| Kafka
+    Message -->|事务性 Outbox + Relay| Kafka
+    Presence -->|事务后 best-effort| Kafka
     Kafka --> Dispatcher["Dispatcher"]
     Dispatcher -->|Dispatch*Event| Session
     Gateway --> etcd["etcd"]
@@ -47,7 +49,7 @@ flowchart LR
 
 ## 一致性模型
 
-业务写入以 PostgreSQL 事务为边界。Message 和 Guild 都在事务提交后 best-effort 直接写 Kafka；发布失败只记录日志，不回滚已经提交的业务数据。因此数据库成功但事件发布失败时可能丢失实时通知。实时推送不作为业务 RPC 成功的必要条件。
+业务写入以 PostgreSQL 事务为边界。User、Guild 和 Message 均通过事务性 Outbox 与业务变更原子提交，并由独立 relay 服务可靠发布到 Kafka；只有 Presence 在 Redis 持久化版本化状态后仍 best-effort 直写 Kafka。实时推送不作为业务 RPC 成功的必要条件。
 
 ## 代码组织
 

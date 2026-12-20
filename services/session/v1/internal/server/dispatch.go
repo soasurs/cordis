@@ -14,6 +14,7 @@ import (
 	guildv1 "github.com/soasurs/cordis/gen/guild/v1"
 	sessionv1 "github.com/soasurs/cordis/gen/session/v1"
 	"github.com/soasurs/cordis/pkg/realtime"
+	"github.com/soasurs/cordis/services/session/v1/internal/store"
 )
 
 type eventRouting struct {
@@ -442,8 +443,8 @@ func (s *Server) attachGuildUser(guildID, userID, accessRevision int64) {
 	}
 	if len(sessions) > 0 {
 		s.invalidateVisibilityGuild(userID, guildID, accessRevision)
+		s.syncRoutes(context.Background(), []store.Route{{Kind: store.RouteGuild, ID: guildID}})
 	}
-	s.refreshAllRoutes(context.Background())
 }
 
 func (s *Server) detachGuildUser(guildID, userID int64) {
@@ -462,8 +463,8 @@ func (s *Server) detachGuildUser(guildID, userID int64) {
 	}
 	if removed {
 		s.removeVisibilityGuild(userID, guildID)
+		s.syncRoutes(context.Background(), []store.Route{{Kind: store.RouteGuild, ID: guildID}})
 	}
-	s.refreshAllRoutes(context.Background())
 }
 
 func (s *Server) detachGuild(guildID int64) {
@@ -480,7 +481,7 @@ func (s *Server) detachGuild(guildID int64) {
 	for userID := range userIDs {
 		s.removeVisibilityGuild(userID, guildID)
 	}
-	s.refreshAllRoutes(context.Background())
+	s.syncRoutes(context.Background(), []store.Route{{Kind: store.RouteGuild, ID: guildID}})
 }
 
 func (s *Server) userSessions(userID int64) []*logicalSession {

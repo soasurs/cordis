@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"strconv"
 	"testing"
 	"time"
 
@@ -175,6 +176,63 @@ func TestRedisStorePersistsUserPresenceSnapshot(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, known)
 	require.Equal(t, expected, actual)
+
+	snapshots, err := store.GetUserPresenceSnapshots(ctx, []int64{userID, userID + 1})
+	require.NoError(t, err)
+	require.Len(t, snapshots, 1)
+	require.Equal(t, expected, snapshots[userID])
+}
+
+func TestRedisStoreBatchResolveUsersPresenceAcrossPipelineChunks(t *testing.T) {
+	rds := newIntegrationRedis(t)
+	store := NewRedisStore(rds, time.Minute, time.Second)
+	ctx := t.Context()
+	baseID := time.Now().UnixNano()
+	const count = presencePipelineBatchSize + 5
+	userIDs := make([]int64, count)
+	onlineSessionIDs := make([]string, 0, 2)
+	for i := range count {
+		userIDs[i] = baseID + int64(i)
+	}
+	onlineUsers := []struct {
+		idx    int
+		status PresenceStatus
+	}{
+		{idx: 0, status: PresenceStatusOnline},
+		{idx: count - 1, status: PresenceStatusDND},
+	}
+	t.Cleanup(func() {
+		keys := make([]string, 0, count*3)
+		for _, id := range userIDs {
+			keys = append(keys, userSessionsKey(id), userPresencePreferenceKey(id), userPresenceSnapshotKey(id))
+		}
+		for _, sid := range onlineSessionIDs {
+			keys = append(keys, userSessionKey(sid))
+		}
+		_, _ = rds.DelCtx(ctx, keys...)
+	})
+	for _, u := range onlineUsers {
+		id := userIDs[u.idx]
+		sid := "sess-batch-" + time.Now().Format("150405.000000000") + "-" + strconv.Itoa(u.idx)
+		onlineSessionIDs = append(onlineSessionIDs, sid)
+		require.NoError(t, store.SaveUserPresencePreference(ctx, UserPresencePreference{
+			UserID: id, Status: u.status, Version: 1,
+		}))
+		_, err := store.UpsertUserSession(ctx, UserSession{
+			UserID: id, SessionID: sid, GatewayID: "gw-a", Generation: "gen-1",
+			ClientState: ClientStateForeground,
+		})
+		require.NoError(t, err)
+	}
+
+	resolved, err := store.ResolveUsersPresence(ctx, userIDs)
+	require.NoError(t, err)
+	require.Len(t, resolved, count)
+	require.Equal(t, PresenceStatusOnline, resolved[0].Status)
+	require.Len(t, resolved[0].Sessions, 1)
+	require.Equal(t, PresenceStatusOffline, resolved[1].Status)
+	require.Equal(t, PresenceStatusDND, resolved[count-1].Status)
+	require.Len(t, resolved[count-1].Sessions, 1)
 }
 
 func TestRedisStoreSerializesUserMutations(t *testing.T) {

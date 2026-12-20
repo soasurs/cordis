@@ -211,7 +211,7 @@ message ListGuildMentionTargetsResponse {
 
 消息事件先于展开完成发布：客户端先看到消息，服务端 `mention_count` 稍后（通常毫秒到秒级）就绪。READY / GetReadStates / AckMessage 返回的计数以存储中的物化行为准，天然最终一致。实时高亮由客户端在收到 guild 级消息事件时本地判断（客户端已知自身角色），服务端不按用户 fan-out 展开结果。
 
-事件发布本身是 best-effort（现有语义）：事件丢失时展开同样不会发生，`mention_count` 相应缺失，与消息事件对客户端的影响同源，不引入新的可靠性要求。幂等重试只在真正创建/更新时发布事件，不会重复触发展开；消费组重放历史事件时，旧事件因缺少 mention 字段被跳过，新事件因 `ON CONFLICT DO NOTHING` 与 revision 校验安全重放。
+消息事件通过 Message 的事务性 outbox 与消息写入原子提交，并由 `message-relay` 可靠投递到 Kafka；消费组重放历史事件时，旧事件因缺少 mention 字段被跳过，新事件因 `ON CONFLICT DO NOTHING` 与 revision 校验安全重放。幂等重试只在真正创建/更新时插入 outbox 行，不会重复触发展开。
 
 ## 8. mention_count 语义
 

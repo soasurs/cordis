@@ -11,7 +11,7 @@
 
 ## Store 与事务
 
-服务通过 Store 接口隔离业务和 SQL。Message、User、Authenticator、Media 与 Guild Store 使用原生 pgx API（`*pgxpool.Pool` 与 `pgx.Tx`）；Message 的原生 pool 与 outbox relay 共用 pgx 技术栈，原生 Store 的查询 tracing 均由 `otelpgx` 提供。sqlx Store 的 Postgres 连接由 `pkg/database.NewPostgres` 创建，并通过 otelsql 自动产生 SQL tracing。User、Guild 和 Message 在 error 或 panic 时回滚。依赖通过 `NewDependencies` 创建，测试通过 `NewServiceContextWithDependencies` 注入 fake。
+服务通过 Store 接口隔离业务和 SQL。Message、User、Authenticator、Media 与 Guild Store 均使用原生 pgx API（`*pgxpool.Pool` 与 `pgx.Tx`），查询 tracing 由 `otelpgx` 提供。`pkg/database.NewPostgres`（通过 otelsql 包装）目前仅用于 `pkg/migration` 迁移运行器。User、Guild 和 Message 在 error 或 panic 时回滚。依赖通过 `NewDependencies` 创建，测试通过 `NewServiceContextWithDependencies` 注入 fake。
 
 ## ID
 
@@ -41,8 +41,7 @@ revision；过期的结构变更请求会被拒绝，不会自动重放。
 消息 created/updated 事件携带解析后的 mention 集合（`mention_user_ids`、
 `mention_role_ids`、`mention_everyone`），更新事件还携带 best-effort 的
 previous 集合。Message 服务的 mention 展开消费组（`cordis.message.mentions.v1`）
-消费同一事件 topic，角色和 `@everyone` 目标与推送给客户端的事件来自同一条
-best-effort 数据流；详见 [mention-expansion.md](mention-expansion.md)。
+消费同一事务性 Outbox 发布的事件 topic，角色和 `@everyone` 目标与推送给客户端的事件来自同一条事件流；详见 [mention-expansion.md](mention-expansion.md)。
 
 ## 事件发布
 
@@ -53,6 +52,8 @@ Guild 使用 PostgreSQL 事务性 Outbox。Guild 事务与业务变更一起写�
 User 使用 PostgreSQL 事务性 Outbox。资料和关系事务与业务变更一起写入 outbox 行，由独立 relay 发布到 `cordis.user.events.v1`。所有 user 事件都使用接收者 user ID 同时作为 stream key 和 Kafka key；同一逻辑事件的 fanout 记录共享 `event_id`，用 `delivery_index` 区分。事件信封携带 `idempotency_key`（逻辑 `event_id`）、`stream_sequence` 和 `delivery_index`。
 
 Message 使用 PostgreSQL 事务性 Outbox。业务事务与消息状态变更一起写入 outbox 行，由独立 relay 发布到 `cordis.message.events.v1`。消息事件（`message.created`、`message.updated`、`message.deleted` 和 `dm.channel.created`）使用 `channel_id` 同时作为 stream key 和 Kafka key。已读事件（`message.read.updated`）使用独立的 outbox 和 stream，stream key 为 `user_id:channel_id`，Kafka key 同样为复合 key；Dispatcher 仍按 payload 的 `user_id` 路由。事件信封携带 `idempotency_key`（逻辑 `event_id`）、`stream_sequence` 和 `delivery_index`；同一逻辑事件的 fanout 记录共享 `event_id`，用 `delivery_index` 区分。
+
+User、Guild 和 Message 的 outbox relay 均提供 `/livez`、`/readyz` 和 `/metrics` 内部 HTTP 探针端口（默认分别为 `6071`、`6072`、`6070`），并输出批量投递耗时、事件计数、扫描错误和重复失败告警等 Prometheus 指标；若 `pg_advisory_unlock` 失败或锁未持有，relay 会直接销毁该物理连接，避免 session 级 advisory lock 残留到连接池。
 
 Guild 的 `guild_member_profiles` 是本地搜索投影，不是 User profile 的权威数据。
 它为活跃成员保存 username、Guild nickname、profile name 和头像信息；成员移除时，

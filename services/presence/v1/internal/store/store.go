@@ -54,5 +54,6 @@ type Store interface {
 	GetUserPresencePreference(ctx context.Context, userID int64) (UserPresencePreference, bool, error)
 	SaveUserPresencePreference(ctx context.Context, preference UserPresencePreference) error
 	GetUserPresenceSnapshot(ctx context.Context, userID int64) (UserPresence, bool, error)
+	GetUserPresenceSnapshots(ctx context.Context, userIDs []int64) (map[int64]UserPresence, error)
 	SaveUserPresenceSnapshot(ctx context.Context, presence UserPresence) error
 }

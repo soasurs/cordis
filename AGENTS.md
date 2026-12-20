@@ -121,7 +121,7 @@ go build ./services/guild/v1/...
 ### Storage And Errors
 
 - Postgres services embed SQL migrations with `//go:embed *.sql`; `pkg/migration.Apply()` applies them lexicographically and skips `*.down.sql`.
-- Stores define interfaces. SQL stores keep both `*sqlx.DB` and `sqlx.ExtContext`, replacing the executor with `*sqlx.Tx` inside transactions.
+- Stores define interfaces. All five PostgreSQL domain stores (User, Authenticator, Guild, Message, Media) use native `pgx` (`*pgxpool.Pool` and `pgx.Tx` via a shared querier interface); `pkg/migration` uses `*sqlx.DB` for migration runners.
 - Preserve rollback-on-error and rollback-on-panic behavior in transactional stores.
 - Internal domain errors use `pkg/rpcerror.New(code, domain, reason, message)` with `google.rpc.ErrorInfo`.
 - Public API adapters map internal errors through `apierror.FromRPC(err)`; do not expose unknown internal errors.

@@ -4,20 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"strings"
 	"time"
 
 	"github.com/coder/websocket"
 	"github.com/zeromicro/go-zero/core/logx"
-	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
-	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
@@ -167,7 +163,7 @@ func (c *client) bind(ctx context.Context, first envelope) (err error) {
 			cancelStream()
 		}
 	}()
-	stream, conn, address, err := c.connect(handshakeCtx, streamCtx, first)
+	stream, address, err := c.connect(handshakeCtx, streamCtx, first)
 	if err != nil {
 		if handshakeErr := handshakeCtx.Err(); handshakeErr != nil {
 			return handshakeErr
@@ -175,7 +171,7 @@ func (c *client) bind(ctx context.Context, first envelope) (err error) {
 		return err
 	}
 	c.stream = stream
-	c.streamConn = conn
+	c.streamCancel = cancelStream
 	c.sessionAddress = address
 	for {
 		received := make(chan struct {
@@ -197,7 +193,7 @@ func (c *client) bind(ctx context.Context, first envelope) (err error) {
 			}
 			initial = result.frame
 		case <-handshakeCtx.Done():
-			_ = conn.Close()
+			cancelStream()
 			return handshakeCtx.Err()
 		}
 		initialResponse := initial.GetType() == expectedEvent
@@ -274,59 +270,50 @@ func (c *client) connect(
 	resolveCtx context.Context,
 	streamCtx context.Context,
 	first envelope,
-) (sessionStream, io.Closer, string, error) {
+) (sessionStream, string, error) {
 	var (
 		address string
 	)
 	if first.Op == opResume {
 		var data resumeData
 		if err := json.Unmarshal(first.D, &data); err != nil {
-			return nil, nil, "", err
+			return nil, "", err
 		}
 		if strings.TrimSpace(data.SessionID) == "" {
-			return nil, nil, "", errors.New("session id is required")
+			return nil, "", errors.New("session id is required")
 		}
 		var err error
 		address, err = c.server.svcCtx.Resolver.ResolveSession(resolveCtx, data.SessionID)
 		if err != nil {
-			return nil, nil, "", err
+			return nil, "", err
 		}
 	} else {
 		var err error
 		address, err = c.server.svcCtx.Resolver.ResolveNode(resolveCtx)
 		if err != nil {
-			return nil, nil, "", err
+			return nil, "", err
 		}
 	}
-	conn, err := grpc.NewClient(
-		address,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithStatsHandler(otelgrpc.NewClientHandler(otelgrpc.WithFilter(
-			observability.ExcludeGRPCMethods(sessionv1.SessionService_Connect_FullMethodName),
-		))),
-	)
+	sessionClient, err := c.server.sessionClient(address)
 	if err != nil {
-		return nil, nil, "", err
+		return nil, "", err
 	}
-	client := sessionv1.NewSessionServiceClient(conn)
 
-	stream, err := client.Connect(streamCtx)
+	stream, err := sessionClient.Connect(streamCtx)
 	if err != nil {
-		_ = conn.Close()
-		return nil, nil, "", err
+		return nil, "", err
 	}
 	frame, err := c.toGatewayFrame(first)
 	if err != nil {
 		_ = stream.CloseSend()
-		_ = conn.Close()
-		return nil, nil, "", err
+		return nil, "", err
 	}
 	if err := stream.Send(frame); err != nil {
-		_ = conn.Close()
-		return nil, nil, "", err
+		_ = stream.CloseSend()
+		return nil, "", err
 	}
 	observeGatewayFrame("session_out", proto.Size(frame))
-	return stream, conn, address, nil
+	return stream, address, nil
 }
 
 func handshakeResult(err error) string {

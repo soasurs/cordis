@@ -76,6 +76,9 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+      - name: Staticcheck
+        run: go tool staticcheck -checks=inherit,-SA5008 ./...
+
       - name: Buf lint
         run: make lint
 

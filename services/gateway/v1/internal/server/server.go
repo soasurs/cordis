@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
@@ -46,6 +47,8 @@ type Server struct {
 	generation      string
 	checkpoints     *checkpointManager
 	checkpointClose io.Closer
+	sessionPoolMu   sync.RWMutex
+	sessionPool     *sessionClientPool
 	tracer          trace.Tracer
 
 	connectionsMu sync.Mutex
@@ -61,7 +64,7 @@ type client struct {
 	cancel               context.CancelFunc
 	connectionID         string
 	stream               sessionStream
-	streamConn           io.Closer
+	streamCancel         context.CancelFunc
 	sourceScope          clientip.Scope
 	socketLease          socketlimit.LeaseHandle
 	eventWindow          time.Time
@@ -76,16 +79,18 @@ type client struct {
 	sessionAddress       string
 }
 
-// New creates a Gateway Server backed by the given service context and a gRPC
-// checkpoint sender.
+// New creates a Gateway Server backed by the given service context and a pooled
+// gRPC checkpoint sender.
 func New(svcCtx *svc.ServiceContext) *Server {
-	return newServer(svcCtx, newGRPCCheckpointSender())
+	pool := newSessionClientPool(svcCtx.Cfg.Gateway.SessionPoolSize(), nil)
+	return newServerWithPool(svcCtx, newGRPCCheckpointSender(pool), pool)
 }
 
-func newServer(svcCtx *svc.ServiceContext, sender checkpointSender) *Server {
+func newServerWithPool(svcCtx *svc.ServiceContext, sender checkpointSender, pool *sessionClientPool) *Server {
 	gatewayID, generation := randomID("gw"), randomID("gen")
 	server := &Server{
 		svcCtx: svcCtx, gatewayID: gatewayID, generation: generation,
+		sessionPool: pool,
 		tracer:      otel.Tracer(observability.GatewayInstrumentationName),
 		connections: make(map[*client]struct{}),
 		drainDone:   make(chan struct{}),
@@ -100,18 +105,46 @@ func newServer(svcCtx *svc.ServiceContext, sender checkpointSender) *Server {
 	return server
 }
 
+func (s *Server) sessionClient(address string) (sessionv1.SessionServiceClient, error) {
+	s.sessionPoolMu.RLock()
+	pool := s.sessionPool
+	s.sessionPoolMu.RUnlock()
+	if pool != nil {
+		return pool.Client(address)
+	}
+	s.sessionPoolMu.Lock()
+	if s.sessionPool == nil {
+		poolSize := defaultSessionPoolSize
+		if s.svcCtx != nil {
+			poolSize = s.svcCtx.Cfg.Gateway.SessionPoolSize()
+		}
+		s.sessionPool = newSessionClientPool(poolSize, nil)
+	}
+	pool = s.sessionPool
+	s.sessionPoolMu.Unlock()
+	return pool.Client(address)
+}
+
 // StartBackground runs the server's background checkpoint task until ctx is
 // canceled.
 func (s *Server) StartBackground(ctx context.Context) {
 	go s.checkpoints.run(ctx)
 }
 
-// Close releases the checkpoint sender's resources.
+// Close releases the checkpoint sender and pooled Session gRPC connections.
 func (s *Server) Close() error {
+	var errs []error
 	if s.checkpointClose != nil {
-		return s.checkpointClose.Close()
+		errs = append(errs, s.checkpointClose.Close())
 	}
-	return nil
+	s.sessionPoolMu.Lock()
+	pool := s.sessionPool
+	s.sessionPool = nil
+	s.sessionPoolMu.Unlock()
+	if pool != nil {
+		errs = append(errs, pool.Close())
+	}
+	return errors.Join(errs...)
 }
 
 // Drain rejects new WebSocket upgrades, asks active clients to reconnect, and

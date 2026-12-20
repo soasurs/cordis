@@ -32,7 +32,10 @@ import (
 	"github.com/soasurs/cordis/services/dispatcher/v1/internal/discovery"
 )
 
-const presenceDispatchConcurrency = 16
+const (
+	presenceDispatchConcurrency = 16
+	nodeDispatchConcurrency     = 16
+)
 
 type eventEnvelope struct {
 	Type           string          `json:"t"`
@@ -491,19 +494,46 @@ func (s *Server) forEachNode(
 	nodes []discovery.Node,
 	call func(context.Context, sessionv1.SessionServiceClient) error,
 ) error {
-	for _, node := range nodes {
-		client, err := s.client(node.RPCAddress)
+	if len(nodes) == 0 {
+		return nil
+	}
+	if len(nodes) == 1 {
+		client, err := s.client(nodes[0].RPCAddress)
 		if err != nil {
 			return err
 		}
 		callCtx, cancel := context.WithTimeout(ctx, s.dispatchTimeout())
 		err = call(callCtx, client)
 		cancel()
-		if err != nil {
-			return err
-		}
+		return err
 	}
-	return nil
+
+	var (
+		group errgroup.Group
+		errMu sync.Mutex
+		errs  []error
+	)
+	group.SetLimit(nodeDispatchConcurrency)
+	for _, node := range nodes {
+		group.Go(func() error {
+			client, err := s.client(node.RPCAddress)
+			if err == nil {
+				callCtx, cancel := context.WithTimeout(ctx, s.dispatchTimeout())
+				err = call(callCtx, client)
+				cancel()
+			}
+			if err != nil {
+				// Do not cancel healthy sibling nodes: return joined errors so
+				// Kafka retries the record while Session dedup absorbs repeats.
+				errMu.Lock()
+				errs = append(errs, err)
+				errMu.Unlock()
+			}
+			return nil
+		})
+	}
+	_ = group.Wait()
+	return errors.Join(errs...)
 }
 
 func (s *Server) client(address string) (sessionv1.SessionServiceClient, error) {

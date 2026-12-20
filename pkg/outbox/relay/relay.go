@@ -140,6 +140,7 @@ func (r *Relay) Metrics() *Metrics {
 func (r *Relay) worker(ctx context.Context) {
 	for {
 		if err := r.workOnce(ctx); err != nil && ctx.Err() == nil {
+			relayScanErrorsTotal.WithLabelValues(r.cfg.Namespace).Inc()
 			logx.WithContext(ctx).Errorw("relay scan failed",
 				logx.Field("namespace", r.cfg.Namespace),
 				logx.Field("error", err),
@@ -174,12 +175,22 @@ func (r *Relay) workOnce(ctx context.Context) error {
 			continue
 		}
 		more, processErr := r.processShard(ctx, conn, shardID)
-		unlockErr := r.unlock(ctx, conn, shardID)
+		unlockCtx, unlockCancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+		unlocked, unlockErr := r.unlock(unlockCtx, conn, shardID)
+		unlockCancel()
+		if unlockErr != nil || !unlocked {
+			// Destroy the physical connection so a leaked PostgreSQL session
+			// advisory lock cannot be returned to the pool and reused.
+			closeCtx, closeCancel := context.WithTimeout(context.Background(), 2*time.Second)
+			_ = conn.Conn().Close(closeCtx)
+			closeCancel()
+			if unlockErr != nil {
+				return errors.Join(processErr, unlockErr)
+			}
+			return errors.Join(processErr, errors.New("relay: advisory lock was not held on unlock"))
+		}
 		if processErr != nil {
 			return processErr
-		}
-		if unlockErr != nil {
-			return unlockErr
 		}
 		if more {
 			r.signalWake()
@@ -202,6 +213,7 @@ func (r *Relay) processShard(ctx context.Context, conn *pgxpool.Conn, shardID in
 			return false, nil
 		}
 
+		started := time.Now()
 		records := make([]kafka.Record, 0, len(heads))
 		for _, head := range heads {
 			records = append(records, kafka.Record{
@@ -225,10 +237,22 @@ func (r *Relay) processShard(ctx context.Context, conn *pgxpool.Conn, shardID in
 					NextAttemptAt: now + r.backoff(attempts).Milliseconds(),
 				})
 				r.metrics.Failed.Add(1)
+				relayEventsTotal.WithLabelValues(r.cfg.Namespace, "failed").Inc()
+				if attempts >= poisonAlertThreshold {
+					relayPoisonEventsTotal.WithLabelValues(r.cfg.Namespace).Inc()
+					logx.WithContext(ctx).Errorw("outbox record repeated publish failures",
+						logx.Field("namespace", r.cfg.Namespace),
+						logx.Field("outbox_id", heads[index].OutboxID),
+						logx.Field("stream_key", heads[index].StreamKey),
+						logx.Field("attempts", attempts),
+						logx.Field("error", result.Err),
+					)
+				}
 				continue
 			}
 			delivered = append(delivered, heads[index].OutboxID)
 			r.metrics.Published.Add(1)
+			relayEventsTotal.WithLabelValues(r.cfg.Namespace, "published").Inc()
 		}
 
 		tx, err := conn.Begin(ctx)
@@ -247,6 +271,10 @@ func (r *Relay) processShard(ctx context.Context, conn *pgxpool.Conn, shardID in
 			return false, err
 		}
 		r.metrics.Deleted.Add(int64(len(delivered)))
+		if len(delivered) > 0 {
+			relayEventsTotal.WithLabelValues(r.cfg.Namespace, "deleted").Add(float64(len(delivered)))
+		}
+		relayBatchDurationSeconds.WithLabelValues(r.cfg.Namespace).Observe(time.Since(started).Seconds())
 	}
 	return true, nil
 }
@@ -262,14 +290,15 @@ func (r *Relay) tryLock(ctx context.Context, conn *pgxpool.Conn, shardID int) (b
 	return acquired, err
 }
 
-func (r *Relay) unlock(ctx context.Context, conn *pgxpool.Conn, shardID int) error {
-	_, err := conn.Exec(
+func (r *Relay) unlock(ctx context.Context, conn *pgxpool.Conn, shardID int) (bool, error) {
+	var unlocked bool
+	err := conn.QueryRow(
 		ctx,
 		"SELECT pg_advisory_unlock($1, $2)",
 		r.namespaceHash,
 		int32(shardID),
-	)
-	return err
+	).Scan(&unlocked)
+	return unlocked, err
 }
 
 func (r *Relay) backoff(attempt int) time.Duration {

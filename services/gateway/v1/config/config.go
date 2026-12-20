@@ -51,6 +51,7 @@ type GatewayConfig struct {
 	HeartbeatEarlyTolerancePercent   int      `json:",default=10"`
 	CheckpointIntervalMs             int      `json:",default=5000"`
 	CheckpointBatchSize              int      `json:",default=500"`
+	SessionPoolSizePerNode           int      `json:",default=4"`
 }
 
 func (c GatewayConfig) WebSocketRoute() string {
@@ -99,6 +100,13 @@ func (c GatewayConfig) CheckpointLimit() int {
 		return 500
 	}
 	return c.CheckpointBatchSize
+}
+
+func (c GatewayConfig) SessionPoolSize() int {
+	if c.SessionPoolSizePerNode <= 0 {
+		return 4
+	}
+	return c.SessionPoolSizePerNode
 }
 
 func (c GatewayConfig) IdentifyTimeout() time.Duration {

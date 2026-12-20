@@ -2,17 +2,12 @@ package server
 
 import (
 	"context"
-	"io"
 	"sync"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
-	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 
 	sessionv1 "github.com/soasurs/cordis/gen/session/v1"
-	"github.com/soasurs/cordis/pkg/observability"
 )
 
 type connectionCheckpoint struct {
@@ -140,16 +135,11 @@ func (m *checkpointManager) deleteSynced(checkpoints []connectionCheckpoint) {
 }
 
 type grpcCheckpointSender struct {
-	mu      sync.Mutex
-	clients map[string]sessionv1.SessionServiceClient
-	closers map[string]io.Closer
+	pool *sessionClientPool
 }
 
-func newGRPCCheckpointSender() *grpcCheckpointSender {
-	return &grpcCheckpointSender{
-		clients: make(map[string]sessionv1.SessionServiceClient),
-		closers: make(map[string]io.Closer),
-	}
+func newGRPCCheckpointSender(pool *sessionClientPool) *grpcCheckpointSender {
+	return &grpcCheckpointSender{pool: pool}
 }
 
 func (s *grpcCheckpointSender) Sync(
@@ -157,43 +147,10 @@ func (s *grpcCheckpointSender) Sync(
 	address string,
 	req *sessionv1.SyncGatewayConnectionsRequest,
 ) error {
-	client, err := s.client(address)
+	client, err := s.pool.Client(address)
 	if err != nil {
 		return err
 	}
 	_, err = client.SyncGatewayConnections(ctx, req)
 	return err
-}
-
-func (s *grpcCheckpointSender) client(address string) (sessionv1.SessionServiceClient, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if client := s.clients[address]; client != nil {
-		return client, nil
-	}
-	conn, err := grpc.NewClient(
-		address,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithStatsHandler(otelgrpc.NewClientHandler(otelgrpc.WithFilter(
-			observability.ExcludeGRPCMethods(sessionv1.SessionService_Connect_FullMethodName),
-		))),
-	)
-	if err != nil {
-		return nil, err
-	}
-	client := sessionv1.NewSessionServiceClient(conn)
-	s.clients[address] = client
-	s.closers[address] = conn
-	return client, nil
-}
-
-func (s *grpcCheckpointSender) Close() error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	for address, closer := range s.closers {
-		_ = closer.Close()
-		delete(s.closers, address)
-		delete(s.clients, address)
-	}
-	return nil
 }

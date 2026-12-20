@@ -1,5 +1,8 @@
 name: guild-outbox-relay
 
+probeServer:
+  listenOn: 0.0.0.0:6072
+
 database:
   dataSource: "${CORDIS_DATABASE_DSN}"
   maxOpenConns: 20

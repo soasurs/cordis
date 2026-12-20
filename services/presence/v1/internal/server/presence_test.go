@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	sn "github.com/bwmarrin/snowflake"
@@ -223,7 +224,7 @@ func TestResolveUsersPresence(t *testing.T) {
 
 	resp, err := server.ResolveUsersPresence(t.Context(), req)
 	require.NoError(t, err)
-	require.Equal(t, []int64{1001, 1002}, fake.resolvedUserIDs)
+	require.Equal(t, []int64{1001, 1002}, fake.resolvedBatches[0])
 	require.Len(t, resp.GetPresences(), 2)
 	require.Equal(t, presencev1.PresenceStatus_PRESENCE_STATUS_ONLINE, resp.GetPresences()[0].GetStatus())
 	require.Len(t, resp.GetPresences()[0].GetSessions(), 1)
@@ -292,6 +293,64 @@ func TestStoreErrorPropagates(t *testing.T) {
 	require.ErrorIs(t, err, fake.err)
 }
 
+func TestResolveUsersPresenceFastPathSkipsMutationLock(t *testing.T) {
+	server, fake := newTestServer()
+	fake.snapshots = map[int64]store.UserPresence{
+		1001: {UserID: 1001, Status: store.PresenceStatusOnline, LastSeenAt: 100, Version: 11},
+		1002: {UserID: 1002, Status: store.PresenceStatusOffline, LastSeenAt: 200, Version: 22},
+	}
+	fake.presences = []store.UserPresence{
+		{
+			UserID: 1001, Status: store.PresenceStatusOnline, LastSeenAt: 500,
+			Sessions: []store.UserSession{{UserID: 1001, SessionID: "s1"}},
+		},
+		{UserID: 1002, Status: store.PresenceStatusOffline},
+	}
+
+	req := new(presencev1.ResolveUsersPresenceRequest)
+	req.SetUserIds([]int64{1001, 1002, 1001})
+	resp, err := server.ResolveUsersPresence(t.Context(), req)
+	require.NoError(t, err)
+	require.Zero(t, fake.mutationLockCalls.Load())
+	require.Len(t, resp.GetPresences(), 3)
+	require.Equal(t, int64(11), resp.GetPresences()[0].GetVersion())
+	require.Equal(t, int64(500), resp.GetPresences()[0].GetLastSeenAt())
+	require.Len(t, resp.GetPresences()[0].GetSessions(), 1)
+	require.Equal(t, int64(22), resp.GetPresences()[1].GetVersion())
+	require.Equal(t, int64(200), resp.GetPresences()[1].GetLastSeenAt())
+	require.Equal(t, int64(1001), resp.GetPresences()[2].GetUserId())
+	require.Equal(t, int64(11), resp.GetPresences()[2].GetVersion())
+}
+
+func TestResolveUsersPresenceReconcilesOnlyMismatchedUsers(t *testing.T) {
+	server, fake := newTestServer()
+	fake.snapshots = map[int64]store.UserPresence{
+		1001: {UserID: 1001, Status: store.PresenceStatusOnline, LastSeenAt: 100, Version: 11},
+		1002: {UserID: 1002, Status: store.PresenceStatusOnline, LastSeenAt: 150, Version: 22},
+	}
+	fake.presences = []store.UserPresence{
+		{UserID: 1001, Status: store.PresenceStatusOnline, LastSeenAt: 100},
+		{UserID: 1002, Status: store.PresenceStatusOffline},
+		{UserID: 1003, Status: store.PresenceStatusIdle, LastSeenAt: 300},
+	}
+
+	req := new(presencev1.ResolveUsersPresenceRequest)
+	req.SetUserIds([]int64{1001, 1002, 1003})
+	resp, err := server.ResolveUsersPresence(t.Context(), req)
+	require.NoError(t, err)
+	require.Equal(t, int64(2), fake.mutationLockCalls.Load())
+	require.Len(t, resp.GetPresences(), 3)
+	require.Equal(t, int64(1001), resp.GetPresences()[0].GetUserId())
+	require.Equal(t, int64(11), resp.GetPresences()[0].GetVersion())
+	require.Equal(t, int64(1002), resp.GetPresences()[1].GetUserId())
+	require.Equal(t, presencev1.PresenceStatus_PRESENCE_STATUS_OFFLINE, resp.GetPresences()[1].GetStatus())
+	require.Greater(t, resp.GetPresences()[1].GetVersion(), int64(22))
+	require.Equal(t, int64(150), resp.GetPresences()[1].GetLastSeenAt())
+	require.Equal(t, int64(1003), resp.GetPresences()[2].GetUserId())
+	require.Equal(t, presencev1.PresenceStatus_PRESENCE_STATUS_IDLE, resp.GetPresences()[2].GetStatus())
+	require.Positive(t, resp.GetPresences()[2].GetVersion())
+}
+
 func newTestServer() (presencev1.PresenceServiceServer, *fakeStore) {
 	fake := &fakeStore{}
 	svcCtx := svc.NewServiceContextWithDependencies(config.Config{}, svc.Dependencies{Store: fake, Snowflake: newTestSnowflake()})
@@ -307,14 +366,17 @@ func newTestSnowflake() *sn.Node {
 }
 
 type fakeStore struct {
-	err error
-	mu  sync.Mutex
+	err               error
+	mutationMu        sync.Mutex
+	dataMu            sync.Mutex
+	mutationLockCalls atomic.Int64
 
 	upsertedSession  store.UserSession
 	updatedSession   store.UserSession
 	removedUserID    int64
 	removedSessionID string
 	resolvedUserIDs  []int64
+	resolvedBatches  [][]int64
 	presences        []store.UserPresence
 	// presenceSequence, when non-empty, feeds successive ResolveUsersPresence
 	// calls before falling back to presences.
@@ -323,11 +385,13 @@ type fakeStore struct {
 	refreshedSessions []store.UserSession
 	preference        *store.UserPresencePreference
 	snapshot          *store.UserPresence
+	snapshots         map[int64]store.UserPresence
 }
 
 func (s *fakeStore) WithUserMutation(ctx context.Context, _ int64, fn func(context.Context) error) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mutationLockCalls.Add(1)
+	s.mutationMu.Lock()
+	defer s.mutationMu.Unlock()
 	return fn(ctx)
 }
 
@@ -421,10 +485,13 @@ func (s *fakeStore) RemoveUserSession(_ context.Context, userID int64, sessionID
 }
 
 func (s *fakeStore) ResolveUsersPresence(_ context.Context, userIDs []int64) ([]store.UserPresence, error) {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
 	if s.err != nil {
 		return nil, s.err
 	}
 	s.resolvedUserIDs = append(s.resolvedUserIDs, userIDs...)
+	s.resolvedBatches = append(s.resolvedBatches, append([]int64(nil), userIDs...))
 	if len(s.presenceSequence) > 0 {
 		next := s.presenceSequence[0]
 		s.presenceSequence = s.presenceSequence[1:]
@@ -446,21 +513,51 @@ func (s *fakeStore) ResolveUsersPresence(_ context.Context, userIDs []int64) ([]
 }
 
 func (s *fakeStore) GetUserPresenceSnapshot(_ context.Context, userID int64) (store.UserPresence, bool, error) {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
 	if s.err != nil {
 		return store.UserPresence{}, false, s.err
 	}
-	if s.snapshot == nil || s.snapshot.UserID != userID {
-		return store.UserPresence{}, false, nil
+	if s.snapshot != nil && s.snapshot.UserID == userID {
+		return *s.snapshot, true, nil
 	}
-	return *s.snapshot, true, nil
+	if snapshot, ok := s.snapshots[userID]; ok {
+		return snapshot, true, nil
+	}
+	return store.UserPresence{}, false, nil
+}
+
+func (s *fakeStore) GetUserPresenceSnapshots(_ context.Context, userIDs []int64) (map[int64]store.UserPresence, error) {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
+	if s.err != nil {
+		return nil, s.err
+	}
+	result := make(map[int64]store.UserPresence, len(userIDs))
+	for _, userID := range userIDs {
+		if s.snapshot != nil && s.snapshot.UserID == userID {
+			result[userID] = *s.snapshot
+			continue
+		}
+		if snapshot, ok := s.snapshots[userID]; ok {
+			result[userID] = snapshot
+		}
+	}
+	return result, nil
 }
 
 func (s *fakeStore) SaveUserPresenceSnapshot(_ context.Context, presence store.UserPresence) error {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
 	if s.err != nil {
 		return s.err
 	}
 	snapshot := presence
 	snapshot.Sessions = nil
 	s.snapshot = &snapshot
+	if s.snapshots == nil {
+		s.snapshots = make(map[int64]store.UserPresence)
+	}
+	s.snapshots[presence.UserID] = snapshot
 	return nil
 }

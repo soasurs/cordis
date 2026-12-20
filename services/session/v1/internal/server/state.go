@@ -135,7 +135,7 @@ func (s *Server) removeSession(ctx context.Context, session *logicalSession) {
 	s.releaseVisibilitySnapshots(session.userID)
 	_ = s.svcCtx.Store.DeleteOwner(ctx, session.id, s.nodeID, s.generation)
 	s.removePresence(ctx, session, guildIDs)
-	s.refreshAllRoutes(ctx)
+	s.syncRoutes(ctx, sessionCandidateRoutes(session.userID, guildIDs))
 }
 
 func (s *Server) refreshOwner(ctx context.Context, session *logicalSession) error {

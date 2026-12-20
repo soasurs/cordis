@@ -254,8 +254,8 @@ func (c *client) close() {
 	if c.stream != nil {
 		_ = c.stream.CloseSend()
 	}
-	if c.streamConn != nil {
-		_ = c.streamConn.Close()
+	if c.streamCancel != nil {
+		c.streamCancel()
 	}
 	_ = c.ws.Close(websocket.StatusNormalClosure, "")
 }

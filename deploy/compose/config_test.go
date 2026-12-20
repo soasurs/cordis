@@ -67,6 +67,51 @@ func TestComposeConfigsCoverLocalFields(t *testing.T) {
 	}
 }
 
+func TestRelayComposeConfigsCoverLocalFieldsAndUniqueProbes(t *testing.T) {
+	relays := []struct {
+		service string
+		compose string
+	}{
+		{service: "message", compose: "relay.yaml"},
+		{service: "user", compose: "user-relay.yaml"},
+		{service: "guild", compose: "guild-relay.yaml"},
+	}
+
+	probeAddrs := make(map[string]string, len(relays))
+	for _, r := range relays {
+		t.Run(r.service, func(t *testing.T) {
+			local := loadConfigMap(t, filepath.Join("..", "..", "services", r.service, "v1", "etc", "relay.yaml"))
+			compose := loadConfigMap(t, filepath.Join("config", r.compose))
+
+			composePaths := make(map[string]struct{})
+			for _, path := range configLeafPaths(compose) {
+				composePaths[path] = struct{}{}
+			}
+			var missing []string
+			for _, path := range configLeafPaths(local) {
+				if isEnvironmentSpecificPath(path) {
+					continue
+				}
+				if _, ok := composePaths[path]; !ok {
+					missing = append(missing, path)
+				}
+			}
+			sort.Strings(missing)
+			require.Empty(t, missing)
+
+			probeSection, ok := compose["probeServer"].(map[string]any)
+			require.True(t, ok, "probeServer must be configured for %s", r.compose)
+			listenOn, ok := probeSection["listenOn"].(string)
+			require.True(t, ok)
+			require.NotEmpty(t, listenOn)
+			if prev, exists := probeAddrs[listenOn]; exists {
+				t.Fatalf("duplicate probeServer.listenOn %s between %s and %s", listenOn, prev, r.compose)
+			}
+			probeAddrs[listenOn] = r.compose
+		})
+	}
+}
+
 func TestServiceConfigsLoad(t *testing.T) {
 	t.Setenv("CORDIS_DATABASE_DSN", "postgres://cordis:test@postgres:5432/cordis?sslmode=disable")
 	t.Setenv("CORDIS_ACCESS_TOKEN_SECRET", "test-access-secret")

@@ -1,9 +1,11 @@
 name: message-outbox-relay
 
+probeServer:
+  listenOn: 0.0.0.0:6070
+
 database:
   dataSource: "${CORDIS_DATABASE_DSN}"
   maxOpenConns: 20
-  maxIdleConns: 5
 
 kafka:
   seeds:

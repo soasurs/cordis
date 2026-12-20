@@ -322,6 +322,12 @@ services:
         condition: service_completed_successfully
       kafka:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6070/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
     restart: unless-stopped
     networks:
       - cordis
@@ -340,6 +346,12 @@ services:
         condition: service_completed_successfully
       kafka:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6071/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
     restart: unless-stopped
     networks:
       - cordis
@@ -358,6 +370,12 @@ services:
         condition: service_completed_successfully
       kafka:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6072/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
     restart: unless-stopped
     networks:
       - cordis

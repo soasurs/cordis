@@ -10,21 +10,27 @@ import (
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
+	"github.com/zeromicro/go-zero/core/trace"
 
 	"github.com/soasurs/cordis/pkg/database"
 	"github.com/soasurs/cordis/pkg/kafka"
+	"github.com/soasurs/cordis/pkg/observability"
 	"github.com/soasurs/cordis/pkg/outbox/relay"
+	"github.com/soasurs/cordis/pkg/probe"
 	"github.com/soasurs/cordis/services/message/v1/internal/eventoutbox"
 )
 
 var configPath = flag.String("c", "etc/relay.yaml", "config file of relay")
 
 type Config struct {
-	Name     string
-	Database database.Config
-	Kafka    KafkaConfig
-	Outbox   OutboxConfig
-	Relay    RelayConfig
+	Name        string
+	ProbeServer probe.HTTPConfig `json:",optional"`
+	Log         logx.LogConf     `json:",optional"`
+	Telemetry   trace.Config     `json:",optional"`
+	Database    database.Config
+	Kafka       KafkaConfig
+	Outbox      OutboxConfig `json:",optional"`
+	Relay       RelayConfig
 }
 
 type KafkaConfig struct {
@@ -63,7 +69,31 @@ func main() {
 	if err := conf.LoadConfig(*configPath, cfg, conf.UseEnv()); err != nil {
 		panic(err)
 	}
-	logx.MustSetup(logx.LogConf{ServiceName: cfg.Name, Level: "info"})
+	cfg.Log.ServiceName = cfg.Name
+	if cfg.Log.Level == "" {
+		cfg.Log.Level = "info"
+	}
+	logx.MustSetup(cfg.Log)
+	defer logx.Close()
+	observability.StartTracing(cfg.Name, cfg.Telemetry)
+	defer observability.StopTracing()
+
+	var probeState *probe.State
+	if cfg.ProbeServer.ListenOn != "" {
+		probeState = probe.New()
+		probeServer, err := probe.StartHTTP(cfg.ProbeServer, probeState)
+		if err != nil {
+			panic(err)
+		}
+		defer func() {
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := probeServer.Shutdown(shutdownCtx); err != nil {
+				logx.Errorw("shutdown message relay probe server", logx.Field("error", err))
+			}
+		}()
+		probeState.SetLiveness(true)
+	}
 
 	db, err := database.NewPostgresPool(context.Background(), cfg.Database)
 	if err != nil {
@@ -117,25 +147,28 @@ func main() {
 	defer stop()
 
 	var workers sync.WaitGroup
-	workers.Add(2)
-	go func() {
-		defer workers.Done()
+	workers.Go(func() {
 		if err := messageRelay.Run(ctx); err != nil && ctx.Err() == nil {
 			logx.Errorw("message outbox relay stopped", logx.Field("error", err))
 		}
-	}()
-	go func() {
-		defer workers.Done()
+	})
+	workers.Go(func() {
 		if err := readStateRelay.Run(ctx); err != nil && ctx.Err() == nil {
 			logx.Errorw("read-state outbox relay stopped", logx.Field("error", err))
 		}
-	}()
+	})
 
 	logx.Infow("starting message outbox relay",
 		logx.Field("workers", cfg.Relay.Workers),
 		logx.Field("topic", cfg.Kafka.Topic),
 	)
+	if probeState != nil {
+		probeState.SetReadiness(true)
+	}
 	<-ctx.Done()
+	if probeState != nil {
+		probeState.SetReadiness(false)
+	}
 	logx.Info("stopping message outbox relay")
 	workers.Wait()
 }

@@ -1,5 +1,8 @@
 name: guild-outbox-relay
 
+probeServer:
+  listenOn: 0.0.0.0:6072
+
 database:
   dataSource: postgres://cordis:cordis@127.0.0.1:5432/cordis?sslmode=disable
   maxOpenConns: 20

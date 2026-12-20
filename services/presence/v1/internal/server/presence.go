@@ -3,13 +3,17 @@ package server
 import (
 	"context"
 	"math"
+	"sync"
 
+	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	presencev1 "github.com/soasurs/cordis/gen/presence/v1"
 	"github.com/soasurs/cordis/services/presence/v1/internal/store"
 )
+
+const resolveReconcileConcurrency = 16
 
 func (s *presenceServer) RegisterUserSession(ctx context.Context, req *presencev1.RegisterUserSessionRequest) (*presencev1.RegisterUserSessionResponse, error) {
 	if err := validateUserSessionRequest(req.GetUserId(), req.GetSessionId(), req.GetGatewayId(), req.GetGeneration()); err != nil {
@@ -303,30 +307,89 @@ func (s *presenceServer) nextVersion(previous int64) (int64, error) {
 }
 
 func (s *presenceServer) ResolveUsersPresence(ctx context.Context, req *presencev1.ResolveUsersPresenceRequest) (*presencev1.ResolveUsersPresenceResponse, error) {
-	if len(req.GetUserIds()) > 500 {
+	requestedIDs := req.GetUserIds()
+	if len(requestedIDs) > 500 {
 		return nil, status.Error(codes.InvalidArgument, "too many users")
 	}
-	presences := make([]store.UserPresence, 0, len(req.GetUserIds()))
-	for _, userID := range req.GetUserIds() {
+	if len(requestedIDs) == 0 {
+		return new(presencev1.ResolveUsersPresenceResponse), nil
+	}
+	uniqueIDs := make([]int64, 0, len(requestedIDs))
+	seen := make(map[int64]struct{}, len(requestedIDs))
+	for _, userID := range requestedIDs {
 		if userID <= 0 {
 			return nil, errUserIDRequired
 		}
-		var presence store.UserPresence
-		err := s.svcCtx.Store.WithUserMutation(ctx, userID, func(ctx context.Context) error {
-			live, err := s.svcCtx.Store.ResolveUsersPresence(ctx, []int64{userID})
-			if err != nil {
-				return err
+		if _, ok := seen[userID]; ok {
+			continue
+		}
+		seen[userID] = struct{}{}
+		uniqueIDs = append(uniqueIDs, userID)
+	}
+
+	liveList, err := s.svcCtx.Store.ResolveUsersPresence(ctx, uniqueIDs)
+	if err != nil {
+		return nil, err
+	}
+	if len(liveList) != len(uniqueIDs) {
+		return nil, status.Error(codes.Internal, "presence store returned an invalid response")
+	}
+	snapshots, err := s.svcCtx.Store.GetUserPresenceSnapshots(ctx, uniqueIDs)
+	if err != nil {
+		return nil, err
+	}
+
+	resolved := make(map[int64]store.UserPresence, len(uniqueIDs))
+	var needsReconcile []int64
+	for i, userID := range uniqueIDs {
+		live := liveList[i]
+		live.UserID = userID
+		if prev, known := snapshots[userID]; known && prev.Status == live.Status {
+			if live.LastSeenAt < prev.LastSeenAt {
+				live.LastSeenAt = prev.LastSeenAt
 			}
-			if len(live) != 1 {
-				return status.Error(codes.Internal, "presence store returned an invalid response")
-			}
-			presence, _, err = s.reconcileUserPresence(ctx, userID, live[0])
-			return err
-		})
-		if err != nil {
+			live.Version = prev.Version
+			resolved[userID] = live
+			continue
+		}
+		needsReconcile = append(needsReconcile, userID)
+	}
+
+	if len(needsReconcile) > 0 {
+		var resolvedMu sync.Mutex
+		group, groupCtx := errgroup.WithContext(ctx)
+		group.SetLimit(resolveReconcileConcurrency)
+		for _, userID := range needsReconcile {
+			group.Go(func() error {
+				var presence store.UserPresence
+				err := s.svcCtx.Store.WithUserMutation(groupCtx, userID, func(ctx context.Context) error {
+					live, err := s.svcCtx.Store.ResolveUsersPresence(ctx, []int64{userID})
+					if err != nil {
+						return err
+					}
+					if len(live) != 1 {
+						return status.Error(codes.Internal, "presence store returned an invalid response")
+					}
+					presence, _, err = s.reconcileUserPresence(ctx, userID, live[0])
+					return err
+				})
+				if err != nil {
+					return err
+				}
+				resolvedMu.Lock()
+				resolved[userID] = presence
+				resolvedMu.Unlock()
+				return nil
+			})
+		}
+		if err := group.Wait(); err != nil {
 			return nil, err
 		}
-		presences = append(presences, presence)
+	}
+
+	presences := make([]store.UserPresence, 0, len(requestedIDs))
+	for _, userID := range requestedIDs {
+		presences = append(presences, resolved[userID])
 	}
 
 	resp := new(presencev1.ResolveUsersPresenceResponse)
